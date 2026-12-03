@@ -129,6 +129,7 @@ export function createMockBackend(): Partial<SonosPreload> {
     fetchStats: (period, userId, count) => Promise.resolve(az.stats(period, userId, count)),
     fetchRecentlyPlayed: (userId) => Promise.resolve(az.recentlyPlayed(userId)),
     fetchMusicStats: () => Promise.resolve(az.musicStats()),
+    fetchWrapped: () => Promise.resolve(az.wrapped()),
     fetchDailyGame: (date) => Promise.resolve(az.game(date ?? az.GAME_IDS[0])),
     fetchGameLeaderboard: (date) => Promise.resolve(az.gameLeaderboard(date ?? az.GAME_IDS[0])),
     fetchGameDates: () => Promise.resolve(az.gameDates()),

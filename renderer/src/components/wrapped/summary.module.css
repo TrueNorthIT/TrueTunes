@@ -1,0 +1,26 @@
+/* The summary card: a till receipt (the paper is retro/Receipt), with the download button under it. */
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6em;
+  width: 100%;
+}
+.item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  text-align: left;
+}
+.itemName {
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+/* The artist line: the same print ink as the rest of the slip (14:1 on the paper, at every point of the print animation
+   the line only fades in; it ends at full opacity), at a lighter weight than the title instead of a lighter grey. */
+.itemSub {
+  padding-left: 1.4em;
+  color: var(--wrapped-paper-ink);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}

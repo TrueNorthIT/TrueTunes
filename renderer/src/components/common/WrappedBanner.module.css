@@ -1,0 +1,25 @@
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  flex-wrap: wrap;
+  padding: 0.8em 0.8em 0.8em 1.4em;
+  border-radius: var(--r-art-card);
+  background: var(--surface);
+}
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.label {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--text-3);
+}
+.title {
+  font-size: var(--fs-title-card);
+  font-weight: 700;
+  color: var(--text);
+}

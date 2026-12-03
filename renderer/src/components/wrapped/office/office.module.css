@@ -1,0 +1,482 @@
+/* The office cards of Wrapped in the retro British office look. Tokens only (the --wrapped-* kit is in global.css).
+   Only transform and opacity move; every animation is off under prefers-reduced-motion and the end state is the layout. */
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The joke strip under a card: dashed, like something taped to the fridge. */
+.joke {
+  margin: 0;
+  padding: 0.4em 0.8em;
+  border: 2px dashed var(--wrapped-line);
+  background: var(--wrapped-row);
+  color: var(--wrapped-fg);
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Paper stock shared by the clock card, booking sheet, planner, starter cards and poster. */
+.clockCard,
+.sheet,
+.planner,
+.starter {
+  position: relative;
+  background: var(--wrapped-paper);
+  color: var(--wrapped-paper-ink);
+  box-shadow: var(--wrapped-lift);
+}
+
+/* ── First in: the clock card ── */
+.clockCard {
+  width: min(100%, 26em);
+  margin-bottom: 0.8em;
+  padding: 0.8em 1em 1.6em;
+  text-align: left;
+}
+.clockHead {
+  margin: 0 0 0.6em;
+  padding-bottom: 0.3em;
+  border-bottom: 3px solid var(--wrapped-paper-ink);
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-label);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.clockBody {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  min-width: 0;
+}
+.clockBody > span:first-child {
+  width: 6em;
+  height: 6em;
+}
+.clockText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+  min-width: 0;
+  color: var(--wrapped-paper-ink);
+}
+.clockText p {
+  margin: 0;
+  color: inherit;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.clockText > span {
+  align-self: flex-start;
+  background: var(--wrapped-magnolia-deep);
+}
+.clockTimes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6em;
+  margin: 0.8em 0 0;
+  font-family: var(--wrapped-mono);
+}
+.clockTimes dt {
+  font-size: var(--fs-small);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.clockTimes dd {
+  margin: 0;
+  font-size: var(--fs-title-card);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.clockStamp {
+  position: absolute;
+  right: 0.6em;
+  bottom: -0.8em;
+}
+
+/* ── Top artists: Post-its ── */
+.note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3em;
+  min-width: 0;
+  color: var(--wrapped-tea);
+}
+.note > span:nth-of-type(2) {
+  width: 2.4em;
+  height: 2.4em;
+}
+.noteRank {
+  font-family: var(--wrapped-sign);
+  font-size: var(--fs-title-card);
+  font-weight: 900;
+  line-height: 1;
+}
+.noteName {
+  max-width: 100%;
+  font-family: var(--wrapped-sign);
+  font-size: var(--fs-label);
+  font-weight: 900;
+  line-height: 1.1;
+  text-transform: uppercase;
+  overflow-wrap: break-word;
+}
+.noteCount {
+  font-size: var(--fs-small);
+}
+
+/* ── Top albums: lever-arch files in an in-tray ── */
+.tray {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+  width: 100%;
+  padding: 0.6em 0.7em 0.8em;
+  border: 4px solid var(--wrapped-tea);
+  border-radius: var(--r-xs);
+  background: var(--wrapped-magnolia-deep);
+  box-shadow: var(--wrapped-lift);
+}
+.trayLabel {
+  margin: 0;
+  color: var(--wrapped-tea);
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-label);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.files {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.file {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  min-width: 0;
+  padding: 0.3em 0.5em 0.3em 0.7em;
+  border-radius: var(--r-xs);
+  box-shadow: var(--wrapped-lift-sm);
+}
+.fileHole {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border-radius: var(--r-round);
+  background: var(--wrapped-magnolia-deep);
+  box-shadow: inset 0 2px 3px rgba(var(--wrapped-shadow), 0.5);
+}
+.fileLabel {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.6em;
+  min-width: 0;
+  padding: 0.25em 0.5em;
+  border-radius: var(--r-xs);
+  background: var(--wrapped-paper);
+  color: var(--wrapped-paper-ink);
+}
+.fileLabel .name {
+  color: var(--wrapped-paper-ink);
+}
+.fileRank {
+  flex: none;
+  width: 1.1em;
+  font-family: var(--wrapped-sign);
+  font-size: var(--fs-title-card);
+  font-weight: 900;
+  text-align: center;
+}
+.fileLabel > span:nth-of-type(2) {
+  width: 2.4em;
+  height: 2.4em;
+}
+.fileMeta {
+  overflow: hidden;
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fileCount {
+  flex: none;
+  padding: 0 0.5em;
+  border-radius: var(--r-xs);
+  background: var(--wrapped-mustard);
+  color: var(--wrapped-tea);
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.spine0 {
+  background: var(--wrapped-petrol);
+}
+.spine1 {
+  background: var(--wrapped-mustard);
+}
+.spine2 {
+  background: var(--wrapped-stamp-alert);
+}
+.spine3 {
+  background: var(--wrapped-tea);
+}
+.spine4 {
+  background: var(--wrapped-stamp-ok);
+}
+
+/* ── Busiest time: the booking sheet ── */
+.sheet {
+  width: min(100%, 26em);
+  margin-bottom: 0.8em;
+  padding: 0.8em 1em 1.5em;
+  text-align: left;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 2.3em,
+    rgba(var(--wrapped-shadow), 0.18) 2.3em,
+    rgba(var(--wrapped-shadow), 0.18) calc(2.3em + 1px)
+  );
+}
+.sheetHead {
+  margin: 0 0 0.5em;
+  padding: 0.3em 0.5em;
+  background: var(--wrapped-petrol);
+  color: var(--wrapped-paper);
+  font-family: var(--wrapped-sign);
+  font-size: var(--fs-label);
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.sheetRows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  margin: 0;
+}
+.sheetRows > div {
+  display: grid;
+  grid-template-columns: 6em minmax(0, 1fr);
+  gap: 0.6em;
+  align-items: center;
+}
+.sheetRows dt {
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sheetRows dd {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--wrapped-sign);
+  font-size: var(--fs-title-card);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.sheetStamp {
+  position: absolute;
+  right: 0.6em;
+  bottom: -0.8em;
+}
+
+/* ── Months: the wall planner ── */
+.planner {
+  width: 100%;
+  padding: 0 0.6em 0.6em;
+}
+.plannerHead {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 -0.6em 0.5em;
+  padding: 0.35em;
+  background: var(--wrapped-stamp-alert);
+  color: var(--wrapped-paper);
+  font-family: var(--wrapped-sign);
+  font-size: var(--fs-label);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.months {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.8em, 1fr));
+  gap: 0.35em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.monthCell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1em;
+  min-width: 0;
+  padding: 0.3em 0.5em;
+  border: 1px solid var(--wrapped-paper-ink);
+  background: var(--wrapped-paper);
+  transform-origin: 50% 0;
+  animation: pageFlip 0.5s steps(4) calc(0.2s + var(--i, 0) * 0.12s) backwards;
+}
+.monthTop {
+  background: var(--wrapped-postit);
+}
+.monthName {
+  font-family: var(--wrapped-sign);
+  font-size: var(--fs-small);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.monthArtist {
+  display: -webkit-box;
+  overflow: hidden;
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  line-height: 1.2;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+.monthCount {
+  font-weight: 700;
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+}
+@keyframes pageFlip {
+  0% {
+    opacity: 0;
+    transform: perspective(30em) rotateX(-90deg);
+  }
+}
+
+/* ── Introduced by: new starter cards ── */
+.starter {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--r-xs);
+}
+.starterBand {
+  padding: 0.15em 0.7em;
+  background: var(--wrapped-petrol);
+  color: var(--wrapped-paper);
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.starterBody {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  min-width: 0;
+  padding: 0.4em 0.7em;
+}
+.starterBody > span:first-child {
+  width: 2.6em;
+  height: 2.6em;
+}
+.starterBody .name {
+  color: var(--wrapped-paper-ink);
+}
+.starterMeta {
+  overflow: hidden;
+  color: var(--wrapped-paper-ink);
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.starterCount {
+  flex: none;
+  padding: 0 0.5em;
+  background: var(--wrapped-mustard);
+  color: var(--wrapped-tea);
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Office label: the framed poster ── */
+.poster {
+  width: min(100%, 22em);
+  margin: 0;
+  padding: 0.7em;
+  border: 0.5em solid var(--wrapped-ink);
+  background: var(--wrapped-paper);
+  box-shadow: var(--wrapped-lift);
+}
+.posterMat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4em;
+  padding: 1em 0.8em;
+  background: var(--wrapped-ink);
+  color: var(--wrapped-paper);
+}
+.posterEmoji {
+  font-size: var(--fs-glyph-lg);
+  line-height: 1.1;
+}
+.posterTitle {
+  font-family: var(--wrapped-sign);
+  font-size: var(--fs-title);
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  line-height: 1.05;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.posterMotto {
+  margin: 0;
+  color: var(--wrapped-petrol-pale);
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-wrap: balance;
+}
+
+@media (height <= 700px) {
+  .clockBody > span:first-child {
+    width: 4em;
+    height: 4em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .monthCell {
+    animation: none;
+  }
+}

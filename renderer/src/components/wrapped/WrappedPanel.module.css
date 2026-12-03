@@ -1,0 +1,266 @@
+/* The Wrapped player: a full-viewport overlay above the shell, in the retro office style (DESIGN.md "Wrapped exception").
+   The office is ceiling tiles in corporate beige; the person's section is the same office after hours. The text roles
+   --wrapped-fg, -fg-2, -row, -line and -accent are set per section here and read by every card. Only transform and
+   opacity move; everything is still under prefers-reduced-motion. */
+
+.root {
+  --wrapped-fg: var(--wrapped-tea);
+  --wrapped-fg-2: var(--wrapped-tea-2);
+  --wrapped-row: color-mix(in sRGB, var(--wrapped-paper) 70%, transparent);
+  --wrapped-line: rgba(var(--wrapped-shadow), 0.35);
+  --wrapped-accent: var(--wrapped-petrol);
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  font-size: var(--page-scale);
+  font-family: var(--wrapped-sign);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--wrapped-magnolia);
+  color: var(--wrapped-fg);
+  container-type: inline-size;
+  outline: none;
+}
+.root[data-section='me'] {
+  --wrapped-fg: var(--wrapped-night-text);
+  --wrapped-fg-2: var(--wrapped-night-text-2);
+  --wrapped-row: color-mix(in sRGB, var(--wrapped-night-text) 10%, transparent);
+  --wrapped-line: color-mix(in sRGB, var(--wrapped-night-text) 35%, transparent);
+  --wrapped-accent: var(--wrapped-neon-rose);
+  background: var(--wrapped-night);
+}
+
+/* Office: ceiling tiles (dotted acoustic board, dark seams), kept faint so type reads on it, with a soft magnolia veil
+   behind the content column where the text sits. */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 30em 130% at 50% 45%, var(--wrapped-magnolia) 62%, transparent),
+    radial-gradient(circle, rgba(var(--wrapped-shadow), 0.1) 1.2px, transparent 1.6px) 0 0 / 14px 14px,
+    linear-gradient(transparent calc(100% - 2px), rgba(var(--wrapped-shadow), 0.07) 0) 0 0 / 8em 8em,
+    linear-gradient(90deg, transparent calc(100% - 2px), rgba(var(--wrapped-shadow), 0.07) 0) 0 0 / 8em 8em,
+    var(--wrapped-magnolia);
+  animation: fade 0.5s var(--ease) backwards;
+}
+/* The same office after hours: carpet tiles, a neon glow from the floor. */
+.root[data-section='me'] .backdrop {
+  background:
+    radial-gradient(
+      ellipse at 20% 105%,
+      color-mix(in sRGB, var(--wrapped-neon-rose) 35%, transparent),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse at 85% 110%,
+      color-mix(in sRGB, var(--wrapped-neon-mint) 28%, transparent),
+      transparent 55%
+    ),
+    conic-gradient(
+        from 90deg at 50% 50%,
+        var(--wrapped-night) 25%,
+        var(--wrapped-night-2) 0 50%,
+        var(--wrapped-night) 0 75%,
+        var(--wrapped-night-2) 0
+      )
+      0 0 / 64px 64px;
+}
+@keyframes fade {
+  0% {
+    opacity: 0;
+  }
+}
+
+.top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  padding: calc(0.9em + var(--safe-top)) 1em 0.4em;
+}
+
+/* The tear-off ticket strip: perforated paper, a stub per card; stubs already torn are mustard. */
+.segments {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+  margin: 0;
+  padding: 0.25em 0.3em;
+  list-style: none;
+  border-block: 2px dashed var(--wrapped-line);
+  background: color-mix(in sRGB, var(--wrapped-paper) 55%, transparent);
+}
+.root[data-section='me'] .segments {
+  background: color-mix(in sRGB, var(--wrapped-night-text) 8%, transparent);
+}
+.segment {
+  flex: 1;
+  height: 0.6em;
+  border-radius: var(--r-xs);
+  background: color-mix(in sRGB, var(--wrapped-fg) 18%, transparent);
+  transition: background var(--dur) var(--ease);
+}
+.sectionGap {
+  margin-left: 0.6em;
+}
+.done {
+  background: var(--wrapped-mustard);
+}
+.current {
+  background: var(--wrapped-fg);
+}
+
+.close,
+.nav {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--wrapped-fg);
+  border-radius: var(--r-xs);
+  background: var(--wrapped-paper);
+  color: var(--wrapped-tea);
+  font: inherit;
+  cursor: pointer;
+  box-shadow: var(--wrapped-lift-sm);
+  transition:
+    opacity var(--dur-fast) var(--ease-fast),
+    transform var(--dur-fast) var(--ease-fast);
+}
+.close {
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  font-size: var(--fs-icon);
+  font-weight: 900;
+}
+.close:hover,
+.nav:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.close:focus-visible,
+.nav:focus-visible {
+  outline: var(--focus-width) solid var(--wrapped-accent);
+  outline-offset: 3px;
+}
+.root[data-section='me'] .close:focus-visible,
+.root[data-section='me'] .nav:focus-visible {
+  outline-color: var(--wrapped-neon-mint);
+}
+
+.stage {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: stretch;
+  gap: 0.5em;
+  min-height: 0;
+  padding: 0 1em;
+}
+.nav {
+  align-self: center;
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  font-size: var(--fs-title);
+  line-height: 1;
+}
+.nav:disabled {
+  opacity: 0.35;
+  cursor: default;
+  box-shadow: none;
+}
+.card {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  padding: 1em 0 3.4em;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.card:focus-visible {
+  outline: var(--focus-width) solid var(--wrapped-accent);
+  outline-offset: -3px;
+}
+.root[data-section='me'] .card:focus-visible {
+  outline-color: var(--wrapped-neon-mint);
+}
+.card > :first-child {
+  margin-block: auto;
+}
+.enterForward {
+  animation: enterForward 0.35s var(--ease) backwards;
+}
+.enterBack {
+  animation: enterBack 0.35s var(--ease) backwards;
+}
+@keyframes enterForward {
+  0% {
+    opacity: 0;
+    transform: translateX(4%);
+  }
+}
+@keyframes enterBack {
+  0% {
+    opacity: 0;
+    transform: translateX(-4%);
+  }
+}
+.noticeAction {
+  display: flex;
+  justify-content: center;
+}
+
+/* "No. 3 / 40": the ticket number, bottom centre. */
+.count {
+  position: absolute;
+  bottom: calc(0.8em + var(--safe-bottom));
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: var(--wrapped-fg);
+  pointer-events: none;
+}
+.count span {
+  padding: 0.15em 0.7em;
+  border-radius: var(--r-xs);
+  background: color-mix(in sRGB, var(--wrapped-paper) 92%, transparent);
+}
+.root[data-section='me'] .count span {
+  background: var(--wrapped-night-2);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@container (max-width: 600px) {
+  .nav {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .enterForward,
+  .enterBack {
+    animation: none;
+  }
+  .segment,
+  .close,
+  .nav {
+    transition: none;
+  }
+}

@@ -59,6 +59,7 @@ const QueuedleStatsPanel = lazy(() =>
 const MusicStatsPanel = lazy(() =>
   import('./components/musicStats/MusicStatsPanel').then((m) => ({ default: m.MusicStatsPanel }))
 );
+const WrappedPanel = lazy(() => import('./components/wrapped/WrappedPanel').then((m) => ({ default: m.WrappedPanel })));
 const LyricsPanel = lazy(() => import('./components/LyricsPanel').then((m) => ({ default: m.LyricsPanel })));
 
 // ── Mini player window: self-contained shell ──────────────────────────────────
@@ -291,6 +292,7 @@ const MainApp = memo(function MainApp() {
       <Route path="/container/:id" element={<ContainerPanel />} />
       <Route path="/leaderboard" element={<LeaderboardPanel />} />
       <Route path="/leaderboard/stats" element={<MusicStatsPanel />} />
+      <Route path="/wrapped" element={<WrappedPanel />} />
       <Route path="/queuedle" element={<QueuedlePanel />} />
       <Route path="/queuedle/stats" element={<QueuedleStatsPanel />} />
       <Route path="/lyrics" element={<LyricsPanel playback={playback} />} />

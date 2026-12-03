@@ -521,3 +521,146 @@ export function attributionFor(track: CatTrack, index: number): AttributionEntry
 /** For callers that want an arbitrary piece of art for a shelf. */
 export const shelfArt = (id: string) => artUrl(`shelf:${id}`);
 export const albumOf = (t: CatTrack) => albumById(t.albumId)!;
+
+// ── Wrapped: the 2026 year-in-review ──
+// Every card populated for the office and for each person but the last in PEOPLE, who is under the threshold
+// (no PersonWrapped, so no personal section). Deterministic: rotations of the catalogue, no clock reads.
+
+const WRAPPED_FROM = Date.parse('2026-02-09T09:12:00Z');
+const rankedTrack = (t: CatTrack, count: number): RankedTrack => ({
+  trackName: t.title,
+  artist: t.artist,
+  imageUrl: trackArt(t),
+  count,
+});
+const rankedArtist = (a: (typeof ARTISTS)[number], count: number): RankedArtist => ({
+  artist: a.name,
+  imageUrl: artistArt(a),
+  count,
+});
+const rankedAlbum = (al: (typeof ALBUMS)[number], count: number): RankedAlbum => ({
+  album: al.title,
+  artist: al.artist,
+  imageUrl: albumArt(al),
+  count,
+});
+const wrappedMonths = (seed: number, scale: number): MonthTop[] =>
+  Array.from({ length: 10 }, (_, m) => ({
+    month: `2026-${String(m + 2).padStart(2, '0')}`,
+    queues: scale * (3 + ((m * 7 + seed) % 9)),
+    topArtist: rotate(ARTISTS, seed + m)[0].name,
+  }));
+
+export function wrapped(): WrappedResult {
+  const ranked = PEOPLE.slice(0, -1);
+  const people = ranked.map((p, i): PersonWrapped => {
+    const queues = 640 - i * 61;
+    const artists = rotate(ARTISTS, i * 3);
+    const tracks = rotate(TRACKS, i * 7);
+    const variety = Math.round((0.18 + ((i * 0.09) % 0.7)) * 100) / 100;
+    return {
+      userId: p.name,
+      queues,
+      trackQueues: Math.round(queues * 0.92),
+      share: Math.round((queues / 4200) * 1000) / 1000,
+      rank: i + 1,
+      of: ranked.length,
+      topTracks: tracks.slice(0, 5).map((t, k) => rankedTrack(t, 24 - k * 3 - (i % 3))),
+      topArtists: artists.slice(0, 5).map((a, k) => rankedArtist(a, 58 - k * 9 - i)),
+      mostRequeued: i % 4 === 3 ? null : rankedTrack(tracks[0], 11 - (i % 4)),
+      introductions: artists.slice(5, 8 - (i % 3)).map((a, k) => ({
+        artist: a.name,
+        imageUrl: artistArt(a),
+        firstBy: p.name,
+        firstAt: WRAPPED_FROM + (20 + i * 9 + k * 31) * 86_400_000,
+        othersQueues: 40 - k * 11 - i,
+      })),
+      variety,
+      label: variety < 0.3 ? 'loyalist' : variety >= 0.6 ? 'explorer' : 'all-rounder',
+      months: wrappedMonths(i, 4),
+      twin:
+        i % 5 === 4
+          ? null
+          : {
+              userId: ranked[(i + 1) % ranked.length].name,
+              sharedArtists: artists.slice(0, 3 + (i % 2)).map((a) => a.name),
+            },
+      queuedle:
+        i % 3 === 2
+          ? null
+          : {
+              games: 31 - i * 2,
+              avg: 74 - i * 3,
+              best: 96 - i,
+              bestDate: `2026-0${3 + (i % 6)}-1${i % 9}`,
+              rank: i + 1,
+            },
+    };
+  });
+  const tracks = rotate(TRACKS, 4);
+  const artists = rotate(ARTISTS, 1);
+  const albums = rotate(ALBUMS, 2);
+  const longest = rotate(TRACKS, 11)[0];
+  const shortest = rotate(TRACKS, 40)[0];
+  const champion = ranked[2];
+  return {
+    year: 2026,
+    generatedAt: FROZEN_NOW,
+    dataFrom: WRAPPED_FROM,
+    dataTo: Date.UTC(2026, 11, 1),
+    minQueues: 10,
+    people,
+    office: {
+      totalQueues: 4200,
+      uniqueTracks: 1480,
+      uniqueArtists: 212,
+      queuers: ranked.length,
+      airtimeMs: 3_650 * 215_000,
+      airtimeCoverage: 0.87,
+      firstSong: {
+        trackName: tracks[0].title,
+        artist: tracks[0].artist,
+        imageUrl: trackArt(tracks[0]),
+        userId: ranked[1].name,
+        timestamp: WRAPPED_FROM,
+      },
+      topTracks: tracks.slice(0, 5).map((t, k) => rankedTrack(t, 61 - k * 7)),
+      topArtists: artists.slice(0, 5).map((a, k) => rankedArtist(a, 310 - k * 41)),
+      topAlbums: albums.slice(0, 5).map((al, k) => rankedAlbum(al, 96 - k * 14)),
+      busiest: { weekday: 4, hour: 15, queues: 388 },
+      months: wrappedMonths(3, 11),
+      introductions: rotate(ARTISTS, 6)
+        .slice(0, 5)
+        .map((a, k) => ({
+          artist: a.name,
+          imageUrl: artistArt(a),
+          firstBy: ranked[(k * 2) % ranked.length].name,
+          firstAt: WRAPPED_FROM + (30 + k * 40) * 86_400_000,
+          othersQueues: 74 - k * 11,
+        })),
+      label: 'friday-feeling',
+      awards: {
+        earworm: { userId: ranked[0].name, value: 19, track: rankedTrack(tracks[1], 43) },
+        earlyBird: { userId: ranked[3].name, value: 9 },
+        nightOwl: { userId: ranked[5].name, value: 17 },
+        longestTrack: { userId: ranked[4].name, value: 612_000, track: rankedTrack(longest, 5) },
+        shortestTrack: { userId: ranked[6].name, value: 58_000, track: rankedTrack(shortest, 4) },
+        mostExplicit: { userId: ranked[7].name, value: 34 },
+      },
+      quiz: [0, 1, 2].map((k) => {
+        const t = rotate(TRACKS, 20 + k * 9)[0];
+        const answer = ranked[k + 1].name;
+        return {
+          track: rankedTrack(t, 17 - k * 3),
+          answer,
+          choices: [answer, ranked[(k + 4) % ranked.length].name, ranked[(k + 6) % ranked.length].name],
+        };
+      }),
+      queuedle: {
+        games: 612,
+        players: 8,
+        champion: { userName: champion.name, avg: 91.4, games: 28 },
+      },
+    },
+  };
+}

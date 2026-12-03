@@ -1,0 +1,19 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6em;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6em;
+}
+.error {
+  margin: 0;
+  max-width: 28em;
+  text-align: center;
+  font-size: var(--fs-label);
+  color: rgb(var(--danger));
+}
