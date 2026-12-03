@@ -10,8 +10,15 @@ import { PersonTitleCard } from './PersonalCards';
 
 const data = wrapped();
 const base = data.people[0];
-const ctx: WrappedContext = { year: 2026, dataFrom: data.dataFrom, dataTo: Date.parse('2026-12-01T00:00:00Z'), minQueues: data.minQueues, seed: base.userId };
-const longName = 'An Extremely Long Track Title That Keeps Going Well Past The Edge Of Any Sensible Row (Deluxe Remastered)';
+const ctx: WrappedContext = {
+  year: 2026,
+  dataFrom: data.dataFrom,
+  dataTo: Date.parse('2026-12-01T00:00:00Z'),
+  minQueues: data.minQueues,
+  seed: base.userId,
+};
+const longName =
+  'An Extremely Long Track Title That Keeps Going Well Past The Edge Of Any Sensible Row (Deluxe Remastered)';
 const longArtist = 'The Unnecessarily Long-Named Philharmonic Orchestra Featuring Several Very Patient Guests';
 
 /** Shows one card from the personal builder, the way the player does (reduced motion follows the browser). */
@@ -58,7 +65,9 @@ export const TopTracksLongNamesNoArt: Story = {
     },
   },
 };
-export const TopTracksFewer: Story = { args: { id: 'me-top-tracks', me: { ...base, topTracks: base.topTracks.slice(0, 2) } } };
+export const TopTracksFewer: Story = {
+  args: { id: 'me-top-tracks', me: { ...base, topTracks: base.topTracks.slice(0, 2) } },
+};
 
 export const TopArtists: Story = { args: { id: 'me-top-artists' } };
 export const TopArtistsLongNoArt: Story = {
@@ -93,7 +102,9 @@ export const IntroducedSingleNoArt: Story = {
 
 export const LabelLoyalist: Story = { args: { id: 'me-label', me: { ...base, label: 'loyalist', variety: 0.18 } } };
 export const LabelExplorer: Story = { args: { id: 'me-label', me: { ...base, label: 'explorer', variety: 0.74 } } };
-export const LabelAllRounder: Story = { args: { id: 'me-label', me: { ...base, label: 'all-rounder', variety: 0.45 } } };
+export const LabelAllRounder: Story = {
+  args: { id: 'me-label', me: { ...base, label: 'all-rounder', variety: 0.45 } },
+};
 
 export const Months: Story = { args: { id: 'me-months' } };
 export const MonthsLongNames: Story = {
@@ -122,13 +133,22 @@ export const TwinLongNames: Story = {
 export const NoTwin: Story = { args: { id: 'me-twin', me: { ...base, twin: null } } };
 
 export const Queuedle: Story = {
-  args: { id: 'me-queuedle', me: { ...base, queuedle: { games: 31, avg: 74.4, best: 96, bestDate: '2026-03-12', rank: 4 } } },
+  args: {
+    id: 'me-queuedle',
+    me: { ...base, queuedle: { games: 31, avg: 74.4, best: 96, bestDate: '2026-03-12', rank: 4 } },
+  },
 };
 export const QueuedleRankOne: Story = {
-  args: { id: 'me-queuedle', me: { ...base, queuedle: { games: 5, avg: 91, best: 100, bestDate: '2026-11-02', rank: 1 } } },
+  args: {
+    id: 'me-queuedle',
+    me: { ...base, queuedle: { games: 5, avg: 91, best: 100, bestDate: '2026-11-02', rank: 1 } },
+  },
 };
 export const QueuedleUnranked: Story = {
-  args: { id: 'me-queuedle', me: { ...base, queuedle: { games: 1, avg: 40, best: 40, bestDate: '2026-06-01', rank: null } } },
+  args: {
+    id: 'me-queuedle',
+    me: { ...base, queuedle: { games: 1, avg: 40, best: 40, bestDate: '2026-06-01', rank: null } },
+  },
 };
 export const QueuedleNotPlayed: Story = { args: { id: 'me-queuedle', me: { ...base, queuedle: null } } };
 
@@ -152,7 +172,10 @@ function TitleStory({ name }: { name: string }) {
     </StoryFrame>
   );
 }
-export const Lanyard: StoryObj<typeof TitleStory> = { render: (a) => <TitleStory {...a} />, args: { name: 'Priya Shah' } };
+export const Lanyard: StoryObj<typeof TitleStory> = {
+  render: (a) => <TitleStory {...a} />,
+  args: { name: 'Priya Shah' },
+};
 export const LanyardLongName: StoryObj<typeof TitleStory> = {
   render: (a) => <TitleStory {...a} />,
   args: { name: 'Fergus Westlake-Montgomery the Third of Leeds' },

@@ -59,9 +59,7 @@ const QueuedleStatsPanel = lazy(() =>
 const MusicStatsPanel = lazy(() =>
   import('./components/musicStats/MusicStatsPanel').then((m) => ({ default: m.MusicStatsPanel }))
 );
-const WrappedPanel = lazy(() =>
-  import('./components/wrapped/WrappedPanel').then((m) => ({ default: m.WrappedPanel }))
-);
+const WrappedPanel = lazy(() => import('./components/wrapped/WrappedPanel').then((m) => ({ default: m.WrappedPanel })));
 const LyricsPanel = lazy(() => import('./components/LyricsPanel').then((m) => ({ default: m.LyricsPanel })));
 
 // ── Mini player window: self-contained shell ──────────────────────────────────

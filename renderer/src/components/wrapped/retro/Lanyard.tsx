@@ -2,7 +2,15 @@ import type { ReactNode } from 'react';
 import styles from './retro.module.css';
 
 /** The strap and clip, swinging in from the side. Put an IdBadge inside. */
-export function Lanyard({ children, active = true, reducedMotion }: { children: ReactNode; active?: boolean; reducedMotion: boolean }) {
+export function Lanyard({
+  children,
+  active = true,
+  reducedMotion,
+}: {
+  children: ReactNode;
+  active?: boolean;
+  reducedMotion: boolean;
+}) {
   const anim = active && !reducedMotion;
   return (
     <div className={`${styles.lanyard} ${anim ? styles.lanyardAnim : ''}`}>

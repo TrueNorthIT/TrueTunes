@@ -81,7 +81,9 @@ export function TotalsCard({
         <ReceiptLine label="Different tracks" value={formatCount(office.uniqueTracks)} index={0} />
         <ReceiptLine label="Different artists" value={formatCount(office.uniqueArtists)} index={1} />
         <ReceiptLine label="Hands on the aux" value={formatCount(office.queuers)} index={2} />
-        {hours && <ReceiptLine label={`Of music (${hours.unit})`} value={`about ${formatCount(hours.value)}`} index={3} />}
+        {hours && (
+          <ReceiptLine label={`Of music (${hours.unit})`} value={`about ${formatCount(hours.value)}`} index={3} />
+        )}
         <ReceiptLine label="Requests to turn it down" value="0" index={4} />
         <ReceiptRule />
         <ReceiptLine label="Total" value="ONE HEADACHE" strong index={5} />
@@ -96,10 +98,20 @@ export function TotalsCard({
 // ── First song: clocking in ──────────────────────────────────────────────────────────────────────────────────
 
 function clockTime(ts: number): string {
-  return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/London' }).format(ts);
+  return new Intl.DateTimeFormat('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: 'Europe/London',
+  }).format(ts);
 }
 function clockDate(ts: number): string {
-  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/London' }).format(ts);
+  return new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'Europe/London',
+  }).format(ts);
 }
 
 export function FirstSongCard({
@@ -110,7 +122,12 @@ export function FirstSongCard({
 }: { first: NonNullable<OfficeWrapped['firstSong']>; seed: string } & Partial<Motion>) {
   const anim = active && !reducedMotion;
   return (
-    <CardShell kicker="Where it all began" heading="The first song of the year" sub={pick(FIRST_SONG_LINES, seed)} centered>
+    <CardShell
+      kicker="Where it all began"
+      heading="The first song of the year"
+      sub={pick(FIRST_SONG_LINES, seed)}
+      centered
+    >
       <div className={styles.clockCard}>
         <p className={styles.clockHead}>First in · clock card</p>
         <div className={styles.clockBody}>
@@ -178,12 +195,24 @@ export function TopTracksCard({
 
 const TILTS = [-2.2, 1.8, 1.4, -1.6, 2.4];
 
-export function TopArtistsCard({ artists, seed, active = true, reducedMotion = true }: { artists: RankedArtist[]; seed: string } & Partial<Motion>) {
+export function TopArtistsCard({
+  artists,
+  seed,
+  active = true,
+  reducedMotion = true,
+}: { artists: RankedArtist[]; seed: string } & Partial<Motion>) {
   return (
     <CardShell kicker="Top 5" heading="The office's top artists" sub={pick(TOP_ARTISTS_LINES, seed)}>
       <Noticeboard>
         {artists.map((a, i) => (
-          <PostIt key={a.artist} tone={TONES[i % 3]} tilt={TILTS[i % TILTS.length]} animate={active && !reducedMotion} index={i} className={styles.note}>
+          <PostIt
+            key={a.artist}
+            tone={TONES[i % 3]}
+            tilt={TILTS[i % TILTS.length]}
+            animate={active && !reducedMotion}
+            index={i}
+            className={styles.note}
+          >
             <span className={styles.noteRank}>#{i + 1}</span>
             <ArtThumb imageUrl={a.imageUrl} round />
             <span className={styles.noteName}>{a.artist}</span>
@@ -209,7 +238,11 @@ export function TopAlbumsCard({ albums, seed }: { albums: RankedAlbum[]; seed: s
         <p className={styles.trayLabel}>In tray · top 5 files</p>
         <ol className={styles.files}>
           {albums.map((a, i) => (
-            <li key={`${a.album}-${a.artist}`} className={`${styles.file} ${SPINES[i % SPINES.length]} ${p.stagger}`} style={staggerStyle(i)}>
+            <li
+              key={`${a.album}-${a.artist}`}
+              className={`${styles.file} ${SPINES[i % SPINES.length]} ${p.stagger}`}
+              style={staggerStyle(i)}
+            >
               <span className={styles.fileHole} aria-hidden="true" />
               <span className={styles.fileLabel}>
                 <span className={styles.fileRank}>{i + 1}</span>
@@ -262,7 +295,8 @@ export function BusiestCard({
           <div>
             <dt>Queues</dt>
             <dd>
-              <CountUp value={busiest.queues} active={active} reducedMotion={reducedMotion} /> in that one hour of the week
+              <CountUp value={busiest.queues} active={active} reducedMotion={reducedMotion} /> in that one hour of the
+              week
             </dd>
           </div>
         </dl>
@@ -286,7 +320,11 @@ export function MonthsCard({ months, seed }: { months: MonthTop[]; seed: string 
         <p className={styles.plannerHead}>{year} wall planner</p>
         <ul className={styles.months}>
           {months.map((m, i) => (
-            <li key={m.month} className={`${styles.monthCell} ${m.queues === max ? styles.monthTop : ''}`} style={{ '--i': i } as CSSProperties}>
+            <li
+              key={m.month}
+              className={`${styles.monthCell} ${m.queues === max ? styles.monthTop : ''}`}
+              style={{ '--i': i } as CSSProperties}
+            >
               <span className={styles.monthName}>{monthName(m.month)}</span>
               <span className={styles.monthArtist}>{m.topArtist ?? 'A mixed bag'}</span>
               <span className={styles.monthCount} aria-label={`${m.queues} queues`}>
@@ -332,7 +370,11 @@ export function IntroducedCard({ intros, seed }: { intros: Introduction[]; seed:
 
 // ── Office label: the motivational poster ────────────────────────────────────────────────────────────────────
 
-export function OfficeLabelCard({ label, seed, reducedMotion }: { label: OfficeLabelId; seed: string } & Partial<Motion>) {
+export function OfficeLabelCard({
+  label,
+  seed,
+  reducedMotion,
+}: { label: OfficeLabelId; seed: string } & Partial<Motion>) {
   const copy = OFFICE_LABELS[label];
   return (
     <CardShell kicker="Your office is..." heading="The verdict" centered>

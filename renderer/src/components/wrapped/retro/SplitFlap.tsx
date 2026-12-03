@@ -93,7 +93,12 @@ export function BoardRow({
       <span className={styles.boardRank}>{rank}</span>
       {art ? <span className={styles.boardArt}>{art}</span> : <span />}
       <span className={styles.boardText}>
-        <SplitFlap text={text.length > 22 ? `${text.slice(0, 21)}…` : text} label={text} active={active} reducedMotion={reducedMotion} />
+        <SplitFlap
+          text={text.length > 22 ? `${text.slice(0, 21)}…` : text}
+          label={text}
+          active={active}
+          reducedMotion={reducedMotion}
+        />
       </span>
       {(meta || gate) && (
         <span className={styles.boardMeta}>

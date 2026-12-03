@@ -108,7 +108,13 @@ export function NotEnoughCard({ seed, minQueues }: { seed: string; minQueues: nu
   );
 }
 
-export function TotalsCard({ me, period, seed, active, reducedMotion }: SeedProps & { me: PersonWrapped; period: string | null }) {
+export function TotalsCard({
+  me,
+  period,
+  seed,
+  active,
+  reducedMotion,
+}: SeedProps & { me: PersonWrapped; period: string | null }) {
   return (
     <CardShell centered kicker="Your numbers" heading="You queued" sub={totalsSub(seed, me.rank, me.of)}>
       <div className={styles.stage}>
@@ -180,7 +186,13 @@ export function TopArtistsCard({ me, seed, active, reducedMotion }: SeedProps & 
     <CardShell kicker="Your top artists" heading="Your people" sub={topArtistsSub(seed, first.count, first.artist)}>
       <Noticeboard>
         {me.topArtists.map((a, i) => (
-          <PostIt key={a.artist} tone={NOTE_TONES[i % 3]} tilt={i % 2 ? 1.8 : -2.2} animate={active && !reducedMotion} index={i}>
+          <PostIt
+            key={a.artist}
+            tone={NOTE_TONES[i % 3]}
+            tilt={i % 2 ? 1.8 : -2.2}
+            animate={active && !reducedMotion}
+            index={i}
+          >
             <span className={styles.noteBody}>
               <span className={styles.noteRank}>{i + 1}.</span>
               <ArtThumb imageUrl={a.imageUrl} round />
@@ -245,7 +257,13 @@ export function IntroducedCard({ items, seed }: SeedProps & { items: Introductio
 }
 
 /** A sealed internal memo: tap it (or wait a couple of seconds) and it opens with an HR APPROVED stamp. Starts open under reduced motion. */
-export function LabelCard({ label, variety, seed, active, reducedMotion }: SeedProps & { label: PersonLabelId; variety: number }) {
+export function LabelCard({
+  label,
+  variety,
+  seed,
+  active,
+  reducedMotion,
+}: SeedProps & { label: PersonLabelId; variety: number }) {
   const info = labelInfo(label);
   const pct = Math.round(variety * 100);
   return (
@@ -296,7 +314,11 @@ export function MonthsCard({ months, seed }: SeedProps & { months: MonthTop[] })
 
 export function TwinCard({ twin, seed }: SeedProps & { twin: NonNullable<PersonWrapped['twin']> }) {
   return (
-    <CardShell kicker="Your queue twin" heading="Your work spouse" sub={twinSub(seed, twin.userId, twin.sharedArtists.length)}>
+    <CardShell
+      kicker="Your queue twin"
+      heading="Your work spouse"
+      sub={twinSub(seed, twin.userId, twin.sharedArtists.length)}
+    >
       <div className={primitives.pop}>
         <Plate sticker="Hello, my name is">
           <div className={styles.twin}>
@@ -317,7 +339,12 @@ export function TwinCard({ twin, seed }: SeedProps & { twin: NonNullable<PersonW
   );
 }
 
-export function QueuedleCard({ q, seed, active, reducedMotion }: SeedProps & { q: NonNullable<PersonWrapped['queuedle']> }) {
+export function QueuedleCard({
+  q,
+  seed,
+  active,
+  reducedMotion,
+}: SeedProps & { q: NonNullable<PersonWrapped['queuedle']> }) {
   return (
     <CardShell centered kicker="Your Queuedle year" heading="Guess who played it" sub={queuedleSub(seed, q.rank)}>
       <Laminated active={active} reducedMotion={reducedMotion}>

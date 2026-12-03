@@ -175,7 +175,8 @@ export const AWARDS: Record<AwardId, AwardCopy> = {
     emoji: '🤬',
     rule: 'Highest share of explicit tracks queued',
     lines: [
-      (f) => `${f.figure} of ${f.who}'s queued tracks carry the little E. We are not saying it is a problem. We are saying it is noted.`,
+      (f) =>
+        `${f.figure} of ${f.who}'s queued tracks carry the little E. We are not saying it is a problem. We are saying it is noted.`,
       (f) => `${f.who}: ${f.figure} explicit. Headphones are available in the stationery cupboard.`,
       (f) => `${f.figure} of ${f.who}'s queue came with a warning label. Please do not play it near the client.`,
     ],
@@ -209,28 +210,56 @@ export const FIRST_SONG_LINES = [
   'It all began here. Blame them.',
   'The very first song of the year. A bold way to start.',
 ];
-export const TOP_TRACKS_LINES = ['The ones you could not leave alone.', 'On repeat, on purpose.', 'The office anthems, whether we like it or not.'];
-export const TOP_ARTISTS_LINES = ['The artists who paid your rent in plays.', 'Your most-queued names. No surprises, mostly.', 'Basically, the house band.'];
-export const TOP_ALBUMS_LINES = ['Albums you pressed play on and meant it.', 'Full-length commitments. Brave.', 'Whole albums, no skipping. Allegedly.'];
+export const TOP_TRACKS_LINES = [
+  'The ones you could not leave alone.',
+  'On repeat, on purpose.',
+  'The office anthems, whether we like it or not.',
+];
+export const TOP_ARTISTS_LINES = [
+  'The artists who paid your rent in plays.',
+  'Your most-queued names. No surprises, mostly.',
+  'Basically, the house band.',
+];
+export const TOP_ALBUMS_LINES = [
+  'Albums you pressed play on and meant it.',
+  'Full-length commitments. Brave.',
+  'Whole albums, no skipping. Allegedly.',
+];
 export const BUSIEST_LINES = [
   'The queue peaks here. Mark it in the diary.',
   'This is when the office cannot help itself.',
   'Prime time. Everyone suddenly has opinions.',
 ];
-export const MONTHS_LINES = ['Month by month, who ruled the queue.', 'Your year, one top artist at a time.', 'The soundtrack changes, the obsession does not.'];
+export const MONTHS_LINES = [
+  'Month by month, who ruled the queue.',
+  'Your year, one top artist at a time.',
+  'The soundtrack changes, the obsession does not.',
+];
 export const INTRODUCED_LINES = [
   'These artists reached the office through one brave person. Others followed.',
   'Trendsetters, or bad influences. You decide.',
   'First to queue, first to be copied.',
 ];
-export const QUEUEDLE_LINES = ['The office game, in numbers.', 'Queuedle: where bragging rights are earned.', 'A year of guessing. Some of it was even right.'];
+export const QUEUEDLE_LINES = [
+  'The office game, in numbers.',
+  'Queuedle: where bragging rights are earned.',
+  'A year of guessing. Some of it was even right.',
+];
 
 // ── Retro office jokes (office cards) ─────────────────────────────────────────────────────────────────────────
 // A British office parody about music habits only. Each card picks one by seed.
 
 export const OFFICE_JOKES = {
-  totals: ['Printed on recycled tunes.', 'Please retain this receipt for your records. Nobody will ask.', 'Thank you for shopping the queue.'],
-  firstSong: ['First in, last to be thanked.', 'Beat the cleaners to the speakers.', 'Clocked in before the kettle had boiled.'],
+  totals: [
+    'Printed on recycled tunes.',
+    'Please retain this receipt for your records. Nobody will ask.',
+    'Thank you for shopping the queue.',
+  ],
+  firstSong: [
+    'First in, last to be thanked.',
+    'Beat the cleaners to the speakers.',
+    'Clocked in before the kettle had boiled.',
+  ],
   topTracks: [
     'All delays are due to someone changing the track.',
     'Please keep your belongings, and your opinions, with you.',
@@ -247,13 +276,21 @@ export const OFFICE_JOKES = {
     'Room booked by everyone, all at once.',
     'Agenda: one more song, then back to work.',
   ],
-  months: ['Holiday requests were mostly for the speakers.', 'Wall planner last updated by nobody.', 'The 4pm slump is not a bank holiday.'],
+  months: [
+    'Holiday requests were mostly for the speakers.',
+    'Wall planner last updated by nobody.',
+    'The 4pm slump is not a bank holiday.',
+  ],
   introduced: [
     'Induction complete. Fire exits are marked.',
     'Please make them feel welcome. Or at least tolerable.',
     'Lanyards are in the top drawer. Taste is not.',
   ],
-  label: ['Display in a communal area. Do not read twice.', 'Motivational, in the way a Monday is.', 'Framed by the facilities team.'],
+  label: [
+    'Display in a communal area. Do not read twice.',
+    'Motivational, in the way a Monday is.',
+    'Framed by the facilities team.',
+  ],
 } as const;
 
 /** The small print at the foot of the office-label poster. */

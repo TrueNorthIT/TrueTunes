@@ -588,7 +588,13 @@ export function wrapped(): WrappedResult {
       queuedle:
         i % 3 === 2
           ? null
-          : { games: 31 - i * 2, avg: 74 - i * 3, best: 96 - i, bestDate: `2026-0${3 + (i % 6)}-1${i % 9}`, rank: i + 1 },
+          : {
+              games: 31 - i * 2,
+              avg: 74 - i * 3,
+              best: 96 - i,
+              bestDate: `2026-0${3 + (i % 6)}-1${i % 9}`,
+              rank: i + 1,
+            },
     };
   });
   const tracks = rotate(TRACKS, 4);

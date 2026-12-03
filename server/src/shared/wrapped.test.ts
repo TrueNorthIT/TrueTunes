@@ -170,7 +170,10 @@ function run(
 
 function person(r: WrappedResult, userId: string): PersonWrapped {
   const p = r.people.find((x) => x.userId === userId);
-  assert.ok(p, `Expected ${userId} to have a personal section in result.people (got ${r.people.map((x) => x.userId).join(', ') || 'nobody'})`);
+  assert.ok(
+    p,
+    `Expected ${userId} to have a personal section in result.people (got ${r.people.map((x) => x.userId).join(', ') || 'nobody'})`
+  );
   return p;
 }
 
@@ -197,7 +200,10 @@ test('REQ-1: an event at 2025-12-31T23:30Z is counted in 2025', () => {
 // Code path: computeWrapped(...).office.totalQueues and .dataFrom.
 test('REQ-1: computing 2026 starts at 2026-01-01T00:00 London and leaves out 2025-12-31T23:30Z', () => {
   const first = gmt(2026, 1, 1, 0, 0);
-  const r = run([ev(ANA, 'Old Year Song', NAMES[0], gmt(2025, 12, 31, 23, 30)), ev(BEN, 'New Year Song', NAMES[1], first)]);
+  const r = run([
+    ev(ANA, 'Old Year Song', NAMES[0], gmt(2025, 12, 31, 23, 30)),
+    ev(BEN, 'New Year Song', NAMES[1], first),
+  ]);
   assert.equal(r.office.totalQueues, 1, 'Expected only the 2026-01-01T00:00Z queue to count towards 2026');
   assert.equal(r.dataFrom, first, 'Expected dataFrom to be 2026-01-01T00:00Z, the earliest in-year timestamp');
 });
@@ -264,7 +270,10 @@ test('REQ-1: dataFrom is the earliest in-year timestamp of any event', () => {
 // REQ-1 "dataFrom ... null when none". Given only events from other years, dataFrom is null.
 // Code path: computeWrapped(...).dataFrom.
 test('REQ-1: dataFrom is null when no event falls in the year', () => {
-  const r = run([ev(ANA, 'Old Song', NAMES[0], gmt(2025, 6, 1, 12)), ev(BEN, 'Future Song', NAMES[1], gmt(2027, 6, 1, 12))]);
+  const r = run([
+    ev(ANA, 'Old Song', NAMES[0], gmt(2025, 6, 1, 12)),
+    ev(BEN, 'Future Song', NAMES[1], gmt(2027, 6, 1, 12)),
+  ]);
   assert.equal(r.dataFrom, null, 'Expected dataFrom to be null when there are no in-year events');
 });
 
@@ -337,7 +346,11 @@ test('REQ-3: airtimeMs sums the known duration of every track queue, repeats inc
     {},
     metaByName({ 'Known A': { durationMs: 180_000 }, 'Known B': { durationMs: 200_000 } })
   );
-  assert.equal(r.office.airtimeMs, 560_000, 'Expected 180000 twice plus 200000 = 560000 ms; unknown length adds nothing');
+  assert.equal(
+    r.office.airtimeMs,
+    560_000,
+    'Expected 180000 twice plus 200000 = 560000 ms; unknown length adds nothing'
+  );
 });
 
 // REQ-3 "airtimeMs ... over track queues". Given a track of 100000 ms and an album queue whose uri also has a
@@ -398,7 +411,7 @@ test('REQ-4: firstSong is the earliest in-year track queue, with who queued it',
   assert.deepEqual(
     r.office.firstSong,
     { trackName: 'Opening Song', artist: NAMES[1], imageUrl: 'img:opening', userId: BEN, timestamp: opener },
-    'Expected firstSong to be Ben\'s 2026 opener, with all fields filled from that event'
+    "Expected firstSong to be Ben's 2026 opener, with all fields filled from that event"
   );
 });
 
@@ -407,8 +420,12 @@ test('REQ-4: firstSong is the earliest in-year track queue, with who queued it',
 // Code path: computeWrapped(...).office.firstSong.
 test('REQ-4: firstSong skips an album queued earlier and is the earliest track queue', () => {
   const r = run([albumEv(ANA, 'Early Album', NAMES[0], oct(MON, 9)), ev(BEN, 'First Track', NAMES[1], oct(MON, 10))]);
-  assert.equal(r.office.firstSong?.trackName, 'First Track', 'Expected the first track queue, not the earlier album queue');
-  assert.equal(r.office.firstSong?.userId, BEN, 'Expected firstSong.userId to be the track\'s queuer');
+  assert.equal(
+    r.office.firstSong?.trackName,
+    'First Track',
+    'Expected the first track queue, not the earlier album queue'
+  );
+  assert.equal(r.office.firstSong?.userId, BEN, "Expected firstSong.userId to be the track's queuer");
 });
 
 // REQ-4 (with the contract rule "anything that cannot be worked out is null"). Given only album queues, firstSong
@@ -475,7 +492,10 @@ test('REQ-5: topTracks breaks ties by track name ascending', () => {
 // count for it is 5.
 // Code path: computeWrapped(...).office.topTracks[0].count.
 test('REQ-5: topTracks counts a track across all people', () => {
-  const r = run([...plays(ANA, [['Shared Song', NAMES[0], 2]]), ...plays(BEN, [['Shared Song', NAMES[0], 3]], NEUTRAL + 10 * MINUTE)]);
+  const r = run([
+    ...plays(ANA, [['Shared Song', NAMES[0], 2]]),
+    ...plays(BEN, [['Shared Song', NAMES[0], 3]], NEUTRAL + 10 * MINUTE),
+  ]);
   assert.equal(r.office.topTracks[0].count, 5, 'Expected 2 + 3 = 5 queues for the shared track');
 });
 
@@ -624,7 +644,11 @@ test('REQ-6: busiest reports the weekday (0=Monday), hour and queue count of the
     ev(CARA, 'T1', NAMES[1], oct(TUE, 14)),
     ev(DEV, 'H1', NAMES[1], oct(THU, 16)),
   ]);
-  assert.deepEqual(r.office.busiest, { weekday: 2, hour: 9, queues: 4 }, 'Expected Wednesday (2) at 09:00 with 4 queues');
+  assert.deepEqual(
+    r.office.busiest,
+    { weekday: 2, hour: 9, queues: 4 },
+    'Expected Wednesday (2) at 09:00 with 4 queues'
+  );
 });
 
 // REQ-6 "in London time". Given one queue at 23:30 UTC on Sunday 11 October 2026 (00:30 BST on Monday 12th), the
@@ -632,7 +656,11 @@ test('REQ-6: busiest reports the weekday (0=Monday), hour and queue count of the
 // Code path: computeWrapped(...).office.busiest.
 test('REQ-6: busiest uses London local time across midnight in summer time', () => {
   const r = run([ev(ANA, 'Midnight Song', NAMES[0], gmt(2026, 10, 11, 23, 30))]);
-  assert.deepEqual(r.office.busiest, { weekday: 0, hour: 0, queues: 1 }, 'Expected Monday 00:xx London, not Sunday 23:xx UTC');
+  assert.deepEqual(
+    r.office.busiest,
+    { weekday: 0, hour: 0, queues: 1 },
+    'Expected Monday 00:xx London, not Sunday 23:xx UTC'
+  );
 });
 
 // REQ-6 "in London time" in winter. Given one queue at 17:00 UTC on Tuesday 6 January 2026 (GMT), the busiest slot
@@ -674,7 +702,10 @@ test('REQ-7: months has one ascending entry per month that has track queues', ()
 // May entry.
 // Code path: computeWrapped(...).office.months.
 test('REQ-7: months lists only months with track queues, so an album-only month has no entry', () => {
-  const r = run([ev(ANA, 'Jan Song', NAMES[0], gmt(2026, 1, 15, 12)), albumEv(BEN, 'May Album', NAMES[1], bst(5, 10, 12))]);
+  const r = run([
+    ev(ANA, 'Jan Song', NAMES[0], gmt(2026, 1, 15, 12)),
+    albumEv(BEN, 'May Album', NAMES[1], bst(5, 10, 12)),
+  ]);
   assert.deepEqual(
     r.office.months.map((m) => m.month),
     ['2026-01'],
@@ -706,7 +737,7 @@ test('REQ-7: each month names its most-queued artist, ties by name ascending', (
 // REQ-7 "topArtist" credits each artist of a multi-artist track. Given one duet "Copper Owls, Dune Harbour" and one
 // Dune Harbour solo in a month, Dune Harbour (2) is the top artist.
 // Code path: computeWrapped(...).office.months[].topArtist.
-test('REQ-7: a month\'s topArtist counts every artist of a multi-artist track', () => {
+test("REQ-7: a month's topArtist counts every artist of a multi-artist track", () => {
   const r = run([
     ev(ANA, 'Duet', 'Copper Owls, Dune Harbour', gmt(2026, 2, 10, 12)),
     ev(BEN, 'Solo', 'Dune Harbour', gmt(2026, 2, 11, 12)),
@@ -745,7 +776,13 @@ test('REQ-8: an artist is introduced by their first queuer once others have queu
   assert.equal(r.office.introductions.length, 1, 'Expected exactly one introduction (othersQueues is 10)');
   const [intro] = r.office.introductions;
   assert.deepEqual(
-    { artist: intro.artist, firstBy: intro.firstBy, firstAt: intro.firstAt, othersQueues: intro.othersQueues, imageUrl: intro.imageUrl },
+    {
+      artist: intro.artist,
+      firstBy: intro.firstBy,
+      firstAt: intro.firstAt,
+      othersQueues: intro.othersQueues,
+      imageUrl: intro.imageUrl,
+    },
     { artist: NAMES[0], firstBy: ANA, firstAt: oct(MON, 9), othersQueues: 10, imageUrl: 'img:aurora' },
     'Expected Ana to have introduced Aurora Fields at her first queue, with 10 queues by others'
   );
@@ -762,9 +799,16 @@ test('REQ-8: an artist with 9 queues by others is not introduced at the default 
 // REQ-8 "othersQueues = that artist's in-year queues by others". Given Ana queuing the artist 3 times in all (first
 // included) and Ben 10 times, othersQueues is 10, not 13.
 // Code path: computeWrapped(...).office.introductions[].othersQueues.
-test('REQ-8: othersQueues does not count the introducer\'s own queues', () => {
-  const r = run([...many(ANA, 3, { artist: NAMES[0], at: (i) => oct(MON, 9, i) }), ...many(BEN, 10, { artist: NAMES[0], at: (i) => oct(TUE, 9, i) })]);
-  assert.deepEqual(pickIntro(r.office.introductions), [{ artist: NAMES[0], firstBy: ANA, othersQueues: 10 }], 'Expected othersQueues of exactly 10 (Ben only)');
+test("REQ-8: othersQueues does not count the introducer's own queues", () => {
+  const r = run([
+    ...many(ANA, 3, { artist: NAMES[0], at: (i) => oct(MON, 9, i) }),
+    ...many(BEN, 10, { artist: NAMES[0], at: (i) => oct(TUE, 9, i) }),
+  ]);
+  assert.deepEqual(
+    pickIntro(r.office.introductions),
+    [{ artist: NAMES[0], firstBy: ANA, othersQueues: 10 }],
+    'Expected othersQueues of exactly 10 (Ben only)'
+  );
 });
 
 // REQ-8 "first in-year queuer". Given Cara queuing the artist in 2025, Ben first in 2026 and Ana 10 times after,
@@ -779,7 +823,7 @@ test('REQ-8: the introducer is the first queuer within the year', () => {
   assert.deepEqual(
     pickIntro(r.office.introductions),
     [{ artist: NAMES[0], firstBy: BEN, othersQueues: 10 }],
-    'Expected Ben as introducer with Ana\'s 10 queues; Cara\'s 2025 queue is out of year'
+    "Expected Ben as introducer with Ana's 10 queues; Cara's 2025 queue is out of year"
   );
 });
 
@@ -787,7 +831,11 @@ test('REQ-8: the introducer is the first queuer within the year', () => {
 // Code path: computeWrapped(opts.introducedMin).office.introductions.
 test('REQ-8: introducedMin lowers the number of queues by others needed', () => {
   const r = run(introEvents(3), { introducedMin: 3 });
-  assert.deepEqual(pickIntro(r.office.introductions), [{ artist: NAMES[0], firstBy: ANA, othersQueues: 3 }], 'Expected an introduction with introducedMin 3');
+  assert.deepEqual(
+    pickIntro(r.office.introductions),
+    [{ artist: NAMES[0], firstBy: ANA, othersQueues: 3 }],
+    'Expected an introduction with introducedMin 3'
+  );
 });
 
 // REQ-8 "a multi-artist track introduces each artist" (artists are split as elsewhere). Given Ana first queuing
@@ -849,7 +897,9 @@ test('REQ-8: the office introductions list is the top 5 by othersQueues', () => 
 test('REQ-8: introductions with equal othersQueues are ordered by artist name ascending', () => {
   const order = [NAMES[3], NAMES[1], NAMES[2]];
   const events = order.map((a, i) => ev(ANA, `Intro ${a}`, a, oct(MON, 9, i)));
-  order.forEach((a) => events.push(...many(BEN, 2, { artist: a, track: (i) => `Ben ${a} ${i}`, at: (i) => oct(TUE, 9, i) })));
+  order.forEach((a) =>
+    events.push(...many(BEN, 2, { artist: a, track: (i) => `Ben ${a} ${i}`, at: (i) => oct(TUE, 9, i) }))
+  );
   const r = run(events, { introducedMin: 2 });
   assert.deepEqual(
     r.office.introductions.map((x) => x.artist),
@@ -861,7 +911,7 @@ test('REQ-8: introductions with equal othersQueues are ordered by artist name as
 // REQ-16 "person list = their own introductions". Given Ana introducing Aurora Fields (3 queues by Ben) and Ben
 // introducing Birch Lane (4 queues by Ana), each person's list holds only their own introduction.
 // Code path: computeWrapped(opts.minQueues=1).people[].introductions.
-test('REQ-16: a person\'s introductions are the artists they were first to queue', () => {
+test("REQ-16: a person's introductions are the artists they were first to queue", () => {
   const events = [
     ev(ANA, 'Ana Opener', NAMES[0], oct(MON, 9)),
     ev(BEN, 'Ben Opener', NAMES[1], oct(MON, 10)),
@@ -869,14 +919,22 @@ test('REQ-16: a person\'s introductions are the artists they were first to queue
     ...many(ANA, 4, { artist: NAMES[1], at: (i) => oct(TUE, 10, i) }),
   ];
   const r = run(events, { introducedMin: 3, minQueues: 1 });
-  assert.deepEqual(pickIntro(person(r, ANA).introductions), [{ artist: NAMES[0], firstBy: ANA, othersQueues: 3 }], 'Expected Ana\'s list to hold Aurora Fields only');
-  assert.deepEqual(pickIntro(person(r, BEN).introductions), [{ artist: NAMES[1], firstBy: BEN, othersQueues: 4 }], 'Expected Ben\'s list to hold Birch Lane only');
+  assert.deepEqual(
+    pickIntro(person(r, ANA).introductions),
+    [{ artist: NAMES[0], firstBy: ANA, othersQueues: 3 }],
+    "Expected Ana's list to hold Aurora Fields only"
+  );
+  assert.deepEqual(
+    pickIntro(person(r, BEN).introductions),
+    [{ artist: NAMES[1], firstBy: BEN, othersQueues: 4 }],
+    "Expected Ben's list to hold Birch Lane only"
+  );
 });
 
 // REQ-16 "artists this person introduced, top 5". Given Ana having introduced six artists (1..6 queues by others),
 // her list is the top five by othersQueues.
 // Code path: computeWrapped(opts.minQueues=1).people[].introductions.
-test('REQ-16: a person\'s introductions list is capped at their top 5 by othersQueues', () => {
+test("REQ-16: a person's introductions list is capped at their top 5 by othersQueues", () => {
   const r = run(sixIntroductions(), { introducedMin: 1, minQueues: 1 });
   assert.deepEqual(
     person(r, ANA).introductions.map((x) => [x.artist, x.othersQueues]),
@@ -887,7 +945,7 @@ test('REQ-16: a person\'s introductions list is capped at their top 5 by othersQ
       [NAMES[2], 3],
       [NAMES[1], 2],
     ],
-    'Expected Ana\'s five biggest introductions, highest first'
+    "Expected Ana's five biggest introductions, highest first"
   );
 });
 
@@ -987,7 +1045,11 @@ test('REQ-9: label is steady-groove when no other rule matches', () => {
 // Code path: computeWrapped(...).office.label.
 test('REQ-9: office variety divides distinct artists by track queues only', () => {
   const albums = Array.from({ length: 40 }, (_, i) => albumEv(BEN, `Album ${i}`, NAMES[0], NEUTRAL + (30 + i) * 1000));
-  assert.equal(run([...twenty(5), ...albums]).office.label, 'steady-groove', 'Expected variety 5/20 = 0.25 -> steady-groove');
+  assert.equal(
+    run([...twenty(5), ...albums]).office.label,
+    'steady-groove',
+    'Expected variety 5/20 = 0.25 -> steady-groove'
+  );
 });
 
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -1003,7 +1065,11 @@ const atHour = (hour: number) => (i: number) => oct(MON + (i % 7), hour, 0);
 // tracks once, the earworm is Ana's 'Loop Song' with value 4.
 // Code path: computeWrapped(...).office.awards.earworm.
 test('REQ-10: earworm is the most re-queued track, with its queue count', () => {
-  const r = run([...plays(ANA, [['Loop Song', NAMES[0], 4]]), ev(BEN, 'Once A', NAMES[1], NEUTRAL + 10 * MINUTE), ev(CARA, 'Once B', NAMES[2], NEUTRAL + 11 * MINUTE)]);
+  const r = run([
+    ...plays(ANA, [['Loop Song', NAMES[0], 4]]),
+    ev(BEN, 'Once A', NAMES[1], NEUTRAL + 10 * MINUTE),
+    ev(CARA, 'Once B', NAMES[2], NEUTRAL + 11 * MINUTE),
+  ]);
   assert.equal(r.office.awards.earworm?.track?.trackName, 'Loop Song', 'Expected the earworm track to be Loop Song');
   assert.equal(r.office.awards.earworm?.value, 4, 'Expected value to be the 4 queues of Loop Song');
   assert.equal(r.office.awards.earworm?.userId, ANA, 'Expected Ana (its only queuer) as the earworm owner');
@@ -1035,7 +1101,12 @@ test('REQ-10: earworm is null when no track was queued twice', () => {
 // is Alpha Song.
 // Code path: computeWrapped(...).office.awards.earworm.track.
 test('REQ-10: earworm breaks a tie between tracks by track name ascending', () => {
-  const r = run(plays(ANA, [['Zulu Song', NAMES[0], 2], ['Alpha Song', NAMES[1], 2]]));
+  const r = run(
+    plays(ANA, [
+      ['Zulu Song', NAMES[0], 2],
+      ['Alpha Song', NAMES[1], 2],
+    ])
+  );
   assert.equal(r.office.awards.earworm?.track?.trackName, 'Alpha Song', 'Expected Alpha Song on a 2-2 tie');
 });
 
@@ -1045,7 +1116,11 @@ test('REQ-10: earworm breaks a tie between tracks by track name ascending', () =
 // (07:00 UTC in BST), Ben's at 15:00 and Cara's at 23:00, the early bird is Ana with value 8.
 // Code path: computeWrapped(...).office.awards.earlyBird.
 test('REQ-10: earlyBird is the person with the lowest median London hour', () => {
-  const r = run([...many(ANA, 10, { at: atHour(8) }), ...many(BEN, 10, { at: atHour(15) }), ...many(CARA, 10, { at: atHour(23) })]);
+  const r = run([
+    ...many(ANA, 10, { at: atHour(8) }),
+    ...many(BEN, 10, { at: atHour(15) }),
+    ...many(CARA, 10, { at: atHour(23) }),
+  ]);
   assert.deepEqual(
     [r.office.awards.earlyBird?.userId, r.office.awards.earlyBird?.value],
     [ANA, 8],
@@ -1056,7 +1131,11 @@ test('REQ-10: earlyBird is the person with the lowest median London hour', () =>
 // REQ-10 "nightOwl (median London hour ...)". Same fixture: the night owl is Cara with value 23.
 // Code path: computeWrapped(...).office.awards.nightOwl.
 test('REQ-10: nightOwl is the person with the highest median London hour', () => {
-  const r = run([...many(ANA, 10, { at: atHour(8) }), ...many(BEN, 10, { at: atHour(15) }), ...many(CARA, 10, { at: atHour(23) })]);
+  const r = run([
+    ...many(ANA, 10, { at: atHour(8) }),
+    ...many(BEN, 10, { at: atHour(15) }),
+    ...many(CARA, 10, { at: atHour(23) }),
+  ]);
   assert.deepEqual(
     [r.office.awards.nightOwl?.userId, r.office.awards.nightOwl?.value],
     [CARA, 23],
@@ -1073,7 +1152,7 @@ test('REQ-10: earlyBird uses the median hour, not the mean', () => {
   assert.deepEqual(
     [r.office.awards.earlyBird?.userId, r.office.awards.earlyBird?.value],
     [DEV, 9],
-    'Expected Dev with median 9 (their mean is 13.5, which would lose to Ben\'s 12)'
+    "Expected Dev with median 9 (their mean is 13.5, which would lose to Ben's 12)"
   );
 });
 
@@ -1081,7 +1160,11 @@ test('REQ-10: earlyBird uses the median hour, not the mean', () => {
 // with ten at 20:00, Ana is not eligible and the early bird is Ben.
 // Code path: computeWrapped(...).office.awards.earlyBird.
 test('REQ-10: earlyBird considers only people with at least 10 queues', () => {
-  const r = run([...many(ANA, 9, { at: atHour(5) }), ...many(BEN, 10, { at: atHour(10) }), ...many(CARA, 10, { at: atHour(20) })]);
+  const r = run([
+    ...many(ANA, 9, { at: atHour(5) }),
+    ...many(BEN, 10, { at: atHour(10) }),
+    ...many(CARA, 10, { at: atHour(20) }),
+  ]);
   assert.deepEqual(
     [r.office.awards.earlyBird?.userId, r.office.awards.earlyBird?.value],
     [BEN, 10],
@@ -1105,7 +1188,11 @@ test('REQ-10: earlyBird and nightOwl are null with fewer than two eligible peopl
 // the early bird is Ana.
 // Code path: computeWrapped(...).office.awards.earlyBird.
 test('REQ-10: earlyBird breaks a tie on median hour by name ascending', () => {
-  const r = run([...many(BEN, 10, { at: atHour(8) }), ...many(ANA, 10, { at: atHour(8) }), ...many(CARA, 10, { at: atHour(20) })]);
+  const r = run([
+    ...many(BEN, 10, { at: atHour(8) }),
+    ...many(ANA, 10, { at: atHour(8) }),
+    ...many(CARA, 10, { at: atHour(20) }),
+  ]);
   assert.equal(r.office.awards.earlyBird?.userId, ANA, 'Expected Ana ahead of Ben on equal median hours');
 });
 
@@ -1165,7 +1252,11 @@ test('REQ-10: shortestTrack is the shortest in-year track of known length, credi
 // Code path: computeWrapped(meta).office.awards.longestTrack / shortestTrack.
 test('REQ-10: longestTrack and shortestTrack are null when no length is known', () => {
   const r = run(many(ANA, 3));
-  assert.deepEqual([r.office.awards.longestTrack, r.office.awards.shortestTrack], [null, null], 'Expected null awards without track lengths');
+  assert.deepEqual(
+    [r.office.awards.longestTrack, r.office.awards.shortestTrack],
+    [null, null],
+    'Expected null awards without track lengths'
+  );
 });
 
 // -- mostExplicit --
@@ -1182,7 +1273,11 @@ test('REQ-10: mostExplicit is the person with the highest explicit percentage am
   const cara = many(CARA, 9);
   const meta = new Map([...explicitMeta(ana, 5), ...explicitMeta(ben, 8), ...explicitMeta(cara, 9)]);
   const a = run([...ana, ...ben, ...cara], {}, meta).office.awards.mostExplicit;
-  assert.deepEqual([a?.userId, a?.value], [BEN, 80], 'Expected Ben at 80%; Cara has only 9 flagged queues so is not eligible');
+  assert.deepEqual(
+    [a?.userId, a?.value],
+    [BEN, 80],
+    'Expected Ben at 80%; Cara has only 9 flagged queues so is not eligible'
+  );
 });
 
 // REQ-10 "that have a known explicit flag". Given Dev with 10 flagged queues (4 explicit) plus 5 queues whose
@@ -1192,7 +1287,10 @@ test('REQ-10: mostExplicit percentage is measured over queues with a known expli
   const flagged = many(DEV, 10);
   const unknownNull = many(DEV, 3, { track: (i) => `null flag ${i}` });
   const unknownMissing = many(DEV, 2, { track: (i) => `no meta ${i}` });
-  const meta = new Map([...explicitMeta(flagged, 4), ...metaOf(unknownNull, () => ({ durationMs: 1000, explicit: null }))]);
+  const meta = new Map([
+    ...explicitMeta(flagged, 4),
+    ...metaOf(unknownNull, () => ({ durationMs: 1000, explicit: null })),
+  ]);
   const a = run([...flagged, ...unknownNull, ...unknownMissing], {}, meta).office.awards.mostExplicit;
   assert.deepEqual([a?.userId, a?.value], [DEV, 40], 'Expected 40%: only the ten flagged queues form the denominator');
 });
@@ -1202,7 +1300,11 @@ test('REQ-10: mostExplicit percentage is measured over queues with a known expli
 // Code path: computeWrapped(meta).office.awards.mostExplicit.
 test('REQ-10: mostExplicit is null when nobody has 10 flagged track queues', () => {
   const cara = many(CARA, 9);
-  assert.equal(run(cara, {}, explicitMeta(cara, 9)).office.awards.mostExplicit, null, 'Expected null with only 9 flagged queues');
+  assert.equal(
+    run(cara, {}, explicitMeta(cara, 9)).office.awards.mostExplicit,
+    null,
+    'Expected null with only 9 flagged queues'
+  );
 });
 
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -1224,14 +1326,22 @@ function quizFixture(): WrappedEvent[] {
 // Code path: computeWrapped(...).office.quiz.
 test('REQ-11: the quiz has at most 3 questions, from the top tracks in rank order', () => {
   const r = run(quizFixture());
-  assert.deepEqual(trackNames(r.office.quiz.map((q) => q.track)), ['Quiz One', 'Quiz Two', 'Quiz Three'], 'Expected the top three tracks, in order');
+  assert.deepEqual(
+    trackNames(r.office.quiz.map((q) => q.track)),
+    ['Quiz One', 'Quiz Two', 'Quiz Three'],
+    'Expected the top three tracks, in order'
+  );
 });
 
 // REQ-11 "answer = who queued that track most". Given the fixture above, the answers are Ana, Ben and Cara.
 // Code path: computeWrapped(...).office.quiz[].answer.
 test('REQ-11: each answer is the person who queued that track most', () => {
   const r = run(quizFixture());
-  assert.deepEqual(r.office.quiz.map((q) => q.answer), [ANA, BEN, CARA], 'Expected answers Ana (5), Ben (4), Cara (3)');
+  assert.deepEqual(
+    r.office.quiz.map((q) => q.answer),
+    [ANA, BEN, CARA],
+    'Expected answers Ana (5), Ben (4), Cara (3)'
+  );
 });
 
 // REQ-11 "choices = answer + the two other people who queued it most, sorted alphabetically". Given the fixture
@@ -1257,8 +1367,15 @@ test('REQ-11: every question has exactly three distinct choices including the an
   const r = run(quizFixture());
   assert.equal(r.office.quiz.length, 3, 'Expected three questions to check');
   for (const q of r.office.quiz) {
-    assert.equal(new Set(q.choices).size, 3, `Expected 3 distinct choices for ${q.track.trackName}, got ${q.choices.join(', ')}`);
-    assert.ok(q.choices.includes(q.answer), `Expected the answer ${q.answer} among the choices for ${q.track.trackName}`);
+    assert.equal(
+      new Set(q.choices).size,
+      3,
+      `Expected 3 distinct choices for ${q.track.trackName}, got ${q.choices.join(', ')}`
+    );
+    assert.ok(
+      q.choices.includes(q.answer),
+      `Expected the answer ${q.answer} among the choices for ${q.track.trackName}`
+    );
   }
 });
 
@@ -1267,7 +1384,11 @@ test('REQ-11: every question has exactly three distinct choices including the an
 // Code path: computeWrapped(...).office.quiz[0].
 test('REQ-11: choices are in alphabetical order even when the answer sorts last', () => {
   const r = run(queuedBy('Quiz One', NAMES[0], { [ZED]: 5, [BEN]: 3, [CARA]: 2 }));
-  assert.deepEqual([r.office.quiz[0]?.answer, r.office.quiz[0]?.choices], [ZED, [BEN, CARA, ZED]], 'Expected answer Zed with choices Ben, Cara, Zed');
+  assert.deepEqual(
+    [r.office.quiz[0]?.answer, r.office.quiz[0]?.choices],
+    [ZED, [BEN, CARA, ZED]],
+    'Expected answer Zed with choices Ben, Cara, Zed'
+  );
 });
 
 // REQ-11 "two other people who queued it most". Given Ana 5, Ben 3, Cara 2, Dev 2 on one track, the third choice is
@@ -1275,7 +1396,11 @@ test('REQ-11: choices are in alphabetical order even when the answer sorts last'
 // Code path: computeWrapped(...).office.quiz[0].choices.
 test('REQ-11: the choices exclude the lesser queuers and break ties by name ascending', () => {
   const r = run(queuedBy('Quiz One', NAMES[0], { [ANA]: 5, [BEN]: 3, [DEV]: 2, [CARA]: 2 }));
-  assert.deepEqual(r.office.quiz[0]?.choices, [ANA, BEN, CARA], 'Expected Ana, Ben and Cara; Dev ties with Cara but sorts later');
+  assert.deepEqual(
+    r.office.quiz[0]?.choices,
+    [ANA, BEN, CARA],
+    'Expected Ana, Ben and Cara; Dev ties with Cara but sorts later'
+  );
 });
 
 // REQ-11 "answer ... (tie: name asc)". Given Ben and Ana each queuing a track twice and Cara once, the answer is Ana.
@@ -1293,7 +1418,11 @@ test('REQ-11: only tracks queued by at least three distinct people become questi
     ...queuedBy('Hit Duo', NAMES[0], { [ANA]: 6, [BEN]: 5 }),
     ...queuedBy('Trio Track', NAMES[1], { [ANA]: 3, [BEN]: 2, [CARA]: 1 }, NEUTRAL + 20 * MINUTE),
   ]);
-  assert.deepEqual(trackNames(r.office.quiz.map((q) => q.track)), ['Trio Track'], 'Expected a single question, for the track queued by three people');
+  assert.deepEqual(
+    trackNames(r.office.quiz.map((q) => q.track)),
+    ['Trio Track'],
+    'Expected a single question, for the track queued by three people'
+  );
 });
 
 // REQ-11 "if fewer qualify, fewer questions". Given no track queued by three people, the quiz is empty.
@@ -1358,7 +1487,11 @@ test('REQ-12: the champion has the best average among players with at least 5 ga
     ...[70, 70, 70, 70, 70].map((t) => score(CARA, t)),
   ];
   const c = run([], {}, new Map(), scores).office.queuedle?.champion;
-  assert.deepEqual(c && { userName: c.userName, avg: c.avg, games: c.games }, { userName: ANA, avg: 80, games: 5 }, 'Expected Ana (average 80, 5 games); Ben has only 4 games');
+  assert.deepEqual(
+    c && { userName: c.userName, avg: c.avg, games: c.games },
+    { userName: ANA, avg: 80, games: 5 },
+    'Expected Ana (average 80, 5 games); Ben has only 4 games'
+  );
 });
 
 // REQ-12 "champion ... null" when nobody qualifies. Given each player with fewer than 5 games, queuedle still
@@ -1374,7 +1507,11 @@ test('REQ-12: the champion is null when nobody has played 5 games', () => {
 // Code path: computeWrapped(scores).office.queuedle.champion.
 test('REQ-12: champions with equal averages are ordered by name ascending', () => {
   const scores = [...[80, 80, 80, 80, 80].map((t) => score(BEN, t)), ...[80, 80, 80, 80, 80].map((t) => score(ANA, t))];
-  assert.equal(run([], {}, new Map(), scores).office.queuedle?.champion?.userName, ANA, 'Expected Ana ahead of Ben on equal averages');
+  assert.equal(
+    run([], {}, new Map(), scores).office.queuedle?.champion?.userName,
+    ANA,
+    'Expected Ana ahead of Ben on equal averages'
+  );
 });
 
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -1385,27 +1522,43 @@ test('REQ-12: champions with equal averages are ordered by name ascending', () =
 // Code path: computeWrapped(...).people.
 test('REQ-13: a person with exactly 10 in-year queues has a personal section', () => {
   const r = run(many(ANA, 10));
-  assert.deepEqual(r.people.map((p) => p.userId), [ANA], 'Expected Ana (10 queues) in people');
+  assert.deepEqual(
+    r.people.map((p) => p.userId),
+    [ANA],
+    'Expected Ana (10 queues) in people'
+  );
 });
 
 // REQ-13 "a person with 9 does not". Given Ana with 10 and Ben with 9, only Ana appears.
 // Code path: computeWrapped(...).people.
 test('REQ-13: a person with 9 in-year queues has no personal section', () => {
   const r = run([...many(ANA, 10), ...many(BEN, 9)]);
-  assert.deepEqual(r.people.map((p) => p.userId), [ANA], 'Expected only Ana; Ben has 9 queues');
+  assert.deepEqual(
+    r.people.map((p) => p.userId),
+    [ANA],
+    'Expected only Ana; Ben has 9 queues'
+  );
 });
 
 // REQ-13 "in-year queues". Given Ben with six queues in 2026 and six in 2025, he has only six in-year queues.
 // Code path: computeWrapped(...).people.
 test('REQ-13: only in-year queues count towards the minimum', () => {
-  const r = run([...many(ANA, 10), ...many(BEN, 6), ...many(BEN, 6, { track: (i) => `Old ${i}`, at: (i) => gmt(2025, 5, 1, 12, i) })]);
-  assert.deepEqual(r.people.map((p) => p.userId), [ANA], 'Expected Ben excluded: 6 queues in 2026');
+  const r = run([
+    ...many(ANA, 10),
+    ...many(BEN, 6),
+    ...many(BEN, 6, { track: (i) => `Old ${i}`, at: (i) => gmt(2025, 5, 1, 12, i) }),
+  ]);
+  assert.deepEqual(
+    r.people.map((p) => p.userId),
+    [ANA],
+    'Expected Ben excluded: 6 queues in 2026'
+  );
 });
 
 // REQ-13 / REQ-14 "queues" vs "trackQueues". Given Ana with eight track queues and two album queues, she qualifies
 // with 10 queues of which 8 are track queues.
 // Code path: computeWrapped(...).people[].queues / trackQueues.
-test('REQ-13: a person\'s queues include album queues and trackQueues does not', () => {
+test("REQ-13: a person's queues include album queues and trackQueues does not", () => {
   const albums = [0, 1].map((i) => albumEv(ANA, `Album ${i}`, NAMES[1], NEUTRAL + (30 + i) * MINUTE));
   const p = person(run([...many(ANA, 8), ...albums]), ANA);
   assert.deepEqual([p.queues, p.trackQueues], [10, 8], 'Expected queues 10 (albums included) and trackQueues 8');
@@ -1416,7 +1569,11 @@ test('REQ-13: a person\'s queues include album queues and trackQueues does not',
 // Code path: computeWrapped(opts.minQueues).people / .minQueues.
 test('REQ-21: minQueues sets the threshold for personal sections', () => {
   const r = run([...many(ANA, 3), ...many(BEN, 2)], { minQueues: 3 });
-  assert.deepEqual(r.people.map((p) => p.userId), [ANA], 'Expected only Ana (3 queues) with minQueues 3');
+  assert.deepEqual(
+    r.people.map((p) => p.userId),
+    [ANA],
+    'Expected only Ana (3 queues) with minQueues 3'
+  );
   assert.equal(r.minQueues, 3, 'Expected the result to echo minQueues 3');
 });
 
@@ -1436,7 +1593,7 @@ const rankFixture = () => [...many(DEV, 15), ...many(ANA, 12), ...many(BEN, 12),
 // REQ-14 "share = queues / office totalQueues". Given the fixture (42 queues in all, including Zed's three), Ana's
 // share is 12/42.
 // Code path: computeWrapped(...).people[].share.
-test('REQ-14: share is the person\'s queues divided by all of the office\'s queues', () => {
+test("REQ-14: share is the person's queues divided by all of the office's queues", () => {
   const p = person(run(rankFixture()), ANA);
   assert.ok(Math.abs(p.share - 12 / 42) < 1e-9, `Expected share 12/42 (0.2857), got ${p.share}`);
 });
@@ -1458,7 +1615,11 @@ test('REQ-14: rank is 1-based by queues, ties broken by name ascending', () => {
 // Code path: computeWrapped(...).people[].of.
 test('REQ-14: of is the number of everyone who queued in the year, qualifying or not', () => {
   const r = run(rankFixture());
-  assert.deepEqual([DEV, ANA, BEN].map((n) => person(r, n).of), [4, 4, 4], 'Expected of = 4 (Dev, Ana, Ben, Zed)');
+  assert.deepEqual(
+    [DEV, ANA, BEN].map((n) => person(r, n).of),
+    [4, 4, 4],
+    'Expected of = 4 (Dev, Ana, Ben, Zed)'
+  );
 });
 
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -1486,7 +1647,7 @@ function personFixture(): WrappedEvent[] {
 // REQ-15 "person topTracks top 5". Given the fixture, Ana's top tracks are F, E, D, C, B with her own counts (6..2),
 // not the office total.
 // Code path: computeWrapped(...).people[].topTracks.
-test('REQ-15: a person\'s topTracks are their own five most-queued tracks', () => {
+test("REQ-15: a person's topTracks are their own five most-queued tracks", () => {
   const p = person(run(personFixture()), ANA);
   assert.deepEqual(
     p.topTracks.map((t) => [t.trackName, t.count]),
@@ -1497,13 +1658,13 @@ test('REQ-15: a person\'s topTracks are their own five most-queued tracks', () =
       ['Song C', 3],
       ['Song B', 2],
     ],
-    'Expected Ana\'s own top five with her own counts (Ben\'s queues of Song F excluded)'
+    "Expected Ana's own top five with her own counts (Ben's queues of Song F excluded)"
   );
 });
 
 // REQ-15 "person ... topArtists top 5". Given the fixture, Ana's top artists are the five most queued by her.
 // Code path: computeWrapped(...).people[].topArtists.
-test('REQ-15: a person\'s topArtists are their own five most-queued artists', () => {
+test("REQ-15: a person's topArtists are their own five most-queued artists", () => {
   const p = person(run(personFixture()), ANA);
   assert.deepEqual(
     p.topArtists.map((a) => [a.artist, a.count]),
@@ -1514,14 +1675,14 @@ test('REQ-15: a person\'s topArtists are their own five most-queued artists', ()
       [NAMES[2], 3],
       [NAMES[1], 2],
     ],
-    'Expected Ana\'s own top five artists with her own counts'
+    "Expected Ana's own top five artists with her own counts"
   );
 });
 
 // REQ-15 artists split as elsewhere. Given Ana queuing a duet "Aurora Fields, Birch Lane" ten times, both artists
 // have 10.
 // Code path: computeWrapped(...).people[].topArtists.
-test('REQ-15: a person\'s topArtists credit every artist of a multi-artist track', () => {
+test("REQ-15: a person's topArtists credit every artist of a multi-artist track", () => {
   const p = person(run(plays(ANA, [['Duet', 'Aurora Fields, Birch Lane', 10]])), ANA);
   assert.deepEqual(
     p.topArtists.map((a) => [a.artist, a.count]),
@@ -1535,7 +1696,7 @@ test('REQ-15: a person\'s topArtists credit every artist of a multi-artist track
 
 // REQ-15 "mostRequeued only when count >= 2". Given the fixture, Ana's most re-queued track is Song F (6).
 // Code path: computeWrapped(...).people[].mostRequeued.
-test('REQ-15: mostRequeued is the person\'s most-queued track when queued at least twice', () => {
+test("REQ-15: mostRequeued is the person's most-queued track when queued at least twice", () => {
   const p = person(run(personFixture()), ANA);
   assert.deepEqual([p.mostRequeued?.trackName, p.mostRequeued?.count], ['Song F', 6], 'Expected Song F with 6 queues');
 });
@@ -1602,7 +1763,11 @@ test('REQ-17: a person with variety of 0.6 or more is an explorer', () => {
 // Code path: computeWrapped(...).people[].label.
 test('REQ-17: each person gets their own label', () => {
   const r = run([...tenQueues(1), ...many(BEN, 10, { artist: (i) => NAMES[i] })]);
-  assert.deepEqual([person(r, ANA).label, person(r, BEN).label], ['loyalist', 'explorer'], 'Expected Ana loyalist and Ben explorer');
+  assert.deepEqual(
+    [person(r, ANA).label, person(r, BEN).label],
+    ['loyalist', 'explorer'],
+    'Expected Ana loyalist and Ben explorer'
+  );
 });
 
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -1612,7 +1777,7 @@ test('REQ-17: each person gets their own label', () => {
 // REQ-18 "person months as office months but for them". Given Ana's 10 queues in January (3), March (1) and June
 // (6) and Ben's queues in February, Ana's months cover only her own queues, ascending, each with her top artist.
 // Code path: computeWrapped(...).people[].months.
-test('REQ-18: a person\'s months list only their own track queues, with their top artist each month', () => {
+test("REQ-18: a person's months list only their own track queues, with their top artist each month", () => {
   const ana = [
     ev(ANA, 'J1', NAMES[0], gmt(2026, 1, 15, 12)),
     ev(ANA, 'J2', NAMES[0], gmt(2026, 1, 16, 12)),
@@ -1630,7 +1795,7 @@ test('REQ-18: a person\'s months list only their own track queues, with their to
       ['2026-03', 1, 'Copper Owls'],
       ['2026-06', 6, 'Dune Harbour'],
     ],
-    'Expected Ana\'s January, March and June only (Ben\'s February queues excluded), with her top artist per month'
+    "Expected Ana's January, March and June only (Ben's February queues excluded), with her top artist per month"
   );
 });
 
@@ -1644,9 +1809,23 @@ test('REQ-18: a person\'s months list only their own track queues, with their to
 // Code path: computeWrapped(...).people[].twin.
 function twinFixture(): WrappedEvent[] {
   return [
-    ...listen(ANA, [[NAMES[3], 4], [NAMES[1], 3], [NAMES[2], 2], [NAMES[0], 1]]),
-    ...listen(BEN, [[NAMES[0], 4], [NAMES[2], 3], [NAMES[1], 2], [NAMES[3], 1]]),
-    ...listen(CARA, [[NAMES[3], 4], [NAMES[1], 3], [NAMES[2], 3]]),
+    ...listen(ANA, [
+      [NAMES[3], 4],
+      [NAMES[1], 3],
+      [NAMES[2], 2],
+      [NAMES[0], 1],
+    ]),
+    ...listen(BEN, [
+      [NAMES[0], 4],
+      [NAMES[2], 3],
+      [NAMES[1], 2],
+      [NAMES[3], 1],
+    ]),
+    ...listen(CARA, [
+      [NAMES[3], 4],
+      [NAMES[1], 3],
+      [NAMES[2], 3],
+    ]),
   ];
 }
 
@@ -1673,25 +1852,59 @@ test('REQ-19: equally good twins are chosen by name ascending', () => {
 // REQ-19 "needs >= twinMinShared (default 3) else null". Given Ana and Ben sharing only two artists, there is no twin.
 // Code path: computeWrapped(...).people[].twin.
 test('REQ-19: twin is null when fewer than 3 artists are shared', () => {
-  const r = run([...listen(ANA, [[NAMES[0], 5], [NAMES[1], 5]]), ...listen(BEN, [[NAMES[0], 5], [NAMES[1], 5]])]);
+  const r = run([
+    ...listen(ANA, [
+      [NAMES[0], 5],
+      [NAMES[1], 5],
+    ]),
+    ...listen(BEN, [
+      [NAMES[0], 5],
+      [NAMES[1], 5],
+    ]),
+  ]);
   assert.equal(person(r, ANA).twin, null, 'Expected no twin: only 2 artists in common');
 });
 
 // REQ-19 "twinMinShared" option. Given the same two artists shared and twinMinShared 2, Ben is Ana's twin.
 // Code path: computeWrapped(opts.twinMinShared).people[].twin.
 test('REQ-19: twinMinShared lowers the number of shared artists needed', () => {
-  const r = run([...listen(ANA, [[NAMES[0], 5], [NAMES[1], 5]]), ...listen(BEN, [[NAMES[0], 5], [NAMES[1], 5]])], { twinMinShared: 2 });
-  assert.deepEqual(person(r, ANA).twin, { userId: BEN, sharedArtists: [NAMES[0], NAMES[1]] }, 'Expected Ben as twin with 2 shared artists when twinMinShared is 2');
+  const r = run(
+    [
+      ...listen(ANA, [
+        [NAMES[0], 5],
+        [NAMES[1], 5],
+      ]),
+      ...listen(BEN, [
+        [NAMES[0], 5],
+        [NAMES[1], 5],
+      ]),
+    ],
+    { twinMinShared: 2 }
+  );
+  assert.deepEqual(
+    person(r, ANA).twin,
+    { userId: BEN, sharedArtists: [NAMES[0], NAMES[1]] },
+    'Expected Ben as twin with 2 shared artists when twinMinShared is 2'
+  );
 });
 
 // REQ-19 "top-10 artists". Ana's top 10 are NAMES[0..9] (2 queues each); her NAMES[10] and NAMES[11] (1 each) fall
 // outside it. Ben listens to NAMES[0], NAMES[1], NAMES[10], NAMES[11] heavily, so only two of Ana's top-10 artists
 // are shared and there is no twin, even though four artists overlap overall.
 // Code path: computeWrapped(...).people[].twin.
-test('REQ-19: only the artists in each person\'s top 10 are compared', () => {
+test("REQ-19: only the artists in each person's top 10 are compared", () => {
   const ana = listen(ANA, [...NAMES.slice(0, 10).map((a): [string, number] => [a, 2]), [NAMES[10], 1], [NAMES[11], 1]]);
-  const ben = listen(BEN, [[NAMES[0], 5], [NAMES[1], 5], [NAMES[10], 3], [NAMES[11], 3]]);
-  assert.equal(person(run([...ana, ...ben]), ANA).twin, null, 'Expected no twin: only 2 of Ana\'s top-10 artists are shared');
+  const ben = listen(BEN, [
+    [NAMES[0], 5],
+    [NAMES[1], 5],
+    [NAMES[10], 3],
+    [NAMES[11], 3],
+  ]);
+  assert.equal(
+    person(run([...ana, ...ben]), ANA).twin,
+    null,
+    "Expected no twin: only 2 of Ana's top-10 artists are shared"
+  );
 });
 
 // REQ-19 "the other qualifying person". Ana: Aurora x3, Birch x3, Copper x2, Dune x2. Ben shares three of them. Zed
@@ -1699,9 +1912,23 @@ test('REQ-19: only the artists in each person\'s top 10 are compared', () => {
 // Code path: computeWrapped(...).people[].twin.
 test('REQ-19: twin is chosen only from people with a personal section', () => {
   const r = run([
-    ...listen(ANA, [[NAMES[0], 3], [NAMES[1], 3], [NAMES[2], 2], [NAMES[3], 2]]),
-    ...listen(BEN, [[NAMES[0], 4], [NAMES[1], 3], [NAMES[2], 3]]),
-    ...listen(ZED, [[NAMES[0], 3], [NAMES[1], 2], [NAMES[2], 2], [NAMES[3], 2]]),
+    ...listen(ANA, [
+      [NAMES[0], 3],
+      [NAMES[1], 3],
+      [NAMES[2], 2],
+      [NAMES[3], 2],
+    ]),
+    ...listen(BEN, [
+      [NAMES[0], 4],
+      [NAMES[1], 3],
+      [NAMES[2], 3],
+    ]),
+    ...listen(ZED, [
+      [NAMES[0], 3],
+      [NAMES[1], 2],
+      [NAMES[2], 2],
+      [NAMES[3], 2],
+    ]),
   ]);
   const t = person(r, ANA).twin;
   assert.deepEqual(t && t.userId, BEN, 'Expected Ben; Zed has only 9 queues so cannot be a twin');
@@ -1732,7 +1959,7 @@ const twoPeople = () => [...many(ANA, 10), ...many(BEN, 10)];
 
 // REQ-20 "games, avg, best". Given the scores above, Ana has 5 games, average 80 and best 100.
 // Code path: computeWrapped(scores).people[].queuedle.
-test('REQ-20: a person\'s Queuedle summary gives their games, average and best total', () => {
+test("REQ-20: a person's Queuedle summary gives their games, average and best total", () => {
   const q = person(run(twoPeople(), {}, new Map(), queuedleScores()), ANA).queuedle;
   assert.deepEqual(q && [q.games, q.avg, q.best], [5, 80, 100], 'Expected 5 games, average 80, best 100');
 });
@@ -1749,14 +1976,30 @@ test('REQ-20: bestDate is the London calendar date of the best game', () => {
 // Code path: computeWrapped(scores).people[].queuedle.rank.
 test('REQ-20: rank orders players with 5 or more games by average', () => {
   const r = run(twoPeople(), {}, new Map(), queuedleScores());
-  assert.deepEqual([person(r, BEN).queuedle?.rank, person(r, ANA).queuedle?.rank], [1, 2], 'Expected Ben 1st (avg 90) and Ana 2nd (avg 80)');
+  assert.deepEqual(
+    [person(r, BEN).queuedle?.rank, person(r, ANA).queuedle?.rank],
+    [1, 2],
+    'Expected Ben 1st (avg 90) and Ana 2nd (avg 80)'
+  );
 });
 
 // REQ-20 "rank ... (null if under 5 games)". Given Ana with four games, her summary exists but rank is null.
 // Code path: computeWrapped(scores).people[].queuedle.
 test('REQ-20: rank is null for a person with fewer than 5 games', () => {
-  const q = person(run(twoPeople(), {}, new Map(), [90, 80, 70, 60].map((t) => score(ANA, t))), ANA).queuedle;
-  assert.deepEqual(q && [q.games, q.avg, q.best, q.rank], [4, 75, 90, null], 'Expected 4 games, avg 75, best 90 and a null rank');
+  const q = person(
+    run(
+      twoPeople(),
+      {},
+      new Map(),
+      [90, 80, 70, 60].map((t) => score(ANA, t))
+    ),
+    ANA
+  ).queuedle;
+  assert.deepEqual(
+    q && [q.games, q.avg, q.best, q.rank],
+    [4, 75, 90, null],
+    'Expected 4 games, avg 75, best 90 and a null rank'
+  );
 });
 
 // REQ-20 "null if never played this year". Given Ben with no scores, his queuedle is null.
@@ -1769,14 +2012,18 @@ test('REQ-20: queuedle is null for a person who never played', () => {
 // REQ-20 "in-year scores only". Given Ana with five 2026 games (avg 80, best 100) plus a 2025 game of 100 and a
 // 2027 game of 0, her summary covers only the five.
 // Code path: computeWrapped(scores).people[].queuedle.
-test('REQ-20: only in-year games count in a person\'s Queuedle summary', () => {
+test("REQ-20: only in-year games count in a person's Queuedle summary", () => {
   const scores = [
     ...queuedleScores().filter((s) => s.userName === ANA),
     score(ANA, 100, '2025-12-31T23:30:00Z'),
     score(ANA, 0, gmt(2027, 1, 1, 0, 0)),
   ];
   const q = person(run(twoPeople(), {}, new Map(), scores), ANA).queuedle;
-  assert.deepEqual(q && [q.games, q.avg], [5, 80], 'Expected 5 games averaging 80; the 2025 and 2027 games are out of year');
+  assert.deepEqual(
+    q && [q.games, q.avg],
+    [5, 80],
+    'Expected 5 games averaging 80; the 2025 and 2027 games are out of year'
+  );
 });
 
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -1864,15 +2111,27 @@ test('REQ-25: office totals count an event just before the cut-off and ignore on
 // REQ-25 "ignored everywhere". Given Ana with ten queues before the cut-off and four at or after it, and Ben with only
 // late queues, her personal figures cover the ten, and Ben has no personal section and is not counted in `of`.
 // Code path: computeWrapped(opts.cutoffMs).people[].
-test('REQ-25: a person\'s queues, share and rank ignore events at or after the cut-off', () => {
+test("REQ-25: a person's queues, share and rank ignore events at or after the cut-off", () => {
   const early = many(ANA, 10, { at: (i) => gmt(2026, 11, 30, 12, i) });
   const late = many(ANA, 4, { track: (i) => `Late ${i}`, at: (i) => CUTOFF + i * MINUTE });
   const benLate = many(BEN, 12, { at: (i) => CUTOFF + i * MINUTE });
   const r = run([...early, ...late, ...benLate], { cutoffMs: CUTOFF });
-  assert.deepEqual(r.people.map((p) => p.userId), [ANA], 'Expected only Ana: Ben has no queue before the cut-off');
+  assert.deepEqual(
+    r.people.map((p) => p.userId),
+    [ANA],
+    'Expected only Ana: Ben has no queue before the cut-off'
+  );
   const p = person(r, ANA);
-  assert.deepEqual([p.queues, p.trackQueues, p.share, p.rank, p.of], [10, 10, 1, 1, 1], 'Expected 10 queues, full share, rank 1 of 1');
-  assert.deepEqual(trackNames(p.topTracks).some((n) => n.startsWith('Late')), false, 'Expected no late track in Ana\'s top tracks');
+  assert.deepEqual(
+    [p.queues, p.trackQueues, p.share, p.rank, p.of],
+    [10, 10, 1, 1, 1],
+    'Expected 10 queues, full share, rank 1 of 1'
+  );
+  assert.deepEqual(
+    trackNames(p.topTracks).some((n) => n.startsWith('Late')),
+    false,
+    "Expected no late track in Ana's top tracks"
+  );
 });
 
 // REQ-25 "scores too, by completedAt". Given Ana's games completed just before the cut-off (ISO text) and at/after it
@@ -1887,17 +2146,23 @@ test('REQ-25: Queuedle scores completed at or after the cut-off are ignored', ()
   ];
   const r = run(twoPeople(), { cutoffMs: CUTOFF }, new Map(), scores);
   assert.equal(r.office.queuedle?.games, 1, 'Expected one counted game (Ana at 23:59)');
-  assert.equal(r.office.queuedle?.players, 1, 'Expected one player: Ben\'s only game is at the cut-off');
+  assert.equal(r.office.queuedle?.players, 1, "Expected one player: Ben's only game is at the cut-off");
   const q = person(r, ANA).queuedle;
-  assert.deepEqual(q && [q.games, q.avg, q.best], [1, 60, 60], 'Expected Ana\'s summary to cover only the 23:59 game');
+  assert.deepEqual(q && [q.games, q.avg, q.best], [1, 60, 60], "Expected Ana's summary to cover only the 23:59 game");
   assert.equal(person(r, BEN).queuedle, null, 'Expected null queuedle for Ben: his game is at the cut-off');
 });
 
 // REQ-25 "ignored everywhere". Given only events and scores at or after the cut-off, nothing is counted at all.
 // Code path: computeWrapped(opts.cutoffMs) dataFrom, office and people.
 test('REQ-25: with every event and score at or after the cut-off the result is empty', () => {
-  const r = run(many(ANA, 12, { at: (i) => CUTOFF + i * MINUTE }), { cutoffMs: CUTOFF }, new Map(), [score(ANA, 80, CUTOFF)]);
-  assert.deepEqual([r.dataFrom, r.office.totalQueues, r.office.queuedle, r.people], [null, 0, null, []], 'Expected an empty result');
+  const r = run(many(ANA, 12, { at: (i) => CUTOFF + i * MINUTE }), { cutoffMs: CUTOFF }, new Map(), [
+    score(ANA, 80, CUTOFF),
+  ]);
+  assert.deepEqual(
+    [r.dataFrom, r.office.totalQueues, r.office.queuedle, r.people],
+    [null, 0, null, []],
+    'Expected an empty result'
+  );
 });
 
 // REQ-25 "dataTo (= cutoffMs ?? null)". Given a cut-off, the result echoes it as dataTo.

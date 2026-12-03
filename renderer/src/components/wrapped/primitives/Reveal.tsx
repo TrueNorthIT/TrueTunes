@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Burst } from './Burst';
 import styles from './primitives.module.css';
 
@@ -16,6 +16,11 @@ interface Props {
 export function Reveal({ prompt, children, reducedMotion, seed }: Props) {
   const [tapped, setTapped] = useState(false);
   const revealed = tapped || reducedMotion;
+  const shown = useRef<HTMLDivElement>(null);
+  // The button unmounts when it is pressed: hand focus to the revealed content so a keyboard user is not dropped to the page.
+  useEffect(() => {
+    if (tapped) shown.current?.focus({ preventScroll: true });
+  }, [tapped]);
   if (!revealed) {
     return (
       <button type="button" className={styles.revealButton} onClick={() => setTapped(true)}>
@@ -24,7 +29,7 @@ export function Reveal({ prompt, children, reducedMotion, seed }: Props) {
     );
   }
   return (
-    <div className={`${styles.revealed} ${tapped ? styles.flip : ''}`}>
+    <div ref={shown} tabIndex={-1} className={`${styles.revealed} ${tapped ? styles.flip : ''}`}>
       {children}
       <Burst fire={tapped} seed={seed} />
     </div>

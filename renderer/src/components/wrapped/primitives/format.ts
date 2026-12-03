@@ -62,7 +62,11 @@ export const ordinal = (n: number): string => {
 };
 
 const londonMonthYear = (ms: number) => {
-  const parts = new Intl.DateTimeFormat('en-GB', { month: 'numeric', year: 'numeric', timeZone: 'Europe/London' }).formatToParts(ms);
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    month: 'numeric',
+    year: 'numeric',
+    timeZone: 'Europe/London',
+  }).formatToParts(ms);
   const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
   return { month: get('month'), year: get('year') };
 };

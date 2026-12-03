@@ -55,8 +55,15 @@ export const labelBlurb = (id: PersonLabelId, seed: string) => pick(PERSON_LABEL
 
 /** One line under the totals: tone depends on where they finished. */
 export function totalsSub(seed: string, rank: number, of: number): string {
-  if (of <= 1) return pick(['The only one on the board. Winning by default is still winning.', 'Sole queuer standing. Lonely at the top, but the music is great.',
-      'Employee of the month, by default. The appraisal was very short.'], seed);
+  if (of <= 1)
+    return pick(
+      [
+        'The only one on the board. Winning by default is still winning.',
+        'Sole queuer standing. Lonely at the top, but the music is great.',
+        'Employee of the month, by default. The appraisal was very short.',
+      ],
+      seed
+    );
   if (rank === 1)
     return pick(
       [
@@ -92,7 +99,7 @@ export function totalsSub(seed: string, rank: number, of: number): string {
       'Right in the middle: reliable, steady, perfectly British.',
       'Neither the loudest nor the quietest. The Goldilocks of the queue.',
       'Solid mid-table. Nobody has complained, which is the highest praise we offer.',
-        'Meets expectations. Which, in an office, is basically a bonus.',
+      'Meets expectations. Which, in an office, is basically a bonus.',
     ],
     seed
   );
@@ -156,7 +163,7 @@ export function introducedSub(seed: string): string {
   return pick(
     [
       'Nobody here had queued them until you did. Now the whole office cannot stop.',
-      "Trendsetter, or just first to press the button. Either way, it counts.",
+      'Trendsetter, or just first to press the button. Either way, it counts.',
       'You played them first and everyone else followed. Taste-maker. Or sheep-herder.',
       'Referral bonus approved. Payable in credit, mostly the kind money cannot buy.',
     ],
@@ -190,7 +197,10 @@ export function twinSub(seed: string, name: string, shared: number): string {
 
 export function queuedleSub(seed: string, rank: number | null): string {
   if (rank === 1)
-    return pick(['Top of the Queuedle table. Insufferable, frankly.', 'The Queuedle champion, and not shy about it.'], seed);
+    return pick(
+      ['Top of the Queuedle table. Insufferable, frankly.', 'The Queuedle champion, and not shy about it.'],
+      seed
+    );
   return pick(
     [
       "The office's favourite way to procrastinate, and you're rather good at it.",
@@ -227,4 +237,7 @@ export function personalTagline(label: PersonLabelId | null, rank: number, of: n
 /** The lanyard card: the badge's job title line. */
 export const BADGE_ROLE = 'Senior Queue Operative';
 export const badgeSub = (seed: string) =>
-  pick(['Out of hours access granted.', 'Lanyard on, speakers on, dignity off.', 'Badge works on the speakers after six.'], seed);
+  pick(
+    ['Out of hours access granted.', 'Lanyard on, speakers on, dignity off.', 'Badge works on the speakers after six.'],
+    seed
+  );

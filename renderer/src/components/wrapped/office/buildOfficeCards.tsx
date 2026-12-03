@@ -40,23 +40,53 @@ export function buildOfficeCards(office: OfficeWrapped | null | undefined, ctx: 
     });
   }
   if (office.topTracks.length) {
-    add({ id: 'office-top-tracks', section: 'office', label: "The office's top tracks", render: (m) => <TopTracksCard tracks={office.topTracks} seed={seed} {...m} /> });
+    add({
+      id: 'office-top-tracks',
+      section: 'office',
+      label: "The office's top tracks",
+      render: (m) => <TopTracksCard tracks={office.topTracks} seed={seed} {...m} />,
+    });
   }
   if (office.topArtists.length) {
-    add({ id: 'office-top-artists', section: 'office', label: "The office's top artists", render: (m) => <TopArtistsCard artists={office.topArtists} seed={seed} {...m} /> });
+    add({
+      id: 'office-top-artists',
+      section: 'office',
+      label: "The office's top artists",
+      render: (m) => <TopArtistsCard artists={office.topArtists} seed={seed} {...m} />,
+    });
   }
   if (office.topAlbums.length) {
-    add({ id: 'office-top-albums', section: 'office', label: "The office's top albums", render: () => <TopAlbumsCard albums={office.topAlbums} seed={seed} /> });
+    add({
+      id: 'office-top-albums',
+      section: 'office',
+      label: "The office's top albums",
+      render: () => <TopAlbumsCard albums={office.topAlbums} seed={seed} />,
+    });
   }
   if (office.busiest) {
     const busiest = office.busiest;
-    add({ id: 'office-busiest', section: 'office', label: 'The busiest time of the week', render: (m) => <BusiestCard busiest={busiest} seed={seed} {...m} /> });
+    add({
+      id: 'office-busiest',
+      section: 'office',
+      label: 'The busiest time of the week',
+      render: (m) => <BusiestCard busiest={busiest} seed={seed} {...m} />,
+    });
   }
   if (office.months.length) {
-    add({ id: 'office-months', section: 'office', label: 'Who ruled each month', render: () => <MonthsCard months={office.months} seed={seed} /> });
+    add({
+      id: 'office-months',
+      section: 'office',
+      label: 'Who ruled each month',
+      render: () => <MonthsCard months={office.months} seed={seed} />,
+    });
   }
   if (office.introductions.length) {
-    add({ id: 'office-introduced', section: 'office', label: 'Who introduced the office to what', render: () => <IntroducedCard intros={office.introductions} seed={seed} /> });
+    add({
+      id: 'office-introduced',
+      section: 'office',
+      label: 'Who introduced the office to what',
+      render: () => <IntroducedCard intros={office.introductions} seed={seed} />,
+    });
   }
   if (office.label) {
     const label = office.label;
@@ -88,7 +118,12 @@ export function buildOfficeCards(office: OfficeWrapped | null | undefined, ctx: 
   });
   if (office.queuedle) {
     const q = office.queuedle;
-    add({ id: 'office-queuedle', section: 'office', label: 'The Queuedle year', render: (m) => <QueuedleCard q={q} seed={seed} {...m} /> });
+    add({
+      id: 'office-queuedle',
+      section: 'office',
+      label: 'The Queuedle year',
+      render: (m) => <QueuedleCard q={q} seed={seed} {...m} />,
+    });
   }
   return cards;
 }

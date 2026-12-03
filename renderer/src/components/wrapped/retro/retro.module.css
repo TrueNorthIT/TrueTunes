@@ -180,7 +180,9 @@
   padding: 1em;
   border: 5px solid var(--wrapped-paper);
   border-radius: var(--r-card);
-  background: linear-gradient(135deg, color-mix(in sRGB, var(--wrapped-paper) 75%, transparent), transparent), var(--wrapped-glass);
+  background:
+    linear-gradient(135deg, color-mix(in sRGB, var(--wrapped-paper) 75%, transparent), transparent),
+    var(--wrapped-glass);
   box-shadow:
     0 0 0 3px var(--wrapped-steel),
     0 14px 26px rgba(var(--wrapped-shadow), 0.4);
@@ -212,7 +214,12 @@
   bottom: -10%;
   left: 0;
   width: 30%;
-  background: linear-gradient(100deg, transparent, color-mix(in sRGB, var(--wrapped-paper) 60%, transparent), transparent);
+  background: linear-gradient(
+    100deg,
+    transparent,
+    color-mix(in sRGB, var(--wrapped-paper) 60%, transparent),
+    transparent
+  );
   transform: translateX(-120%) skewX(-12deg);
   pointer-events: none;
 }
@@ -283,7 +290,9 @@
   border: 4px solid var(--wrapped-tea);
   border-radius: var(--r-xs);
   background: var(--wrapped-board);
-  box-shadow: 0 6px 0 var(--wrapped-tea-2), var(--wrapped-lift);
+  box-shadow:
+    0 6px 0 var(--wrapped-tea-2),
+    var(--wrapped-lift);
   overflow: hidden;
   color: var(--wrapped-flap-text);
 }
@@ -374,6 +383,7 @@
 
 /* ---------- Vending-machine LED ---------- */
 .vend {
+  position: relative;
   width: min(100%, 24em);
   padding: 0.5em 0.7em 0.7em;
   border: 3px solid var(--wrapped-steel-dark);
@@ -392,8 +402,8 @@
   text-transform: uppercase;
 }
 .led {
-  display: grid;
-  justify-items: end;
+  display: flex;
+  justify-content: flex-end;
   padding: 0.2em 0.5em;
   border: 3px inset var(--wrapped-steel-dark);
   border-radius: var(--r-xs);
@@ -403,9 +413,21 @@
   font-weight: 700;
   line-height: 1;
 }
-.led > span {
+.ledCell {
+  position: relative;
+  display: grid;
+  width: 1.1ch;
+  margin-inline: 0.04em;
+  text-align: center;
+}
+.ledCell > span {
   grid-area: 1 / 1;
-  text-align: right;
+}
+.ledSep {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 0.45ch;
 }
 .ledGhost {
   color: var(--wrapped-led-ghost);
@@ -414,7 +436,6 @@
   color: var(--wrapped-led);
   text-shadow: var(--wrapped-led-glow);
 }
-
 /* ---------- Lanyard and ID badge ---------- */
 .lanyard {
   display: flex;

@@ -47,7 +47,17 @@ export function awardFigure(id: AwardId, a: PersonAward): string {
 }
 
 /** The award's office prop. Decoration around a visible figure: the shapes are aria-hidden, the words are not. */
-function Prop({ id, figure, active, reducedMotion }: { id: AwardId; figure: string; active: boolean; reducedMotion: boolean }) {
+function Prop({
+  id,
+  figure,
+  active,
+  reducedMotion,
+}: {
+  id: AwardId;
+  figure: string;
+  active: boolean;
+  reducedMotion: boolean;
+}) {
   const prop = AWARD_PROPS[id];
   const play = active && !reducedMotion;
   return (
@@ -104,12 +114,25 @@ function Prop({ id, figure, active, reducedMotion }: { id: AwardId; figure: stri
   );
 }
 
-export function AwardCard({ id, award, seed, active }: { id: AwardId; award: PersonAward; seed: string; active: boolean }) {
+export function AwardCard({
+  id,
+  award,
+  seed,
+  active,
+}: {
+  id: AwardId;
+  award: PersonAward;
+  seed: string;
+  active: boolean;
+}) {
   const reducedMotion = useReducedMotion();
   const copy = AWARDS[id];
   const prop = AWARD_PROPS[id];
   const figure = awardFigure(id, award);
-  const line = pick(copy.lines, seed)({
+  const line = pick(
+    copy.lines,
+    seed
+  )({
     who: award.userId,
     figure,
     trackName: award.track?.trackName,
@@ -169,7 +192,17 @@ export function AwardCard({ id, award, seed, active }: { id: AwardId; award: Per
 
 // ── Quiz: the staff survey ────────────────────────────────────────────────────────────────────────────────────
 
-export function QuizCard({ id, question, seed, active }: { id: string; question: QuizQuestion; seed: string; active: boolean }) {
+export function QuizCard({
+  id,
+  question,
+  seed,
+  active,
+}: {
+  id: string;
+  question: QuizQuestion;
+  seed: string;
+  active: boolean;
+}) {
   const shared = useContext(QuizAnswers);
   const reducedMotion = useReducedMotion();
   const [local, setLocal] = useState<string | null>(null);

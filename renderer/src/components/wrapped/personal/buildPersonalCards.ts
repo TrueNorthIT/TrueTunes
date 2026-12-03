@@ -45,9 +45,13 @@ export function buildPersonalCards(
     createElement(TotalsCard, { ...p, me, period: periodLabel(ctx.dataFrom, ctx.dataTo), seed: s('me-totals') })
   );
   if (me.topTracks.length > 0)
-    add('me-top-tracks', 'Your top tracks', (p) => createElement(TopTracksCard, { ...p, me, seed: s('me-top-tracks') }));
+    add('me-top-tracks', 'Your top tracks', (p) =>
+      createElement(TopTracksCard, { ...p, me, seed: s('me-top-tracks') })
+    );
   if (me.topArtists.length > 0)
-    add('me-top-artists', 'Your top artists', (p) => createElement(TopArtistsCard, { ...p, me, seed: s('me-top-artists') }));
+    add('me-top-artists', 'Your top artists', (p) =>
+      createElement(TopArtistsCard, { ...p, me, seed: s('me-top-artists') })
+    );
   const requeued = me.mostRequeued;
   if (requeued && requeued.count >= 2)
     add('me-requeued', 'Your most re-queued track', (p) =>

@@ -6,11 +6,19 @@ import { AWARDS, type AwardId } from '../../wrappedCopy';
 
 const ids: AwardId[] = ['earworm', 'earlyBird', 'nightOwl', 'longestTrack', 'shortestTrack', 'mostExplicit'];
 const track = { trackName: 'Example Song', artist: 'Example Artist', imageUrl: null, count: 12 } as RankedTrack;
-const quiz: QuizQuestion = { track, answer: 'Person Example', choices: ['Ann Example', 'Person Example', 'Bob Example'] };
+const quiz: QuizQuestion = {
+  track,
+  answer: 'Person Example',
+  choices: ['Ann Example', 'Person Example', 'Bob Example'],
+};
 
 describe('AwardCard', () => {
   it.each(ids)('shows the %s certificate with its title, winner and figure', (id) => {
-    const award: PersonAward = { userId: 'Ann Example', value: id === 'mostExplicit' ? 62 : 7, track: id === 'earworm' ? track : null };
+    const award: PersonAward = {
+      userId: 'Ann Example',
+      value: id === 'mostExplicit' ? 62 : 7,
+      track: id === 'earworm' ? track : null,
+    };
     render(<AwardCard id={id} award={award} seed="s" active />);
     expect(screen.getByRole('heading', { name: AWARDS[id].title })).toBeInTheDocument();
     expect(screen.getByText('Employee of the Month', { exact: false })).toBeInTheDocument();
@@ -19,7 +27,9 @@ describe('AwardCard', () => {
   });
 
   it('shows the track only when the award has one', () => {
-    const { rerender } = render(<AwardCard id="earworm" award={{ userId: 'Ann Example', value: 3, track }} seed="s" active />);
+    const { rerender } = render(
+      <AwardCard id="earworm" award={{ userId: 'Ann Example', value: 3, track }} seed="s" active />
+    );
     expect(screen.getByText('Example Song')).toBeInTheDocument();
     rerender(<AwardCard id="nightOwl" award={{ userId: 'Ann Example', value: 23 }} seed="s" active />);
     expect(screen.queryByText('Example Song')).not.toBeInTheDocument();
@@ -47,7 +57,14 @@ describe('QuizCard', () => {
 
 describe('QueuedleCard', () => {
   it('puts the champion on the podium', () => {
-    render(<QueuedleCard q={{ games: 9, players: 3, champion: { userName: 'Ann Example', avg: 77.6, games: 8 } }} seed="s" active reducedMotion />);
+    render(
+      <QueuedleCard
+        q={{ games: 9, players: 3, champion: { userName: 'Ann Example', avg: 77.6, games: 8 } }}
+        seed="s"
+        active
+        reducedMotion
+      />
+    );
     expect(screen.getByText('Ann Example')).toBeInTheDocument();
     expect(screen.getByText(/averaging 78 over 8 games/)).toBeInTheDocument();
   });

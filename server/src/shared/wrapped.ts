@@ -184,7 +184,6 @@ export interface WrappedResult {
   minQueues: number;
 }
 
-
 // ── Implementation ───────────────────────────────────────────────────────────────────────────────────────────
 
 const TOP_N = 5;
@@ -286,7 +285,13 @@ function aggregateItems(events: Ev[]): ItemAgg[] {
     it.imageUrl ??= e.imageUrl;
     bump(it.byUser, e.userId);
   }
-  return [...items.values()].sort(byCountNameTime((x) => x.count, (x) => x.trackName, (x) => x.firstAt));
+  return [...items.values()].sort(
+    byCountNameTime(
+      (x) => x.count,
+      (x) => x.trackName,
+      (x) => x.firstAt
+    )
+  );
 }
 
 const toRankedTrack = (it: ItemAgg): RankedTrack => ({
@@ -314,7 +319,13 @@ function rankArtists(trackEvents: Ev[]): ArtistAgg[] {
       map.set(a, agg);
     }
   }
-  return [...map.values()].sort(byCountNameTime((x) => x.count, (x) => x.artist, (x) => x.firstAt));
+  return [...map.values()].sort(
+    byCountNameTime(
+      (x) => x.count,
+      (x) => x.artist,
+      (x) => x.firstAt
+    )
+  );
 }
 
 const toRankedArtist = (a: ArtistAgg): RankedArtist => ({ artist: a.artist, imageUrl: a.imageUrl, count: a.count });
@@ -346,7 +357,14 @@ function findIntroductions(trackEvents: Ev[], min: number): Introduction[] {
   const map = new Map<string, IntroAgg>();
   for (const e of trackEvents) {
     for (const a of e.artists) {
-      const agg = map.get(a) ?? { artist: a, imageUrl: null, firstBy: e.userId, firstAt: e.timestamp, total: 0, byUser: new Map() };
+      const agg = map.get(a) ?? {
+        artist: a,
+        imageUrl: null,
+        firstBy: e.userId,
+        firstAt: e.timestamp,
+        total: 0,
+        byUser: new Map(),
+      };
       agg.total += 1;
       agg.imageUrl ??= e.imageUrl;
       bump(agg.byUser, e.userId);
@@ -362,7 +380,13 @@ function findIntroductions(trackEvents: Ev[], min: number): Introduction[] {
       othersQueues: x.total - (x.byUser.get(x.firstBy) ?? 0),
     }))
     .filter((x) => x.othersQueues >= min)
-    .sort(byCountNameTime((x) => x.othersQueues, (x) => x.artist, (x) => x.firstAt));
+    .sort(
+      byCountNameTime(
+        (x) => x.othersQueues,
+        (x) => x.artist,
+        (x) => x.firstAt
+      )
+    );
 }
 
 /** First matching rule wins; "most" means more than half of all queues. */
@@ -396,8 +420,13 @@ function personLabel(variety: number, trackQueues: number): PersonLabelId | null
 }
 
 /** The person with the best score (highest or lowest); ties go to the name that sorts first. */
-function bestPerson(xs: Array<{ userId: string; value: number }>, higher: boolean): { userId: string; value: number } | null {
-  const sorted = [...xs].sort((a, b) => (higher ? b.value - a.value : a.value - b.value) || a.userId.localeCompare(b.userId));
+function bestPerson(
+  xs: Array<{ userId: string; value: number }>,
+  higher: boolean
+): { userId: string; value: number } | null {
+  const sorted = [...xs].sort(
+    (a, b) => (higher ? b.value - a.value : a.value - b.value) || a.userId.localeCompare(b.userId)
+  );
   return sorted[0] ?? null;
 }
 
@@ -415,7 +444,11 @@ function buildQuiz(items: ItemAgg[]): QuizQuestion[] {
     });
 }
 
-function buildAwards(items: ItemAgg[], meta: Map<string, TrackMeta>, byUser: Map<string, Ev[]>): OfficeWrapped['awards'] {
+function buildAwards(
+  items: ItemAgg[],
+  meta: Map<string, TrackMeta>,
+  byUser: Map<string, Ev[]>
+): OfficeWrapped['awards'] {
   // earworm: the most-queued track, if anyone re-queued it. userId is who queued it most.
   const top = items[0];
   const earworm: PersonAward | null =
@@ -584,7 +617,8 @@ export function computeWrapped(
     s.queues += 1;
     slots.set(k, s);
   }
-  const busiest = [...slots.values()].sort((a, b) => b.queues - a.queues || a.weekday - b.weekday || a.hour - b.hour)[0] ?? null;
+  const busiest =
+    [...slots.values()].sort((a, b) => b.queues - a.queues || a.weekday - b.weekday || a.hour - b.hour)[0] ?? null;
 
   // Queuedle games in the same window, matched to people by name.
   const games: Game[] = rawScores
@@ -601,7 +635,13 @@ export function computeWrapped(
     airtimeMs: timedQueues > 0 ? airtimeMs : null,
     airtimeCoverage: trackEvents.length > 0 ? timedQueues / trackEvents.length : 0,
     firstSong: first
-      ? { trackName: first.trackName, artist: first.artist, imageUrl: first.imageUrl, userId: first.userId, timestamp: first.timestamp }
+      ? {
+          trackName: first.trackName,
+          artist: first.artist,
+          imageUrl: first.imageUrl,
+          userId: first.userId,
+          timestamp: first.timestamp,
+        }
       : null,
     topTracks: items.slice(0, TOP_N).map(toRankedTrack),
     topArtists: artistRank.slice(0, TOP_N).map(toRankedArtist),
@@ -633,7 +673,14 @@ export function computeWrapped(
   // Each qualifying person's top-10 artists, for the twin comparison.
   const ownTracks = new Map(qualifying.map((u) => [u, (byUser.get(u) ?? []).filter((e) => e.isTrack)]));
   const topSets = new Map(
-    qualifying.map((u) => [u, new Set(rankArtists(ownTracks.get(u) ?? []).slice(0, TWIN_TOP_ARTISTS).map((a) => a.artist))])
+    qualifying.map((u) => [
+      u,
+      new Set(
+        rankArtists(ownTracks.get(u) ?? [])
+          .slice(0, TWIN_TOP_ARTISTS)
+          .map((a) => a.artist)
+      ),
+    ])
   );
   const othersByName = [...qualifying].sort((a, b) => a.localeCompare(b));
 

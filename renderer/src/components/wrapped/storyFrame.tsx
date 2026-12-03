@@ -4,7 +4,11 @@ import styles from './WrappedPanel.module.css';
 
 export function StoryFrame({ section = 'office', children }: { section?: 'office' | 'me'; children: ReactNode }) {
   return (
-    <div className={styles.root} data-section={section} style={{ position: 'relative', width: '100%', minHeight: '44em', zIndex: 0 }}>
+    <div
+      className={styles.root}
+      data-section={section}
+      style={{ position: 'relative', width: '100%', minHeight: '44em', zIndex: 0 }}
+    >
       <div className={styles.backdrop} aria-hidden="true" />
       <div className={styles.stage}>
         <div className={styles.card}>{children}</div>

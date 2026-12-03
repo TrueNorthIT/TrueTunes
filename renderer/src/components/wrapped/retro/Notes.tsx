@@ -53,7 +53,15 @@ export function Stamp({
 }
 
 /** A teal sign plate for headings; `sticker` is the "HELLO my name is" tag stuck on its corner. */
-export function Plate({ children, sticker, className }: { children: ReactNode; sticker?: ReactNode; className?: string }) {
+export function Plate({
+  children,
+  sticker,
+  className,
+}: {
+  children: ReactNode;
+  sticker?: ReactNode;
+  className?: string;
+}) {
   return (
     <div className={`${styles.plate} ${className ?? ''}`}>
       {children}

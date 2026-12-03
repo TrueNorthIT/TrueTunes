@@ -17,10 +17,10 @@
   margin: 0;
   font-family: var(--wrapped-mono);
   font-size: var(--fs-label);
-  font-weight: 700;
+  font-weight: 900;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--wrapped-fg-2);
+  color: var(--wrapped-fg);
 }
 .heading {
   margin: 0;
@@ -35,9 +35,9 @@
 .sub {
   margin: 0;
   font-size: var(--fs-body);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.4;
-  color: var(--wrapped-fg-2);
+  color: var(--wrapped-fg);
   text-wrap: pretty;
 }
 
@@ -72,11 +72,13 @@
 }
 .statLabel {
   font-size: var(--fs-label);
+  font-weight: 700;
   color: var(--wrapped-fg-2);
 }
 .note {
   margin: 0;
   font-size: var(--fs-small);
+  font-weight: 700;
   color: var(--wrapped-fg-2);
 }
 
@@ -331,6 +333,9 @@
 .revealButton:focus-visible {
   outline: var(--focus-width) solid var(--wrapped-fg);
   outline-offset: 3px;
+}
+.revealed:focus {
+  outline: none;
 }
 .revealed {
   position: relative;

@@ -17,10 +17,10 @@
   text-align: center;
   font-family: var(--wrapped-mono);
   font-size: var(--fs-label);
-  font-weight: 700;
+  font-weight: 900;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--wrapped-fg-2);
+  color: var(--wrapped-fg);
 }
 .trackText {
   display: flex;
@@ -69,7 +69,8 @@
 }
 .title {
   font-family: var(--wrapped-sign);
-  margin: 0.45em 0 0.9em;
+  margin: 1.1em 0 1.2em; /* room for the stamp's -12deg tilt, which swings its corners up into the heading above */
+  padding-inline: 0.4em;
   font-size: var(--fs-title-dialog);
   font-weight: 900;
   line-height: 1.05;
@@ -135,7 +136,12 @@
   width: 5em;
   height: 5em;
   border-radius: var(--r-round);
-  background: radial-gradient(circle at 35% 30%, var(--wrapped-postit), var(--wrapped-mustard) 55%, var(--wrapped-tea-2));
+  background: radial-gradient(
+    circle at 35% 30%,
+    var(--wrapped-postit),
+    var(--wrapped-mustard) 55%,
+    var(--wrapped-tea-2)
+  );
   box-shadow: var(--wrapped-lift-sm);
   color: var(--wrapped-tea);
   font-family: var(--wrapped-sign);
@@ -224,7 +230,13 @@
 .cardLines {
   display: block;
   flex: 1;
-  background: linear-gradient(to bottom, transparent 0.5em, var(--wrapped-line) 0.5em 0.55em, transparent 0.55em) 0 0 / 100% 0.6em;
+  background: linear-gradient(
+      to bottom,
+      transparent 0.5em,
+      rgba(var(--wrapped-shadow), 0.4) 0.5em calc(0.5em + 2px),
+      transparent calc(0.5em + 2px)
+    )
+    0 0 / 100% 0.6em;
 }
 .inked {
   font-family: var(--wrapped-mono);
@@ -698,7 +710,12 @@
   border-radius: var(--r-round);
   background:
     radial-gradient(circle, var(--wrapped-mustard) 0 52%, transparent 53%),
-    conic-gradient(var(--wrapped-pin) 0 25%, var(--wrapped-stamp-alert) 25% 50%, var(--wrapped-pin) 50% 75%, var(--wrapped-stamp-alert) 75% 100%);
+    conic-gradient(
+      var(--wrapped-pin) 0 25%,
+      var(--wrapped-stamp-alert) 25% 50%,
+      var(--wrapped-pin) 50% 75%,
+      var(--wrapped-stamp-alert) 75% 100%
+    );
   color: var(--wrapped-tea);
   font-family: var(--wrapped-sign);
   font-size: var(--fs-title-dialog);

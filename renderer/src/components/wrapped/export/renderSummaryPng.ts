@@ -112,12 +112,12 @@ function drawReceipt(ctx: CanvasRenderingContext2D, model: SummaryModel, p: Pale
         at(
           (yy) => {
             ctx.textAlign = 'left';
-            font(700, 32);
+            font(900, 32);
             ctx.fillStyle = p.ink;
             ctx.fillText(fitLine(measure, r.text, inner), PAD, yy);
             if (r.sub) {
-              font(400, 26);
-              ctx.fillStyle = p.ink2;
+              font(700, 26);
+              ctx.fillStyle = p.ink;
               ctx.fillText(fitLine(measure, r.sub, inner - 44), PAD + 44, yy + 32);
             }
           },

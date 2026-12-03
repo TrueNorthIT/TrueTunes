@@ -352,7 +352,6 @@ interface WrappedResult {
   minQueues: number;
 }
 
-
 interface GameLeaderboardResult {
   gameId: string;
   scores: GameScoreDoc[];

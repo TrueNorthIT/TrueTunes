@@ -31,23 +31,39 @@
   background: var(--wrapped-night);
 }
 
-/* Office: ceiling tiles (dotted acoustic board, dark seams). */
+/* Office: ceiling tiles (dotted acoustic board, dark seams), kept faint so type reads on it, with a soft magnolia veil
+   behind the content column where the text sits. */
 .backdrop {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle, rgba(var(--wrapped-shadow), 0.22) 1.2px, transparent 1.6px) 0 0 / 14px 14px,
-    linear-gradient(transparent calc(100% - 3px), rgba(var(--wrapped-shadow), 0.14) 0) 0 0 / 8em 8em,
-    linear-gradient(90deg, transparent calc(100% - 3px), rgba(var(--wrapped-shadow), 0.14) 0) 0 0 / 8em 8em,
+    radial-gradient(ellipse 30em 130% at 50% 45%, var(--wrapped-magnolia) 62%, transparent),
+    radial-gradient(circle, rgba(var(--wrapped-shadow), 0.1) 1.2px, transparent 1.6px) 0 0 / 14px 14px,
+    linear-gradient(transparent calc(100% - 2px), rgba(var(--wrapped-shadow), 0.07) 0) 0 0 / 8em 8em,
+    linear-gradient(90deg, transparent calc(100% - 2px), rgba(var(--wrapped-shadow), 0.07) 0) 0 0 / 8em 8em,
     var(--wrapped-magnolia);
   animation: fade 0.5s var(--ease) backwards;
 }
 /* The same office after hours: carpet tiles, a neon glow from the floor. */
 .root[data-section='me'] .backdrop {
   background:
-    radial-gradient(ellipse at 20% 105%, color-mix(in sRGB, var(--wrapped-neon-rose) 35%, transparent), transparent 55%),
-    radial-gradient(ellipse at 85% 110%, color-mix(in sRGB, var(--wrapped-neon-mint) 28%, transparent), transparent 55%),
-    conic-gradient(from 90deg at 50% 50%, var(--wrapped-night) 25%, var(--wrapped-night-2) 0 50%, var(--wrapped-night) 0 75%, var(--wrapped-night-2) 0)
+    radial-gradient(
+      ellipse at 20% 105%,
+      color-mix(in sRGB, var(--wrapped-neon-rose) 35%, transparent),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse at 85% 110%,
+      color-mix(in sRGB, var(--wrapped-neon-mint) 28%, transparent),
+      transparent 55%
+    ),
+    conic-gradient(
+        from 90deg at 50% 50%,
+        var(--wrapped-night) 25%,
+        var(--wrapped-night-2) 0 50%,
+        var(--wrapped-night) 0 75%,
+        var(--wrapped-night-2) 0
+      )
       0 0 / 64px 64px;
 }
 @keyframes fade {
@@ -164,6 +180,13 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+.card:focus-visible {
+  outline: var(--focus-width) solid var(--wrapped-accent);
+  outline-offset: -3px;
+}
+.root[data-section='me'] .card:focus-visible {
+  outline-color: var(--wrapped-neon-mint);
+}
 .card > :first-child {
   margin-block: auto;
 }
@@ -200,10 +223,18 @@
   text-align: center;
   font-family: var(--wrapped-mono);
   font-size: var(--fs-small);
-  font-weight: 700;
+  font-weight: 900;
   font-variant-numeric: tabular-nums;
-  color: var(--wrapped-fg-2);
+  color: var(--wrapped-fg);
   pointer-events: none;
+}
+.count span {
+  padding: 0.15em 0.7em;
+  border-radius: var(--r-xs);
+  background: color-mix(in sRGB, var(--wrapped-paper) 92%, transparent);
+}
+.root[data-section='me'] .count span {
+  background: var(--wrapped-night-2);
 }
 
 .srOnly {

@@ -19,7 +19,15 @@ const me = result.people.find((p) => p.userId === ME) ?? null;
 const ctx = { year: 2026, dataFrom: result.dataFrom, minQueues: result.minQueues, seed: ME };
 
 function setHook(over: Record<string, unknown> = {}) {
-  state.value = { office, me, minQueues: result.minQueues, dataFrom: result.dataFrom, isLoading: false, error: null, ...over };
+  state.value = {
+    office,
+    me,
+    minQueues: result.minQueues,
+    dataFrom: result.dataFrom,
+    isLoading: false,
+    error: null,
+    ...over,
+  };
 }
 
 function renderPanel() {
@@ -57,7 +65,14 @@ describe('buildAllCards', () => {
       months: [],
       introductions: [],
       label: null,
-      awards: { earworm: null, earlyBird: null, nightOwl: null, longestTrack: null, shortestTrack: null, mostExplicit: null },
+      awards: {
+        earworm: null,
+        earlyBird: null,
+        nightOwl: null,
+        longestTrack: null,
+        shortestTrack: null,
+        mostExplicit: null,
+      },
       quiz: [],
       queuedle: null,
     };
@@ -66,7 +81,9 @@ describe('buildAllCards', () => {
   });
 
   it('gives an office with no queues no cards', () => {
-    expect(buildAllCards({ office: { ...office, totalQueues: 0 }, me, year: 2026, dataFrom: null, minQueues: 10 })).toEqual([]);
+    expect(
+      buildAllCards({ office: { ...office, totalQueues: 0 }, me, year: 2026, dataFrom: null, minQueues: 10 })
+    ).toEqual([]);
   });
 
   it('turns the personal section into one not-enough-queues card when me is null, with no summary', () => {
@@ -96,10 +113,36 @@ describe('WrappedPanel', () => {
     expect(live()).toHaveTextContent('Card 3 of');
   });
 
+  it('makes the scrolling card focusable, named by its title, and keeps the arrows and Space moving cards from it', async () => {
+    renderPanel();
+    const card = screen.getByRole('group', { name: /The office's 2026/ });
+    expect(card).toHaveAttribute('tabindex', '0');
+    card.focus();
+    expect(card).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(live()).toHaveTextContent('Card 2 of');
+    // The focused card was replaced: focus stays inside the dialog rather than dropping to the page.
+    expect(screen.getByRole('dialog')).toContainElement(document.activeElement as HTMLElement);
+    await userEvent.keyboard(' ');
+    expect(live()).toHaveTextContent('Card 3 of');
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(live()).toHaveTextContent('Card 2 of');
+  });
+
   it('goes next when the right side is tapped and back when the left side is', () => {
     renderPanel();
     const stage = document.querySelector('[class*="stage"]') as HTMLElement;
-    stage.getBoundingClientRect = () => ({ left: 0, width: 1000, top: 0, height: 600, right: 1000, bottom: 600, x: 0, y: 0, toJSON: () => ({}) });
+    stage.getBoundingClientRect = () => ({
+      left: 0,
+      width: 1000,
+      top: 0,
+      height: 600,
+      right: 1000,
+      bottom: 600,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
     fireEvent.click(stage, { clientX: 800 });
     expect(live()).toHaveTextContent('Card 2 of');
     fireEvent.click(stage, { clientX: 100 });

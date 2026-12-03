@@ -59,7 +59,13 @@ export function buildAllCards(args: {
       section: 'office',
       label: `The office's ${year}`,
       render: ({ reducedMotion }) => (
-        <SectionTitleCard section="office" year={year} since={since} seed={ctx.seed || 'office'} reducedMotion={reducedMotion} />
+        <SectionTitleCard
+          section="office"
+          year={year}
+          since={since}
+          seed={ctx.seed || 'office'}
+          reducedMotion={reducedMotion}
+        />
       ),
     },
     ...officeCards,
@@ -95,7 +101,8 @@ export function buildAllCards(args: {
   return cards;
 }
 
-const isInteractive = (el: EventTarget | null) => el instanceof Element && !!el.closest('button, a, input, select, textarea');
+const isInteractive = (el: EventTarget | null) =>
+  el instanceof Element && !!el.closest('button, a, input, select, textarea');
 
 /** TrueTunes Wrapped: a full-screen, tap-through story. Right/Space/Right arrow = next, left = back, Esc = leave. */
 export function WrappedPanel({ year = WRAPPED_YEAR }: { year?: number }) {
@@ -110,7 +117,10 @@ export function WrappedPanel({ year = WRAPPED_YEAR }: { year?: number }) {
   const [index, setIndex] = useState(0);
   const [dir, setDir] = useState<'forward' | 'back'>('forward');
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  const quiz = useMemo(() => ({ answers, set: (id: string, c: string) => setAnswers((a) => ({ ...a, [id]: c })) }), [answers]);
+  const quiz = useMemo(
+    () => ({ answers, set: (id: string, c: string) => setAnswers((a) => ({ ...a, [id]: c })) }),
+    [answers]
+  );
   const rootRef = useRef<HTMLDivElement>(null);
 
   const last = cards.length - 1;
@@ -132,6 +142,13 @@ export function WrappedPanel({ year = WRAPPED_YEAR }: { year?: number }) {
     rootRef.current?.focus({ preventScroll: true });
     return () => before?.focus({ preventScroll: true });
   }, []);
+
+  // A card change unmounts the focused element (the old card or a button in it): keep focus inside the dialog.
+  const cardId = card?.id;
+  useEffect(() => {
+    const root = rootRef.current;
+    if (root && !root.contains(document.activeElement)) root.focus({ preventScroll: true });
+  }, [cardId]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -209,6 +226,7 @@ export function WrappedPanel({ year = WRAPPED_YEAR }: { year?: number }) {
           role="group"
           aria-busy={isLoading}
           aria-label={card?.label ?? 'TrueTunes Wrapped'}
+          tabIndex={0} // the card scrolls when it overflows, so a keyboard must be able to focus it
         >
           <QuizAnswers.Provider value={quiz}>{body}</QuizAnswers.Provider>
           {(error || (!isLoading && !card)) && (
@@ -234,7 +252,9 @@ export function WrappedPanel({ year = WRAPPED_YEAR }: { year?: number }) {
       </p>
       {cards.length > 0 && (
         <p className={styles.count} aria-hidden="true">
-          No. {at + 1} / {cards.length}
+          <span>
+            No. {at + 1} / {cards.length}
+          </span>
         </p>
       )}
     </div>,

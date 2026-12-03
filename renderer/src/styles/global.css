@@ -92,9 +92,12 @@
   --wrapped-shadow: 59, 42, 30; /* triplet: warm shadow under paper (use as rgba(var(--wrapped-shadow), a)) */
   --wrapped-lift: 0 10px 18px rgba(var(--wrapped-shadow), 0.3); /* paper resting on the wall */
   --wrapped-lift-sm: 0 5px 8px rgba(var(--wrapped-shadow), 0.28); /* a Post-it */
-  --wrapped-plate-shadow: 0 4px 0 var(--wrapped-petrol-deep), 0 10px 18px rgba(var(--wrapped-shadow), 0.25); /* sign plate */
-  --wrapped-neon-rose-glow: 0 0 0 3px var(--wrapped-neon-rose), 0 0 28px rgba(255, 46, 147, 0.5), 0 10px 18px rgba(0, 0, 0, 0.5); /* receipt or memo after hours */
-  --wrapped-neon-mint-glow: 0 0 0 3px var(--wrapped-neon-mint), 0 0 30px rgba(57, 255, 136, 0.5), 0 14px 20px rgba(0, 0, 0, 0.5); /* ID badge after hours */
+  --wrapped-plate-shadow:
+    0 4px 0 var(--wrapped-petrol-deep), 0 10px 18px rgba(var(--wrapped-shadow), 0.25); /* sign plate */
+  --wrapped-neon-rose-glow:
+    0 0 0 3px var(--wrapped-neon-rose), 0 0 28px rgba(255, 46, 147, 0.5), 0 10px 18px rgba(0, 0, 0, 0.5); /* receipt or memo after hours */
+  --wrapped-neon-mint-glow:
+    0 0 0 3px var(--wrapped-neon-mint), 0 0 30px rgba(57, 255, 136, 0.5), 0 14px 20px rgba(0, 0, 0, 0.5); /* ID badge after hours */
   --wrapped-led-glow: 0 0 10px rgba(255, 176, 0, 0.7); /* lit vending digits */
   --wrapped-mono: 'Courier New', Consolas, 'Liberation Mono', monospace; /* receipts, flaps, labels */
   --wrapped-sign: 'Arial Narrow', 'Helvetica Neue', Arial, system-ui, sans-serif; /* sign-painter headlines */

@@ -157,7 +157,11 @@ describe('after-hours props', () => {
   });
 
   it('prints the summary as a till receipt', () => {
-    const model = summaryModel({ ...full, userId: 'Priya Shah', queues: 412, rank: 3, of: 41 }, 2026, 'April to November 2026');
+    const model = summaryModel(
+      { ...full, userId: 'Priya Shah', queues: 412, rank: 3, of: 41 },
+      2026,
+      'April to November 2026'
+    );
     render(<SummaryCard model={model} download={<button type="button">Download</button>} />);
     const r = screen.getByTestId('wrapped-summary');
     expect(r).toHaveTextContent('TRUETUNES WRAPPED 2026');
