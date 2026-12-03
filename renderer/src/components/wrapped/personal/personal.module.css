@@ -1,9 +1,157 @@
-/* Extras for the personal Wrapped cards, on top of primitives.module.css. Tokens only; motion is transform and opacity. */
+/* The personal ("after hours") Wrapped cards, on top of retro/retro.module.css and primitives.module.css.
+   Tokens only; motion is transform and opacity and the player's reduced-motion rules switch it off. */
 
 .stage {
   position: relative;
   width: 100%;
 }
+.queueCount {
+  font-family: var(--wrapped-mono);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- Lanyard badge text ---------- */
+.badgeName {
+  margin: 0.2em 0 0;
+  font-family: var(--wrapped-sign);
+  font-size: var(--fs-title);
+  font-weight: 900;
+  line-height: 1.1;
+  text-align: center;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.badgeRole {
+  margin: 0.2em 0 0;
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  text-align: center;
+}
+.badgeYear {
+  margin: 0.4em 0 0;
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  text-align: center;
+}
+
+/* ---------- Performance review ---------- */
+.review {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  width: 100%;
+  padding: 1em 1.1em;
+  border: 2px solid var(--wrapped-ink);
+  background: var(--wrapped-paper);
+  color: var(--wrapped-paper-ink);
+  box-shadow: var(--wrapped-neon-rose-glow);
+  text-align: left;
+}
+.reviewHead {
+  margin: 0;
+  padding-bottom: 0.3em;
+  border-bottom: 3px double var(--wrapped-paper-ink);
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-label);
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.reviewNote {
+  margin: 0;
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+.reviewRow,
+.leagueYou {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.reviewValue {
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-title);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.reviewLabel {
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+.league {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+  padding: 0.5em 0.7em;
+  border: 2px dashed var(--wrapped-paper-ink);
+}
+.leagueHead {
+  margin: 0;
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.leagueGap {
+  margin: 0;
+  font-family: var(--wrapped-mono);
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: 0.3em;
+}
+.leagueYou {
+  padding: 0.3em 0.5em;
+  background: var(--wrapped-postit);
+  box-shadow: 0 0 0 2px var(--wrapped-ink);
+}
+
+/* ---------- Departures board and Post-its ---------- */
+.boardArtist {
+  display: block;
+  max-width: min(18em, 50vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.noteBody {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'rank art count'
+    'name name name';
+  align-items: center;
+  gap: 0.3em 0.5em;
+}
+.noteRank {
+  grid-area: rank;
+  font-weight: 900;
+}
+.noteBody > :nth-child(2) {
+  grid-area: art;
+}
+.noteName {
+  grid-area: name;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: var(--fs-label);
+  font-weight: 900;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.noteBody > :last-child {
+  grid-area: count;
+}
+
+/* ---------- Re-queued: the mug ---------- */
 .hero {
   display: flex;
   flex-direction: column;
@@ -11,7 +159,17 @@
   gap: 0.6em;
   text-align: center;
 }
+.mug {
+  display: inline-block;
+  padding: 0.5em;
+  border: 4px solid var(--wrapped-paper);
+  border-radius: var(--r-tile) var(--r-tile) var(--r-card) var(--r-card);
+  background: var(--wrapped-paper);
+  box-shadow: 0.9em 0 0 -0.3em var(--wrapped-paper);
+  margin-bottom: 0.5em;
+}
 .heroTitle {
+  display: block;
   max-width: 100%;
   font-size: var(--fs-title);
   font-weight: 800;
@@ -19,83 +177,134 @@
   overflow-wrap: anywhere;
 }
 .heroMeta {
+  display: block;
   font-size: var(--fs-body);
-  color: var(--on-art-2);
+  color: var(--wrapped-petrol-pale);
   overflow-wrap: anywhere;
 }
 .heroCount {
+  margin: 0;
+  font-family: var(--wrapped-mono);
   font-size: var(--fs-stat);
   font-weight: 800;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
+.mugNote {
+  margin: 0;
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  color: var(--wrapped-fg-2);
+}
 
-/* The label reveal: a face-down card you tap (or wait for) and it flips over. */
-.faceDown {
-  display: grid;
-  place-items: center;
-  gap: 0.4em;
-  width: 100%;
-  padding: 2em 1em;
-  border: 0;
-  border-radius: var(--r-card);
-  background: var(--overlay-strong);
-  box-shadow: var(--art-keyline);
-  color: var(--on-art);
-  font: inherit;
-  cursor: pointer;
-}
-.faceDown:focus-visible {
-  outline: 2px solid var(--on-art);
-  outline-offset: 3px;
-}
-.faceDown:hover {
-  transform: scale(1.02);
-}
-.faceDownMark {
-  font-size: var(--fs-glyph-lg);
-  font-weight: 800;
-  animation: wobble 1.2s var(--ease) infinite alternate;
-}
-.faceDownHint {
-  font-size: var(--fs-label);
-  color: var(--on-art-2);
-}
-.faceUp {
+/* ---------- Introduced: referral bonus slips ---------- */
+.slips {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 0.5em;
-  width: 100%;
-  padding: 1.4em 1em;
-  border-radius: var(--r-card);
-  background: var(--overlay-strong);
-  box-shadow: var(--art-keyline);
-  text-align: center;
+  gap: 0.6em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
+.slip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+  min-width: 0;
+  padding: 0.5em 0.8em 0.7em;
+  border-inline: 3px dashed var(--wrapped-paper-ink);
+  background: var(--wrapped-paper);
+  color: var(--wrapped-paper-ink);
+  box-shadow: var(--wrapped-lift-sm);
+}
+.slipHead {
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--wrapped-stamp-ok);
+}
+.slipRow {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  min-width: 0;
+}
+.slipBody {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.slipName {
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.slipMeta {
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+}
+
+/* ---------- Label memo ---------- */
 .labelEmoji {
+  display: block;
   font-size: var(--fs-glyph-lg);
-  line-height: 1;
+  line-height: 1.2;
+  text-align: center;
 }
 .labelTitle {
   margin: 0;
+  font-family: var(--wrapped-sign);
   font-size: var(--fs-title-feature);
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-weight: 900;
+  text-align: center;
+  text-transform: uppercase;
 }
 .labelBlurb {
-  margin: 0;
-  font-size: var(--fs-body);
+  margin: 0.4em 0 0;
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-label);
   line-height: 1.4;
-  color: var(--on-art-2);
+  text-align: center;
   text-wrap: pretty;
 }
+.labelNote {
+  margin: 0.5em 0 1.8em;
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  text-align: center;
+}
 
-/* Month by month. */
+/* ---------- Timesheet ---------- */
+.timesheet {
+  width: 100%;
+  padding: 0.8em 1em;
+  background: var(--wrapped-paper);
+  color: var(--wrapped-paper-ink);
+  box-shadow: var(--wrapped-lift);
+}
+.timesheetHead {
+  margin: 0 0 0.4em;
+  padding-bottom: 0.3em;
+  border-bottom: 3px double var(--wrapped-paper-ink);
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-label);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.timesheetSign {
+  margin: 0.5em 0 0;
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  font-style: italic;
+}
 .monthGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5em;
+  gap: 0 1em;
   width: 100%;
   margin: 0;
   padding: 0;
@@ -105,26 +314,26 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 0.5em 0.8em;
-  border-radius: var(--r-row);
-  background: var(--overlay);
+  padding: 0.3em 0;
+  border-bottom: 1px solid var(--wrapped-line);
 }
 .monthName {
+  font-family: var(--wrapped-mono);
   font-size: var(--fs-small);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--on-art-2);
 }
 .monthArtist {
-  font-size: var(--fs-body);
-  font-weight: 700;
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-label);
+  font-weight: 900;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* Queue twin. */
+/* ---------- Queue twin ---------- */
 .twin {
   display: flex;
   align-items: center;
@@ -133,16 +342,18 @@
 }
 .twinAvatar {
   flex: none;
-  width: 4.5em;
-  height: 4.5em;
+  width: 3.6em;
+  height: 3.6em;
   border-radius: var(--r-round);
   overflow: hidden;
   font-size: var(--fs-title);
   box-shadow: var(--art-shadow);
 }
 .twinName {
+  font-family: var(--wrapped-sign);
   font-size: var(--fs-title);
-  font-weight: 800;
+  font-weight: 900;
+  text-align: left;
   overflow-wrap: anywhere;
 }
 .chipRow {
@@ -155,30 +366,89 @@
 }
 .artistChip {
   max-width: 100%;
-  padding: 0.35em 0.85em;
-  border-radius: var(--r-pill);
-  background: var(--overlay);
+  padding: 0.3em 0.8em;
+  border-radius: var(--r-xs);
+  background: var(--wrapped-postit);
+  color: var(--wrapped-tea);
+  font-family: var(--wrapped-mono);
   font-size: var(--fs-label);
-  font-weight: 700;
+  font-weight: 800;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-@keyframes wobble {
-  from {
-    transform: rotate(-6deg) scale(1);
-  }
-  to {
-    transform: rotate(6deg) scale(1.1);
-  }
+/* ---------- Queuedle certificate ---------- */
+.certificate {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  padding: 0.8em;
+  border: 4px double var(--wrapped-paper-ink);
+  text-align: center;
+}
+.certHead {
+  margin: 0;
+  font-family: var(--wrapped-sign);
+  font-size: var(--fs-title-card);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.certText {
+  margin: 0;
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  font-style: italic;
+}
+.certGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6em;
+}
+.certStat {
+  display: flex;
+  flex-direction: column;
+  padding: 0.4em;
+  border: 1px solid var(--wrapped-line);
+}
+.certValue {
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-title);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.certLabel {
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .faceDownMark {
-    animation: none;
-  }
-  .faceDown:hover {
-    transform: none;
-  }
+/* ---------- Probation notice ---------- */
+.notice {
+  position: relative;
+  width: min(100%, 22em);
+  padding: 1em 1.1em 1.6em;
+  background: var(--wrapped-paper);
+  color: var(--wrapped-paper-ink);
+  box-shadow: var(--wrapped-lift);
+  text-align: left;
+}
+.noticeHead {
+  margin: 0 0 0.4em;
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-label);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.noticeText {
+  margin: 0;
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  line-height: 1.4;
+}
+.noticeStamp {
+  position: absolute;
+  right: 0.6em;
+  bottom: -0.8em;
 }

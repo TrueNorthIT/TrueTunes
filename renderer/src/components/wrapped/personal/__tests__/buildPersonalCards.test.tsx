@@ -1,5 +1,8 @@
-import { render, screen, fireEvent } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { act, render, screen, fireEvent } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { SummaryCard } from '../../SummaryCard';
+import { PersonTitleCard } from '../PersonalCards';
+import { summaryModel } from '../../WrappedPanel';
 import { wrapped } from '../../../../test/fixtures/azure';
 import type { WrappedContext } from '../../cardTypes';
 import { ordinal, percentLabel } from '../../primitives/format';
@@ -117,6 +120,58 @@ describe('buildPersonalCards', () => {
     expect(screen.queryByText('The Explorer')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /tap to reveal/i }));
     expect(screen.getByText('The Explorer')).toBeInTheDocument();
+  });
+});
+
+describe('after-hours props', () => {
+  it('opens the label memo by itself after a couple of seconds, with the HR stamp', () => {
+    vi.useFakeTimers();
+    const spec = buildPersonalCards(full, data.office, ctx).find((c) => c.id === 'me-label');
+    if (!spec) throw new Error('label card missing');
+    render(<>{spec.render({ active: true, reducedMotion: false })}</>);
+    expect(screen.queryByText('The Explorer')).toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+    expect(screen.getByText('The Explorer')).toBeInTheDocument();
+    expect(screen.getByText(/hr approved/i)).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
+  it('shows the lanyard badge with the person name and initials', () => {
+    render(
+      <PersonTitleCard
+        name="Priya Shah"
+        year={2026}
+        seed="s"
+        active
+        reducedMotion
+        kicker="Now it gets personal"
+        heading="Your 2026"
+        sub="Right."
+      />
+    );
+    expect(screen.getByRole('heading', { name: 'Your 2026' })).toBeInTheDocument();
+    expect(screen.getByText('Priya Shah')).toBeInTheDocument();
+    expect(screen.getByText('PS')).toBeInTheDocument();
+  });
+
+  it('prints the summary as a till receipt', () => {
+    const model = summaryModel({ ...full, userId: 'Priya Shah', queues: 412, rank: 3, of: 41 }, 2026, 'April to November 2026');
+    render(<SummaryCard model={model} download={<button type="button">Download</button>} />);
+    const r = screen.getByTestId('wrapped-summary');
+    expect(r).toHaveTextContent('TRUETUNES WRAPPED 2026');
+    expect(r).toHaveTextContent('CASHIER: PRIYA SHAH');
+    expect(r).toHaveTextContent('3rd of 41');
+    expect(r).toHaveTextContent('TOP TRACKS');
+    expect(r).toHaveTextContent('Printed on recycled tunes');
+    expect(screen.getByRole('button', { name: 'Download' })).toBeInTheDocument();
+  });
+
+  it('puts the probation notice on the not-enough card', () => {
+    const cards = buildPersonalCards(null, data.office, ctx);
+    render(<>{cards[0].render({ active: true, reducedMotion: true })}</>);
+    expect(screen.getAllByText(/probation/i).length).toBeGreaterThan(0);
   });
 });
 

@@ -224,3 +224,41 @@ export const INTRODUCED_LINES = [
   'First to queue, first to be copied.',
 ];
 export const QUEUEDLE_LINES = ['The office game, in numbers.', 'Queuedle: where bragging rights are earned.', 'A year of guessing. Some of it was even right.'];
+
+// ── Retro office jokes (office cards) ─────────────────────────────────────────────────────────────────────────
+// A British office parody about music habits only. Each card picks one by seed.
+
+export const OFFICE_JOKES = {
+  totals: ['Printed on recycled tunes.', 'Please retain this receipt for your records. Nobody will ask.', 'Thank you for shopping the queue.'],
+  firstSong: ['First in, last to be thanked.', 'Beat the cleaners to the speakers.', 'Clocked in before the kettle had boiled.'],
+  topTracks: [
+    'All delays are due to someone changing the track.',
+    'Please keep your belongings, and your opinions, with you.',
+    'This service is operated by the same three people.',
+  ],
+  topArtists: [
+    'Please do not remove from the wall. Again.',
+    'Sticky notes: the only way this office agrees on anything.',
+    'Nobody asked for a vote. They got one anyway.',
+  ],
+  topAlbums: ['Filed under: do not touch.', 'Awaiting action since March.', 'Filed, then immediately played again.'],
+  busiest: [
+    'This meeting could have been a playlist.',
+    'Room booked by everyone, all at once.',
+    'Agenda: one more song, then back to work.',
+  ],
+  months: ['Holiday requests were mostly for the speakers.', 'Wall planner last updated by nobody.', 'The 4pm slump is not a bank holiday.'],
+  introduced: [
+    'Induction complete. Fire exits are marked.',
+    'Please make them feel welcome. Or at least tolerable.',
+    'Lanyards are in the top drawer. Taste is not.',
+  ],
+  label: ['Display in a communal area. Do not read twice.', 'Motivational, in the way a Monday is.', 'Framed by the facilities team.'],
+} as const;
+
+/** The small print at the foot of the office-label poster. */
+export const POSTER_MOTTOS = [
+  'TEAMWORK: because someone has to pick the next one.',
+  'SYNERGY: several people disagreeing in the same room.',
+  'VISION: seeing the queue and adding to it anyway.',
+] as const;

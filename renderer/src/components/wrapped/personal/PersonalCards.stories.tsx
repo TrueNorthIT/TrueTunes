@@ -2,7 +2,11 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { wrapped } from '../../../test/fixtures/azure';
 import type { WrappedContext } from '../cardTypes';
 import { useReducedMotion } from '../primitives/useReducedMotion';
+import { StoryFrame } from '../storyFrame';
+import { SummaryCard } from '../SummaryCard';
+import { summaryModel } from '../WrappedPanel';
 import { buildPersonalCards } from './buildPersonalCards';
+import { PersonTitleCard } from './PersonalCards';
 
 const data = wrapped();
 const base = data.people[0];
@@ -15,7 +19,11 @@ function CardStory({ me, id, active = true }: { me: PersonWrapped | null; id: st
   const reducedMotion = useReducedMotion();
   const spec = buildPersonalCards(me, data.office, ctx).find((c) => c.id === id);
   if (!spec) return <p>Card skipped: no data.</p>;
-  return <div style={{ maxWidth: '36em', padding: '1.5em' }}>{spec.render({ active, reducedMotion })}</div>;
+  return (
+    <StoryFrame section="me">
+      <div style={{ padding: '1.5em', position: 'relative' }}>{spec.render({ active, reducedMotion })}</div>
+    </StoryFrame>
+  );
 }
 
 const meta = {
@@ -125,3 +133,41 @@ export const QueuedleUnranked: Story = {
 export const QueuedleNotPlayed: Story = { args: { id: 'me-queuedle', me: { ...base, queuedle: null } } };
 
 export const NotEnoughQueues: Story = { args: { id: 'me-not-enough', me: null } };
+
+/** The "Your 2026" lanyard card. */
+function TitleStory({ name }: { name: string }) {
+  const reducedMotion = useReducedMotion();
+  return (
+    <StoryFrame section="me">
+      <PersonTitleCard
+        name={name}
+        year={2026}
+        seed="story"
+        active
+        reducedMotion={reducedMotion}
+        kicker="Now it gets personal"
+        heading="Your 2026"
+        sub="Right. Let us talk about you."
+      />
+    </StoryFrame>
+  );
+}
+export const Lanyard: StoryObj<typeof TitleStory> = { render: (a) => <TitleStory {...a} />, args: { name: 'Priya Shah' } };
+export const LanyardLongName: StoryObj<typeof TitleStory> = {
+  render: (a) => <TitleStory {...a} />,
+  args: { name: 'Fergus Westlake-Montgomery the Third of Leeds' },
+};
+
+/** The summary receipt, with a stand-in for the download button. */
+function SummaryStory({ me: person }: { me: PersonWrapped }) {
+  const model = summaryModel(person, 2026, 'April to November 2026');
+  return (
+    <StoryFrame section="me">
+      <SummaryCard model={model} download={<button type="button">Download your receipt</button>} />
+    </StoryFrame>
+  );
+}
+export const SummaryReceipt: StoryObj<typeof SummaryStory> = {
+  render: (a) => <SummaryStory {...a} />,
+  args: { me: { ...base, label: 'explorer', rank: 3, of: 41 } },
+};

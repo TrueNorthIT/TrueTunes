@@ -3,6 +3,7 @@ import { fitLine, initials, wrapLines } from '../textFit';
 import { WRAPPED_FILENAME, isAbort, makeWrappedFile, saveMethods } from '../saveWrapped';
 import { exportSummary, type ExportDeps } from '../exportSummary';
 import { drawSummary, isSafeImageSrc, type Palette } from '../renderSummaryPng';
+import { barcodeBars, ordinal, receiptRows, zigzag } from '../receiptLayout';
 import type { SummaryModel } from '../../cardTypes';
 
 const model: SummaryModel = {
@@ -95,11 +96,50 @@ describe('text fitting', () => {
   it('takes initials', () => expect(initials('golden hour band')).toBe('GH'));
 });
 
+describe('receipt', () => {
+  it('numbers ranks as ordinals', () => {
+    expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 103].map(ordinal)).toEqual([
+      '1st',
+      '2nd',
+      '3rd',
+      '4th',
+      '11th',
+      '12th',
+      '13th',
+      '21st',
+      '22nd',
+      '103rd',
+    ]);
+  });
+
+  it('prints the same barcode for the same name and a different one for another', () => {
+    expect(barcodeBars('Alex Example')).toEqual(barcodeBars('Alex Example'));
+    expect(barcodeBars('Alex Example')).not.toEqual(barcodeBars('Sam Example'));
+    expect(barcodeBars('x').every((b) => b >= 1 && b <= 4)).toBe(true);
+  });
+
+  it('itemises the model', () => {
+    const rows = receiptRows(model);
+    expect(rows[0]).toEqual({ kind: 'title', text: 'TRUETUNES WRAPPED 2026' });
+    expect(rows).toContainEqual({ kind: 'centre', text: 'CASHIER: ALEX EXAMPLE' });
+    expect(rows).toContainEqual({ kind: 'kv', label: 'QUEUES', value: '1,234' });
+    expect(rows).toContainEqual({ kind: 'kv', label: 'RANK', value: '3rd of 40' });
+    expect(rows).toContainEqual({ kind: 'kv', label: 'LABEL', value: 'The Night Owl' });
+    expect(rows).toContainEqual({ kind: 'item', text: '1. Golden Hour', sub: 'Example Artist' });
+    expect(rows).toContainEqual({ kind: 'footer', text: 'No refunds' });
+  });
+
+  it('zig-zags between the edge and the tooth depth', () => {
+    const pts = zigzag(100, 10, 6);
+    expect(pts[0]).toEqual({ x: 0, y: 0 });
+    expect(pts[1].y).toBe(6);
+    expect(pts[pts.length - 1].x).toBe(100);
+  });
+});
+
 describe('drawSummary', () => {
-  it('draws the model onto a context without throwing, art missing', () => {
+  it('draws the receipt onto a context without throwing', () => {
     const texts: string[] = [];
-    const grad = { addColorStop: vi.fn() };
-    const radial = vi.fn(() => grad);
     const ctx = new Proxy(
       {},
       {
@@ -108,31 +148,16 @@ describe('drawSummary', () => {
             ? (t: string) => ({ width: t.length * 10 })
             : k === 'fillText'
               ? (t: string) => texts.push(t)
-              : k === 'createLinearGradient'
-                ? () => grad
-                : k === 'createRadialGradient'
-                  ? radial
-                  : () => undefined,
+              : () => undefined,
         set: () => true,
       }
     ) as unknown as CanvasRenderingContext2D;
-    const p: Palette = {
-      bg: 'a',
-      bg1: 'b',
-      accents: [
-        [200, 30, 30],
-        [30, 30, 200],
-      ],
-      tint: '1, 2, 3',
-      text: 't',
-      text2: 't2',
-      text2Rgb: [224, 228, 252],
-      text2Alpha: 0.64,
-    };
-    drawSummary(ctx, model, { tracks: [null], artists: [null] }, p);
-    expect(texts.some((t) => t.includes('Alex Example'))).toBe(true);
+    const p: Palette = { desk: 'a', deskTile: 'b', paper: 'c', ink: 'd', ink2: 'e' };
+    drawSummary(ctx, { ...model, name: 'A very long example name '.repeat(8) }, p);
+    expect(texts).toContain('TRUETUNES WRAPPED 2026');
     expect(texts).toContain('April to November 2026');
     expect(texts).toContain('1,234');
-    expect(texts.some((t) => t.includes('#3 of 40'))).toBe(true);
+    expect(texts).toContain('3rd of 40');
+    expect(texts.every((t) => t.length * 10 <= 780)).toBe(true);
   });
 });

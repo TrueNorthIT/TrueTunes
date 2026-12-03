@@ -1,40 +1,42 @@
-import { useContext, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { PersonName } from '../../common/PersonName';
 import { UserAvatar } from '../../common/UserAvatar';
 import { ArtThumb } from '../primitives/ArtThumb';
-import { Burst } from '../primitives/Burst';
 import { CardShell } from '../primitives/CardShell';
 import { CountUp } from '../primitives/CountUp';
 import { pick } from '../primitives/copyUtils';
 import { Reveal } from '../primitives/Reveal';
 import { staggerStyle } from '../primitives/stagger';
-import {
-  approxHours,
-  durationLabel,
-  formatCount,
-  hourLabel,
-  monthName,
-  weekdayName,
-} from '../primitives/format';
+import { approxHours, formatCount, hourLabel, monthName, weekdayName } from '../primitives/format';
 import p from '../primitives/primitives.module.css';
 import {
-  AWARDS,
   BUSIEST_LINES,
   FIRST_SONG_LINES,
   INTRODUCED_LINES,
   MONTHS_LINES,
+  OFFICE_JOKES,
   OFFICE_LABELS,
-  QUEUEDLE_LINES,
-  QUIZ_PROMPTS,
-  QUIZ_RIGHT,
-  QUIZ_WRONG,
+  POSTER_MOTTOS,
   TOP_ALBUMS_LINES,
   TOP_ARTISTS_LINES,
   TOP_TRACKS_LINES,
   TOTALS_LINES,
-  type AwardId,
 } from '../wrappedCopy';
-import { QuizAnswers } from './quizAnswers';
+import {
+  DepartureBoard,
+  BoardRow,
+  LedCounter,
+  Noticeboard,
+  PostIt,
+  Receipt,
+  ReceiptBarcode,
+  ReceiptLine,
+  ReceiptNote,
+  ReceiptRule,
+  ReceiptTitle,
+  SplitFlap,
+  Stamp,
+} from '../retro';
 import styles from './office.module.css';
 
 interface Motion {
@@ -51,7 +53,14 @@ function Person({ name }: { name: string }) {
   );
 }
 
-// ── Totals ───────────────────────────────────────────────────────────────────────────────────────────────────
+/** The card's office joke, printed in a dashed-border strip. */
+function Joke({ list, seed }: { list: readonly string[]; seed: string }) {
+  return <p className={styles.joke}>{pick(list, `${seed}joke`)}</p>;
+}
+
+const TONES = ['yellow', 'pink', 'green'] as const;
+
+// ── Totals: a till receipt and a vending-machine display ─────────────────────────────────────────────────────
 
 export function TotalsCard({
   office,
@@ -63,119 +72,166 @@ export function TotalsCard({
   const hours = office.airtimeMs != null ? approxHours(office.airtimeMs) : null;
   return (
     <CardShell kicker="The big picture" heading="This office queued" sub={pick(TOTALS_LINES, seed)} centered>
-      <span className={`${p.bigNumber} ${p.pop}`}>
-        <CountUp value={office.totalQueues} active={active} reducedMotion={reducedMotion} />
-      </span>
+      <LedCounter value={office.totalQueues} label="Selection: queues" active={active} reducedMotion={reducedMotion} />
       <p className={p.sub}>songs, albums and bits of everything in between</p>
-      <div className={p.statGrid}>
-        <div className={`${p.stat} ${p.stagger}`} style={staggerStyle(0)}>
-          <span className={p.statValue}>{formatCount(office.uniqueTracks)}</span>
-          <span className={p.statLabel}>different tracks</span>
-        </div>
-        <div className={`${p.stat} ${p.stagger}`} style={staggerStyle(1)}>
-          <span className={p.statValue}>{formatCount(office.uniqueArtists)}</span>
-          <span className={p.statLabel}>different artists</span>
-        </div>
-        <div className={`${p.stat} ${p.stagger}`} style={staggerStyle(2)}>
-          <span className={p.statValue}>{formatCount(office.queuers)}</span>
-          <span className={p.statLabel}>people with their hands on the aux</span>
-        </div>
-        {hours && (
-          <div className={`${p.stat} ${p.stagger}`} style={staggerStyle(3)}>
-            <span className={p.statValue}>about {formatCount(hours.value)}</span>
-            <span className={p.statLabel}>{hours.unit} of music</span>
-          </div>
-        )}
-      </div>
-      {since && <p className={p.note}>Covers {since}: that is the stretch our records cover.</p>}
+      <Receipt active={active} reducedMotion={reducedMotion}>
+        <ReceiptTitle>TrueTunes plc</ReceiptTitle>
+        <ReceiptNote>Till 3 · open late</ReceiptNote>
+        <ReceiptRule />
+        <ReceiptLine label="Different tracks" value={formatCount(office.uniqueTracks)} index={0} />
+        <ReceiptLine label="Different artists" value={formatCount(office.uniqueArtists)} index={1} />
+        <ReceiptLine label="Hands on the aux" value={formatCount(office.queuers)} index={2} />
+        {hours && <ReceiptLine label={`Of music (${hours.unit})`} value={`about ${formatCount(hours.value)}`} index={3} />}
+        <ReceiptLine label="Requests to turn it down" value="0" index={4} />
+        <ReceiptRule />
+        <ReceiptLine label="Total" value="ONE HEADACHE" strong index={5} />
+        {since && <ReceiptNote>Covers {since}: that is the stretch our records cover.</ReceiptNote>}
+        <ReceiptNote>{pick(OFFICE_JOKES.totals, `${seed}joke`)}</ReceiptNote>
+        <ReceiptBarcode />
+      </Receipt>
     </CardShell>
   );
 }
 
-// ── First song ───────────────────────────────────────────────────────────────────────────────────────────────
+// ── First song: clocking in ──────────────────────────────────────────────────────────────────────────────────
 
-export function FirstSongCard({ first, seed }: { first: NonNullable<OfficeWrapped['firstSong']>; seed: string }) {
+function clockTime(ts: number): string {
+  return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/London' }).format(ts);
+}
+function clockDate(ts: number): string {
+  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/London' }).format(ts);
+}
+
+export function FirstSongCard({
+  first,
+  seed,
+  active = true,
+  reducedMotion = true,
+}: { first: NonNullable<OfficeWrapped['firstSong']>; seed: string } & Partial<Motion>) {
+  const anim = active && !reducedMotion;
   return (
     <CardShell kicker="Where it all began" heading="The first song of the year" sub={pick(FIRST_SONG_LINES, seed)} centered>
-      <span className={p.pop}>
-        <ArtThumb imageUrl={first.imageUrl} big />
-      </span>
-      <div className={p.rise}>
-        <p className={p.name}>{first.trackName}</p>
-        <p className={p.meta}>{first.artist}</p>
+      <div className={styles.clockCard}>
+        <p className={styles.clockHead}>First in · clock card</p>
+        <div className={styles.clockBody}>
+          <ArtThumb imageUrl={first.imageUrl} big />
+          <div className={styles.clockText}>
+            <p className={p.name}>{first.trackName}</p>
+            <p className={p.meta}>{first.artist}</p>
+            <Person name={first.userId} />
+          </div>
+        </div>
+        <dl className={styles.clockTimes}>
+          <div>
+            <dt>Date</dt>
+            <dd>{clockDate(first.timestamp)}</dd>
+          </div>
+          <div>
+            <dt>Clocked in</dt>
+            <dd>{clockTime(first.timestamp)}</dd>
+          </div>
+        </dl>
+        <Stamp tone="red" animate={anim} className={styles.clockStamp}>
+          IN {clockTime(first.timestamp)}
+        </Stamp>
       </div>
-      <span className={p.stagger} style={staggerStyle(1)}>
-        <Person name={first.userId} />
-      </span>
+      <Joke list={OFFICE_JOKES.firstSong} seed={seed} />
     </CardShell>
   );
 }
 
-// ── Ranked lists ─────────────────────────────────────────────────────────────────────────────────────────────
+// ── Top tracks: the departures board ─────────────────────────────────────────────────────────────────────────
 
-interface Row {
-  key: string;
-  title: string;
-  sub?: string;
-  imageUrl: string | null;
-  count: number;
-  round?: boolean;
-}
-
-function RankedList({ rows, unit }: { rows: Row[]; unit: string }) {
-  return (
-    <ol className={p.list}>
-      {rows.map((r, i) => (
-        <li key={r.key} className={`${p.row} ${i === 0 ? p.rowFirst : ''} ${p.stagger}`} style={staggerStyle(i)}>
-          <span className={p.rank}>{i + 1}</span>
-          <ArtThumb imageUrl={r.imageUrl} round={r.round} />
-          <span className={p.text}>
-            <span className={p.name}>{r.title}</span>
-            {r.sub && <span className={p.meta}>{r.sub}</span>}
-          </span>
-          <span className={p.count} aria-label={`${r.count} ${unit}`}>
-            {formatCount(r.count)}
-          </span>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-export function TopTracksCard({ tracks, seed }: { tracks: RankedTrack[]; seed: string }) {
+export function TopTracksCard({
+  tracks,
+  seed,
+  active = true,
+  reducedMotion = true,
+}: { tracks: RankedTrack[]; seed: string } & Partial<Motion>) {
   return (
     <CardShell kicker="Top 5" heading="The office's top tracks" sub={pick(TOP_TRACKS_LINES, seed)}>
-      <RankedList
-        unit="queues"
-        rows={tracks.map((t) => ({ key: `${t.trackName}-${t.artist}`, title: t.trackName, sub: t.artist, imageUrl: t.imageUrl, count: t.count }))}
-      />
+      <DepartureBoard title="Departures · top 5" now={tracks[0] ? `NOW BOARDING: ${tracks[0].trackName}` : undefined}>
+        {tracks.map((t, i) => (
+          <BoardRow
+            key={`${t.trackName}-${t.artist}`}
+            rank={i + 1}
+            art={<ArtThumb imageUrl={t.imageUrl} />}
+            text={t.trackName}
+            meta={t.artist}
+            gate={
+              <>
+                <span aria-hidden="true">GATE {formatCount(t.count)}</span>
+                <span className={styles.srOnly}>{formatCount(t.count)} queues</span>
+              </>
+            }
+            active={active}
+            reducedMotion={reducedMotion}
+          />
+        ))}
+      </DepartureBoard>
+      <Joke list={OFFICE_JOKES.topTracks} seed={seed} />
     </CardShell>
   );
 }
 
-export function TopArtistsCard({ artists, seed }: { artists: RankedArtist[]; seed: string }) {
+// ── Top artists: the Post-it wall ────────────────────────────────────────────────────────────────────────────
+
+const TILTS = [-2.2, 1.8, 1.4, -1.6, 2.4];
+
+export function TopArtistsCard({ artists, seed, active = true, reducedMotion = true }: { artists: RankedArtist[]; seed: string } & Partial<Motion>) {
   return (
     <CardShell kicker="Top 5" heading="The office's top artists" sub={pick(TOP_ARTISTS_LINES, seed)}>
-      <RankedList
-        unit="queues"
-        rows={artists.map((a) => ({ key: a.artist, title: a.artist, imageUrl: a.imageUrl, count: a.count, round: true }))}
-      />
+      <Noticeboard>
+        {artists.map((a, i) => (
+          <PostIt key={a.artist} tone={TONES[i % 3]} tilt={TILTS[i % TILTS.length]} animate={active && !reducedMotion} index={i} className={styles.note}>
+            <span className={styles.noteRank}>#{i + 1}</span>
+            <ArtThumb imageUrl={a.imageUrl} round />
+            <span className={styles.noteName}>{a.artist}</span>
+            <span className={styles.noteCount} aria-label={`${a.count} queues`}>
+              {formatCount(a.count)} queues
+            </span>
+          </PostIt>
+        ))}
+      </Noticeboard>
+      <Joke list={OFFICE_JOKES.topArtists} seed={seed} />
     </CardShell>
   );
 }
+
+// ── Top albums: lever-arch files in the in-tray ──────────────────────────────────────────────────────────────
+
+const SPINES = [styles.spine0, styles.spine1, styles.spine2, styles.spine3, styles.spine4];
 
 export function TopAlbumsCard({ albums, seed }: { albums: RankedAlbum[]; seed: string }) {
   return (
     <CardShell kicker="Top 5" heading="The office's top albums" sub={pick(TOP_ALBUMS_LINES, seed)}>
-      <RankedList
-        unit="queues"
-        rows={albums.map((a) => ({ key: `${a.album}-${a.artist}`, title: a.album, sub: a.artist, imageUrl: a.imageUrl, count: a.count }))}
-      />
+      <div className={styles.tray}>
+        <p className={styles.trayLabel}>In tray · top 5 files</p>
+        <ol className={styles.files}>
+          {albums.map((a, i) => (
+            <li key={`${a.album}-${a.artist}`} className={`${styles.file} ${SPINES[i % SPINES.length]} ${p.stagger}`} style={staggerStyle(i)}>
+              <span className={styles.fileHole} aria-hidden="true" />
+              <span className={styles.fileLabel}>
+                <span className={styles.fileRank}>{i + 1}</span>
+                <ArtThumb imageUrl={a.imageUrl} />
+                <span className={p.text}>
+                  <span className={p.name}>{a.album}</span>
+                  <span className={styles.fileMeta}>{a.artist}</span>
+                </span>
+                <span className={styles.fileCount} aria-label={`${a.count} queues`}>
+                  {formatCount(a.count)}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <Joke list={OFFICE_JOKES.topAlbums} seed={seed} />
     </CardShell>
   );
 }
 
-// ── Busiest time ─────────────────────────────────────────────────────────────────────────────────────────────
+// ── Busiest time: the meeting-room booking sheet ─────────────────────────────────────────────────────────────
 
 export function BusiestCard({
   busiest,
@@ -183,220 +239,116 @@ export function BusiestCard({
   active,
   reducedMotion,
 }: { busiest: NonNullable<OfficeWrapped['busiest']>; seed: string } & Motion) {
+  const day = `${weekdayName(busiest.weekday)}s`;
   return (
     <CardShell kicker="Peak hour" heading="The office is busiest on" sub={pick(BUSIEST_LINES, seed)} centered>
-      <span className={`${p.bigNumber} ${p.pop}`}>{weekdayName(busiest.weekday)}s</span>
-      <p className={`${p.heading} ${p.rise}`}>
-        at {hourLabel(busiest.hour)}
-      </p>
-      <p className={p.sub}>
-        <CountUp value={busiest.queues} active={active} reducedMotion={reducedMotion} /> queues in that one hour of the week
-      </p>
+      <div className={styles.sheet}>
+        <p className={styles.sheetHead}>Meeting room 1 · the Aux Cord Suite</p>
+        <dl className={styles.sheetRows}>
+          <div>
+            <dt>Day</dt>
+            <dd>
+              <SplitFlap text={day} label={day} size="md" active={active} reducedMotion={reducedMotion} />
+            </dd>
+          </div>
+          <div>
+            <dt>Time</dt>
+            <dd>at {hourLabel(busiest.hour)}</dd>
+          </div>
+          <div>
+            <dt>Booked by</dt>
+            <dd>Everyone</dd>
+          </div>
+          <div>
+            <dt>Queues</dt>
+            <dd>
+              <CountUp value={busiest.queues} active={active} reducedMotion={reducedMotion} /> in that one hour of the week
+            </dd>
+          </div>
+        </dl>
+        <Stamp tone="red" animate={active && !reducedMotion} className={styles.sheetStamp}>
+          Double booked
+        </Stamp>
+      </div>
+      <Joke list={OFFICE_JOKES.busiest} seed={seed} />
     </CardShell>
   );
 }
 
-// ── Months ───────────────────────────────────────────────────────────────────────────────────────────────────
+// ── Months: the wall planner ─────────────────────────────────────────────────────────────────────────────────
 
 export function MonthsCard({ months, seed }: { months: MonthTop[]; seed: string }) {
   const max = Math.max(...months.map((m) => m.queues));
+  const year = months[0]?.month.slice(0, 4) ?? '';
   return (
     <CardShell kicker="Month by month" heading="Who ruled each month" sub={pick(MONTHS_LINES, seed)}>
-      <ul className={`${p.list} ${styles.months}`}>
-        {months.map((m, i) => (
-          <li key={m.month} className={`${p.row} ${styles.monthRow} ${p.stagger}`} style={staggerStyle(i)}>
-            <span className={styles.monthName}>{monthName(m.month)}</span>
-            <span className={p.text}>
-              <span className={p.name}>{m.topArtist ?? 'A mixed bag'}</span>
-              <span className={styles.bar} style={{ width: `${Math.max(6, (m.queues / max) * 100)}%` }} aria-hidden="true" />
-            </span>
-            <span className={p.count} aria-label={`${m.queues} queues`}>
-              {formatCount(m.queues)}
-            </span>
-          </li>
-        ))}
-      </ul>
+      <div className={styles.planner}>
+        <p className={styles.plannerHead}>{year} wall planner</p>
+        <ul className={styles.months}>
+          {months.map((m, i) => (
+            <li key={m.month} className={`${styles.monthCell} ${m.queues === max ? styles.monthTop : ''}`} style={{ '--i': i } as CSSProperties}>
+              <span className={styles.monthName}>{monthName(m.month)}</span>
+              <span className={styles.monthArtist}>{m.topArtist ?? 'A mixed bag'}</span>
+              <span className={styles.monthCount} aria-label={`${m.queues} queues`}>
+                {formatCount(m.queues)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <Joke list={OFFICE_JOKES.months} seed={seed} />
     </CardShell>
   );
 }
 
-// ── Introduced by ────────────────────────────────────────────────────────────────────────────────────────────
+// ── Introduced by: new starter welcome cards ─────────────────────────────────────────────────────────────────
 
 export function IntroducedCard({ intros, seed }: { intros: Introduction[]; seed: string }) {
   return (
     <CardShell kicker="Introduced by" heading="Who brought these to the party" sub={pick(INTRODUCED_LINES, seed)}>
       <ul className={p.list}>
         {intros.map((i, n) => (
-          <li key={i.artist} className={`${p.row} ${p.stagger}`} style={staggerStyle(n)}>
-            <ArtThumb imageUrl={i.imageUrl} round />
-            <span className={p.text}>
-              <span className={p.name}>{i.artist}</span>
-              <span className={p.meta}>
-                first queued by <PersonName name={i.firstBy} />
+          <li key={i.artist} className={`${styles.starter} ${p.stagger}`} style={staggerStyle(n)}>
+            <span className={styles.starterBand}>Welcome, new starter</span>
+            <span className={styles.starterBody}>
+              <ArtThumb imageUrl={i.imageUrl} round />
+              <span className={p.text}>
+                <span className={p.name}>{i.artist}</span>
+                <span className={styles.starterMeta}>
+                  first queued by <PersonName name={i.firstBy} />
+                </span>
               </span>
-            </span>
-            <span className={p.count} aria-label={`${i.othersQueues} queues by everyone else`}>
-              {formatCount(i.othersQueues)}
+              <span className={styles.starterCount} aria-label={`${i.othersQueues} queues by everyone else`}>
+                {formatCount(i.othersQueues)}
+              </span>
             </span>
           </li>
         ))}
       </ul>
+      <Joke list={OFFICE_JOKES.introduced} seed={seed} />
     </CardShell>
   );
 }
 
-// ── Office label ─────────────────────────────────────────────────────────────────────────────────────────────
+// ── Office label: the motivational poster ────────────────────────────────────────────────────────────────────
 
 export function OfficeLabelCard({ label, seed, reducedMotion }: { label: OfficeLabelId; seed: string } & Partial<Motion>) {
   const copy = OFFICE_LABELS[label];
   return (
     <CardShell kicker="Your office is..." heading="The verdict" centered>
       <Reveal prompt="Tap to see what this office is" reducedMotion={!!reducedMotion} seed={label}>
-        <span className={p.emoji} aria-hidden="true">
-          {copy.emoji}
-        </span>
-        <p className={p.heading}>{copy.title}</p>
+        <figure className={styles.poster}>
+          <div className={styles.posterMat}>
+            <span className={styles.posterEmoji} aria-hidden="true">
+              {copy.emoji}
+            </span>
+            <figcaption className={styles.posterTitle}>{copy.title}</figcaption>
+            <p className={styles.posterMotto}>{pick(POSTER_MOTTOS, `${seed}${label}`)}</p>
+          </div>
+        </figure>
         <p className={p.sub}>{pick(copy.lines, seed)}</p>
+        <Joke list={OFFICE_JOKES.label} seed={seed} />
       </Reveal>
-    </CardShell>
-  );
-}
-
-// ── Awards ───────────────────────────────────────────────────────────────────────────────────────────────────
-
-export function awardFigure(id: AwardId, a: PersonAward): string {
-  switch (id) {
-    case 'earworm':
-      return `${a.track?.count ?? a.value} times`;
-    case 'earlyBird':
-    case 'nightOwl':
-      return hourLabel(Math.round(a.value));
-    case 'longestTrack':
-    case 'shortestTrack':
-      return durationLabel(a.value);
-    case 'mostExplicit':
-      return `${Math.round(a.value)}%`;
-  }
-}
-
-export function AwardCard({ id, award, seed, active }: { id: AwardId; award: PersonAward; seed: string; active: boolean }) {
-  const copy = AWARDS[id];
-  const line = pick(copy.lines, seed)({
-    who: award.userId,
-    figure: awardFigure(id, award),
-    trackName: award.track?.trackName,
-    artist: award.track?.artist,
-  });
-  return (
-    <CardShell kicker="Office awards" heading={copy.title} sub={copy.rule} centered>
-      <div className={styles.awardStage}>
-        <span className={`${p.emoji} ${p.pop}`} aria-hidden="true">
-          {copy.emoji}
-        </span>
-        <Burst fire={active} seed={id} />
-      </div>
-      {award.track && (
-        <div className={`${p.row} ${p.stagger}`} style={staggerStyle(0)}>
-          <ArtThumb imageUrl={award.track.imageUrl} />
-          <span className={p.text}>
-            <span className={p.name}>{award.track.trackName}</span>
-            <span className={p.meta}>{award.track.artist}</span>
-          </span>
-        </div>
-      )}
-      <span className={`${p.stagger}`} style={staggerStyle(1)}>
-        <Person name={award.userId} />
-      </span>
-      <p className={`${p.sub} ${p.stagger}`} style={staggerStyle(2)}>
-        {line}
-      </p>
-    </CardShell>
-  );
-}
-
-// ── Quiz ─────────────────────────────────────────────────────────────────────────────────────────────────────
-
-export function QuizCard({ id, question, seed, active }: { id: string; question: QuizQuestion; seed: string; active: boolean }) {
-  const shared = useContext(QuizAnswers);
-  const [local, setLocal] = useState<string | null>(null);
-  const picked = shared?.answers[id] ?? local;
-  const right = picked != null && picked === question.answer;
-  const choose = (c: string) => {
-    if (picked != null) return;
-    setLocal(c);
-    shared?.set(id, c);
-  };
-  return (
-    <CardShell kicker="Quiz time" heading={pick(QUIZ_PROMPTS, seed)} centered>
-      <div className={styles.quizStage}>
-        <ArtThumb imageUrl={question.track.imageUrl} big />
-        <Burst fire={right && active} seed={id} />
-      </div>
-      <div>
-        <p className={p.name}>{question.track.trackName}</p>
-        <p className={p.meta}>{question.track.artist}</p>
-      </div>
-      <div className={styles.choices} role="group" aria-label="Pick who queued it">
-        {question.choices.map((c) => {
-          const state = picked == null ? '' : c === question.answer ? styles.right : c === picked ? styles.wrong : styles.dim;
-          return (
-            <button
-              key={c}
-              type="button"
-              className={`${styles.choice} ${state}`}
-              disabled={picked != null}
-              aria-pressed={picked === c}
-              onClick={() => choose(c)}
-            >
-              <UserAvatar name={c} className={p.avatar} />
-              <span className={styles.choiceName}>{c}</span>
-              {picked != null && c === question.answer && <span aria-hidden="true">✓</span>}
-              {picked === c && c !== question.answer && <span aria-hidden="true">✗</span>}
-            </button>
-          );
-        })}
-      </div>
-      {picked != null && (
-        <p className={`${p.sub} ${p.pop}`} role="status">
-          {right
-            ? `${pick(QUIZ_RIGHT, `${seed}${id}`)} (${question.answer} it was.)`
-            : pick(QUIZ_WRONG, `${seed}${id}`).replace('{who}', question.answer)}
-        </p>
-      )}
-    </CardShell>
-  );
-}
-
-// ── Queuedle ─────────────────────────────────────────────────────────────────────────────────────────────────
-
-export function QueuedleCard({ q, seed, active, reducedMotion }: { q: QueuedleSummary; seed: string } & Motion) {
-  return (
-    <CardShell kicker="Queuedle" heading="The Queuedle year" sub={pick(QUEUEDLE_LINES, seed)} centered>
-      <div className={p.statGrid}>
-        <div className={`${p.stat} ${p.stagger}`} style={staggerStyle(0)}>
-          <span className={p.statValue}>
-            <CountUp value={q.games} active={active} reducedMotion={reducedMotion} />
-          </span>
-          <span className={p.statLabel}>games played</span>
-        </div>
-        <div className={`${p.stat} ${p.stagger}`} style={staggerStyle(1)}>
-          <span className={p.statValue}>{formatCount(q.players)}</span>
-          <span className={p.statLabel}>players</span>
-        </div>
-      </div>
-      {q.champion && (
-        <div className={`${styles.champion} ${p.stagger}`} style={staggerStyle(2)}>
-          <span className={p.emoji} aria-hidden="true">
-            👑
-          </span>
-          <p className={p.kicker}>Champion</p>
-          <Person name={q.champion.userName} />
-          <p className={p.sub}>
-            averaging {Math.round(q.champion.avg)} over {formatCount(q.champion.games)} games
-          </p>
-          <Burst fire={active} seed="queuedle" />
-        </div>
-      )}
     </CardShell>
   );
 }

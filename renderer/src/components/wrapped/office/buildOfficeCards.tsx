@@ -2,19 +2,17 @@ import type { CardSpec, WrappedContext } from '../cardTypes';
 import { periodLabel } from '../primitives/format';
 import { AWARDS, OFFICE_LABELS, type AwardId } from '../wrappedCopy';
 import {
-  AwardCard,
   BusiestCard,
   FirstSongCard,
   IntroducedCard,
   MonthsCard,
   OfficeLabelCard,
-  QueuedleCard,
-  QuizCard,
   TopAlbumsCard,
   TopArtistsCard,
   TopTracksCard,
   TotalsCard,
 } from './OfficeCards';
+import { AwardCard, QueuedleCard, QuizCard } from './OfficeAwards';
 
 const AWARD_ORDER: AwardId[] = ['earworm', 'earlyBird', 'nightOwl', 'longestTrack', 'shortestTrack', 'mostExplicit'];
 
@@ -38,14 +36,14 @@ export function buildOfficeCards(office: OfficeWrapped | null | undefined, ctx: 
       id: 'office-first-song',
       section: 'office',
       label: 'The first song of the year',
-      render: () => <FirstSongCard first={first} seed={seed} />,
+      render: (m) => <FirstSongCard first={first} seed={seed} {...m} />,
     });
   }
   if (office.topTracks.length) {
-    add({ id: 'office-top-tracks', section: 'office', label: "The office's top tracks", render: () => <TopTracksCard tracks={office.topTracks} seed={seed} /> });
+    add({ id: 'office-top-tracks', section: 'office', label: "The office's top tracks", render: (m) => <TopTracksCard tracks={office.topTracks} seed={seed} {...m} /> });
   }
   if (office.topArtists.length) {
-    add({ id: 'office-top-artists', section: 'office', label: "The office's top artists", render: () => <TopArtistsCard artists={office.topArtists} seed={seed} /> });
+    add({ id: 'office-top-artists', section: 'office', label: "The office's top artists", render: (m) => <TopArtistsCard artists={office.topArtists} seed={seed} {...m} /> });
   }
   if (office.topAlbums.length) {
     add({ id: 'office-top-albums', section: 'office', label: "The office's top albums", render: () => <TopAlbumsCard albums={office.topAlbums} seed={seed} /> });

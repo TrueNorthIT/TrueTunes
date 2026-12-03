@@ -4,7 +4,6 @@ import { DownloadButton } from './DownloadButton';
 import type { SummaryModel } from '../cardTypes';
 import type { ExportDeps } from './exportSummary';
 import { labelInfo } from '../personal/personalCopy';
-import { covers, portrait } from '../../../../.storybook/fixtures';
 
 // Nothing here saves a file or reaches Sonos: the render and save seams are replaced, and art is left out.
 const model: SummaryModel = {
@@ -58,39 +57,27 @@ export const RealExport: Story = {
   args: {
     deps: undefined,
     support: { export: true, share: false },
-    model: {
-      ...model,
-      topTracks: [
-        { ...model.topTracks[0], imageUrl: covers.sunset },
-        { ...model.topTracks[1], imageUrl: covers.ocean },
-        { ...model.topTracks[2], imageUrl: null },
-      ],
-      topArtists: [
-        { ...model.topArtists[0], imageUrl: portrait },
-        { ...model.topArtists[1], imageUrl: covers.forest },
-        { name: 'No Photo Example', imageUrl: null },
-      ],
-    },
+    model: { ...model, topArtists: [...model.topArtists, { name: 'Third Example', imageUrl: null }] },
   },
 };
 
-/** Same, with different art, so the background colours visibly follow the artwork. */
-export const RealExportGreen: Story = {
+/** A very long name and a long track title: everything is cut to fit the receipt. */
+export const RealExportLongName: Story = {
   args: {
     ...RealExport.args,
     model: {
       ...model,
-      labelTitle: labelInfo('explorer').title,
-      labelEmoji: labelInfo('explorer').emoji,
-      tagline: labelInfo('explorer').tagline,
+      name: 'Bartholomew Maximilian Example-Longname the Third of Somewhere',
+      queues: 12345,
+      rank: 22,
       topTracks: [
-        { ...model.topTracks[0], imageUrl: covers.forest },
-        { ...model.topTracks[1], imageUrl: covers.neon },
-        { ...model.topTracks[2], imageUrl: null },
-      ],
-      topArtists: [
-        { ...model.topArtists[0], imageUrl: covers.ocean },
-        { ...model.topArtists[1], imageUrl: portrait },
+        {
+          title: 'An Extremely Long Track Title That Just Keeps Going And Going',
+          artist: 'The Example Orchestra and Choir',
+          imageUrl: null,
+        },
+        { title: 'Blue', artist: 'Example Band', imageUrl: null },
+        { title: 'Late Train', artist: 'Example Artist', imageUrl: null },
       ],
     },
   },

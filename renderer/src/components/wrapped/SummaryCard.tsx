@@ -1,70 +1,81 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { SummaryModel } from './cardTypes';
-import { ArtThumb } from './primitives/ArtThumb';
+import { ordinal } from './export/receiptLayout';
 import { CardShell } from './primitives/CardShell';
-import { formatCount, ordinal } from './primitives/format';
-import { staggerStyle } from './primitives/stagger';
-import { useArtPalette } from './useArtPalette';
+import { useReducedMotion } from './primitives/useReducedMotion';
 import p from './primitives/primitives.module.css';
+import { Receipt, ReceiptBarcode, ReceiptLine, ReceiptNote, ReceiptRule, ReceiptTitle } from './retro';
 import { SHARE_NOTE, SUMMARY_TITLE } from './wrappedCopy';
 import styles from './summary.module.css';
 
-/** The final card: the viewer's year on one poster. `download` is the slot for the export button. */
-export function SummaryCard({ model, download }: { model: SummaryModel; download?: ReactNode }) {
-  const wash = useArtPalette(model);
-  const washStyle = { '--wash-0': wash[0], '--wash-1': wash[1], '--wash-2': wash[2] } as CSSProperties;
+/**
+ * The final card: the viewer's year as a printed till receipt, the same lines the downloaded PNG prints.
+ * `download` is the slot for the export button, which sits under the receipt.
+ */
+export function SummaryCard({ model, download, active = true }: { model: SummaryModel; download?: ReactNode; active?: boolean }) {
+  const reducedMotion = useReducedMotion();
+  const tracks = model.topTracks.slice(0, 3);
+  const artists = model.topArtists.slice(0, 3);
+  let n = 0;
+  const next = () => n++;
   return (
     <CardShell kicker={SUMMARY_TITLE.kicker} heading={SUMMARY_TITLE.heading} centered>
-      <div className={`${styles.poster} ${p.pop}`} style={washStyle} data-testid="wrapped-summary">
-        <p className={styles.posterKicker}>TrueTunes Wrapped {model.year}</p>
-        {model.period && <p className={styles.posterPeriod}>{model.period}</p>}
-        <p className={styles.posterName}>{model.name}</p>
-        <p className={styles.posterStat}>
-          {formatCount(model.queues)} queues <span aria-hidden="true">·</span> {ordinal(model.rank)} of {formatCount(model.of)}
-        </p>
-        {model.labelTitle && (
-          <p className={styles.posterLabel}>
-            {model.labelEmoji && <span aria-hidden="true">{model.labelEmoji} </span>}
-            {model.labelTitle}
-          </p>
-        )}
-        <div className={styles.columns}>
-          {model.topTracks.length > 0 && (
-            <div>
-              <p className={styles.colHead}>Top tracks</p>
-              <ol className={styles.mini}>
-                {model.topTracks.map((t, i) => (
-                  <li key={`${t.title}-${t.artist}`} className={p.stagger} style={staggerStyle(i)}>
-                    <ArtThumb imageUrl={t.imageUrl} />
-                    <span className={p.text}>
-                      <span className={p.name}>{t.title}</span>
-                      <span className={p.meta}>{t.artist}</span>
+      <div className={styles.wrap} data-testid="wrapped-summary">
+        <Receipt active={active} reducedMotion={reducedMotion}>
+          <ReceiptTitle>TRUETUNES WRAPPED {model.year}</ReceiptTitle>
+          {model.period && <ReceiptNote>{model.period}</ReceiptNote>}
+          <ReceiptNote>CASHIER: {model.name.toUpperCase()}</ReceiptNote>
+          <ReceiptRule />
+          <ReceiptLine index={next()} label="QUEUES" value={model.queues.toLocaleString('en-GB')} />
+          <ReceiptLine index={next()} label="RANK" value={`${ordinal(model.rank)} of ${model.of.toLocaleString('en-GB')}`} />
+          {model.labelTitle && <ReceiptLine index={next()} label="LABEL" value={model.labelTitle} />}
+          {tracks.length > 0 && (
+            <>
+              <ReceiptRule />
+              <ReceiptLine index={next()} label="TOP TRACKS" value="" strong />
+              {tracks.map((t, i) => (
+                <ReceiptLine
+                  key={`${t.title}-${t.artist}`}
+                  index={next()}
+                  label={
+                    <span className={styles.item}>
+                      <span className={styles.itemName}>
+                        {i + 1}. {t.title}
+                      </span>
+                      <span className={styles.itemSub}>{t.artist}</span>
                     </span>
-                  </li>
-                ))}
-              </ol>
-            </div>
+                  }
+                  value=""
+                />
+              ))}
+            </>
           )}
-          {model.topArtists.length > 0 && (
-            <div>
-              <p className={styles.colHead}>Top artists</p>
-              <ol className={styles.mini}>
-                {model.topArtists.map((a, i) => (
-                  <li key={a.name} className={p.stagger} style={staggerStyle(i)}>
-                    <ArtThumb imageUrl={a.imageUrl} round />
-                    <span className={p.text}>
-                      <span className={p.name}>{a.name}</span>
+          {artists.length > 0 && (
+            <>
+              <ReceiptLine index={next()} label="TOP ARTISTS" value="" strong />
+              {artists.map((a, i) => (
+                <ReceiptLine
+                  key={a.name}
+                  index={next()}
+                  label={
+                    <span className={styles.itemName}>
+                      {i + 1}. {a.name}
                     </span>
-                  </li>
-                ))}
-              </ol>
-            </div>
+                  }
+                  value=""
+                />
+              ))}
+            </>
           )}
-        </div>
-        <p className={styles.tagline}>{model.tagline}</p>
+          <ReceiptRule />
+          <ReceiptLine index={next()} label="TOTAL" value={model.tagline} strong />
+          <ReceiptBarcode />
+          <ReceiptNote>Printed on recycled tunes</ReceiptNote>
+          <ReceiptNote>No refunds</ReceiptNote>
+        </Receipt>
+        {download}
+        <p className={p.note}>{SHARE_NOTE}</p>
       </div>
-      {download}
-      <p className={p.note}>{SHARE_NOTE}</p>
     </CardShell>
   );
 }

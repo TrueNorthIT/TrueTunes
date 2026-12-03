@@ -55,13 +55,15 @@ export const labelBlurb = (id: PersonLabelId, seed: string) => pick(PERSON_LABEL
 
 /** One line under the totals: tone depends on where they finished. */
 export function totalsSub(seed: string, rank: number, of: number): string {
-  if (of <= 1) return pick(['The only one on the board. Winning by default is still winning.', 'Sole queuer standing. Lonely at the top, but the music is great.'], seed);
+  if (of <= 1) return pick(['The only one on the board. Winning by default is still winning.', 'Sole queuer standing. Lonely at the top, but the music is great.',
+      'Employee of the month, by default. The appraisal was very short.'], seed);
   if (rank === 1)
     return pick(
       [
         'Top of the pile. The speakers answer to you now, and everyone else is just visiting.',
         "Number one. We'd say share the aux, but you clearly don't.",
         'First place. Modest about it? Absolutely not, and the queue knows.',
+        'Top of the league table after hours as well. HR has noted your commitment and your volume.',
       ],
       seed
     );
@@ -71,6 +73,7 @@ export function totalsSub(seed: string, rank: number, of: number): string {
         'Last place, but you turned up. The speakers barely noticed.',
         "Bottom of the table. Quality over quantity, we're sure.",
         'Officially last. The jukebox is patiently waiting for you to find your voice.',
+        'Bottom of the league table. Your line manager has scheduled a gentle chat about taste.',
       ],
       seed
     );
@@ -80,6 +83,7 @@ export function totalsSub(seed: string, rank: number, of: number): string {
         'Comfortably near the top. Podium-adjacent and proud of it.',
         'Properly busy. Your finger has done more shifts than the kettle.',
         'High up the table and not remotely sorry about it.',
+        'Exceeds expectations. Your review mentions the kettle and the speakers equally.',
       ],
       seed
     );
@@ -88,6 +92,7 @@ export function totalsSub(seed: string, rank: number, of: number): string {
       'Right in the middle: reliable, steady, perfectly British.',
       'Neither the loudest nor the quietest. The Goldilocks of the queue.',
       'Solid mid-table. Nobody has complained, which is the highest praise we offer.',
+        'Meets expectations. Which, in an office, is basically a bonus.',
     ],
     seed
   );
@@ -108,6 +113,7 @@ export function topTracksSub(seed: string, topCount: number, topTitle: string): 
       'Five songs that defined your year. The rest were warm-up acts.',
       'Your greatest hits, as chosen by your own index finger.',
       'If your queue were a gig, this would be the setlist. Encore: the same again.',
+      'The mixtape in your desk drawer, ranked. Do not lend it to Sandra from finance.',
     ],
     seed
   );
@@ -128,6 +134,7 @@ export function topArtistsSub(seed: string, topCount: number, topName: string): 
       'The artists who got the most of your finger.',
       'These five are basically flatmates by now.',
       'Your top artists. The rest of the catalogue is feeling a bit left out.',
+      'Stuck to your monitor, right next to the passwords nobody should write down.',
     ],
     seed
   );
@@ -139,6 +146,7 @@ export function requeuedSub(seed: string, count: number): string {
       `You queued it ${count} times. The speakers hum it unprompted now.`,
       `Once is a choice. ${count} times is a lifestyle.`,
       `${count} goes. Was it good the first time? Evidently, and the next ${count - 1}.`,
+      `${count} times, like the mug you never wash. It has character now.`,
     ],
     seed
   );
@@ -150,6 +158,7 @@ export function introducedSub(seed: string): string {
       'Nobody here had queued them until you did. Now the whole office cannot stop.',
       "Trendsetter, or just first to press the button. Either way, it counts.",
       'You played them first and everyone else followed. Taste-maker. Or sheep-herder.',
+      'Referral bonus approved. Payable in credit, mostly the kind money cannot buy.',
     ],
     seed
   );
@@ -161,6 +170,7 @@ export function monthsSub(seed: string): string {
       'Your top artist, month by month. Some months you had a type; others you were just flicking through.',
       'A year in the lives of your speakers. Notice any patterns? We have.',
       'Your monthly obsession, in order. Seasonal, like a Christmas jumper.',
+      'Your timesheet, filled in retrospectively on a Friday afternoon.',
     ],
     seed
   );
@@ -172,6 +182,7 @@ export function twinSub(seed: string, name: string, shared: number): string {
       `${name} queues a lot like you. Somewhere, a speaker is very confused about which of you is which.`,
       `You and ${name} share ${shared} of your top artists. Go for a coffee, you'll get on.`,
       `Separated at birth, reunited by the aux cord. Say hello to ${name}.`,
+      `${name} is your work spouse: same taste, same snacks, probably the same mug.`,
     ],
     seed
   );
@@ -185,6 +196,7 @@ export function queuedleSub(seed: string, rank: number | null): string {
       "The office's favourite way to procrastinate, and you're rather good at it.",
       'That is a lot of guessing songs for someone with a job.',
       'You know your tunes. Or you know the answers. We will not ask.',
+      'Sports day was never this competitive. Rosette enclosed, orange segments not.',
     ],
     seed
   );
@@ -199,6 +211,7 @@ export function notEnoughCopy(seed: string, minQueues: number | null): { heading
         `You need ${need} to unlock your own Wrapped, and the jukebox has barely heard from you. Go on, queue something.`,
         `Your Wrapped is shy until you've queued ${need}. Do the speakers a favour.`,
         `${need[0].toUpperCase()}${need.slice(1)} and your year in review appears. Until then, enjoy the office stats.`,
+        `You are on probation until ${need}. Your line manager will review in due course.`,
       ],
       seed
     ),
@@ -210,3 +223,8 @@ export function personalTagline(label: PersonLabelId | null, rank: number, of: n
   if (of > 1 && rank === 1) return 'Queue champion';
   return label ? PERSON_LABELS[label].tagline : 'Part of the soundtrack';
 }
+
+/** The lanyard card: the badge's job title line. */
+export const BADGE_ROLE = 'Senior Queue Operative';
+export const badgeSub = (seed: string) =>
+  pick(['Out of hours access granted.', 'Lanyard on, speakers on, dignity off.', 'Badge works on the speakers after six.'], seed);
