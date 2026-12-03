@@ -98,7 +98,7 @@ const londonParts = new Intl.DateTimeFormat('en-GB', {
 });
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-function londonSlot(ms: number): { weekday: number; hour: number; month: string } {
+export function londonSlot(ms: number): { weekday: number; hour: number; month: string } {
   const parts = londonParts.formatToParts(new Date(ms));
   const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
   return {

@@ -216,6 +216,8 @@ export function createFunctions(fn: FnFetch, identity: Identity, oid: () => stri
     },
     fetchGameLeaderboard: (date?: string): Promise<GameLeaderboardResult> => read(`game-leaderboard?date=${day(date)}`),
     fetchMusicStats: (): Promise<MusicStatsResult | { error: string }> => read('music-stats'),
+    fetchWrapped: (year: number): Promise<WrappedResult | { error: string }> =>
+      Number.isInteger(year) ? read(`wrapped?year=${year}`) : Promise.resolve({ error: 'invalid year' }),
     reportTrackMeta: (tracks: TrackMetaReport[]): Promise<{ saved?: number; error?: string }> =>
       write('track-meta', jsonInit('POST', { tracks })),
     fetchGameDates: (userName: string): Promise<GameDatesResult> =>

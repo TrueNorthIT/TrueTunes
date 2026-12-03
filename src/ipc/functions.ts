@@ -366,6 +366,18 @@ export function register(): void {
     }
   });
 
+  ipcMain.handle('wrapped:fetch', async (_: IpcMainInvokeEvent, year: unknown) => {
+    if (typeof year !== 'number' || !Number.isInteger(year) || year < 2000 || year > 2100) {
+      return { error: 'invalid year' };
+    }
+    try {
+      const res = await net.fetch(`${PUBSUB_FUNCTION_URL}/api/wrapped?year=${year}`);
+      return await res.json();
+    } catch (err) {
+      return { error: String(err) };
+    }
+  });
+
   ipcMain.handle('music:track-meta', async (_: IpcMainInvokeEvent, tracks: unknown) => {
     try {
       const res = await fnFetch(`${PUBSUB_FUNCTION_URL}/api/track-meta`, {

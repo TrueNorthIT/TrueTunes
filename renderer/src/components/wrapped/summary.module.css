@@ -1,0 +1,81 @@
+.poster {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  width: 100%;
+  padding: 1.3em;
+  border-radius: var(--r-card);
+  /* The room, then the top track's hues as soft washes from the top: the same recipe as the downloaded PNG. */
+  background:
+    radial-gradient(circle at 12% 0%, rgba(var(--wash-0), 0.85), transparent 75%),
+    radial-gradient(circle at 92% 6%, rgba(var(--wash-1), 0.85), transparent 70%),
+    radial-gradient(circle at 50% 22%, rgba(var(--wash-2), 0.85), transparent 60%),
+    linear-gradient(to bottom, var(--bg-1), var(--bg));
+  box-shadow: var(--hero-shadow);
+  text-align: left;
+}
+.posterKicker {
+  margin: 0;
+  font-size: var(--fs-label);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--on-art-2);
+}
+.posterName {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.posterStat {
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.posterLabel {
+  margin: 0;
+  font-size: var(--fs-title-card);
+  font-weight: 800;
+}
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13em, 1fr));
+  gap: 1em;
+}
+.colHead {
+  margin: 0 0 0.4em;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--on-art-2);
+}
+.mini {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mini li {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  min-width: 0;
+}
+.tagline {
+  margin: 0;
+  font-size: var(--fs-label);
+  font-style: italic;
+  color: var(--on-art-2);
+}
+.posterPeriod {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--on-art-2);
+}

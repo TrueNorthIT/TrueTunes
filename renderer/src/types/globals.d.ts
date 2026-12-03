@@ -217,6 +217,142 @@ interface MusicStatsResult {
   shortest: MusicTrackLength[];
 }
 
+// ── TrueTunes Wrapped: mirrors server/src/shared/wrapped.ts (keep in step) ──
+interface RankedTrack {
+  trackName: string;
+  artist: string;
+  imageUrl: string | null;
+  count: number;
+}
+
+interface RankedArtist {
+  artist: string;
+  imageUrl: string | null;
+  count: number;
+}
+
+interface RankedAlbum {
+  album: string;
+  artist: string;
+  imageUrl: string | null;
+  count: number;
+}
+
+interface Introduction {
+  artist: string;
+  imageUrl: string | null;
+  firstBy: string;
+  firstAt: number;
+  /** Queues of this artist this year by anyone other than firstBy. */
+  othersQueues: number;
+}
+
+interface MonthTop {
+  /** YYYY-MM, London time. Only months with at least one track queue. */
+  month: string;
+  queues: number;
+  topArtist: string | null;
+}
+
+/** Fixed rule-based labels; the app owns the copy for each id. */
+type OfficeLabelId =
+  | 'friday-feeling' // busiest weekday is Friday
+  | 'morning-people' // most queues before 12:00
+  | 'afternoon-slump' // most queues 14:00-17:00
+  | 'creatures-of-habit' // office variety < 0.25
+  | 'genre-tourists' // office variety >= 0.5
+  | 'steady-groove'; // none of the above
+type PersonLabelId =
+  | 'loyalist' // variety < 0.3
+  | 'explorer' // variety >= 0.6
+  | 'all-rounder'; // in between
+
+interface PersonAward {
+  userId: string;
+  /** Award-specific figure: queue count, London hour, duration ms or percent. */
+  value: number;
+  track?: RankedTrack | null;
+}
+
+interface QueuedleSummary {
+  games: number;
+  players: number;
+  /** Best average total, among players with at least 5 games. */
+  champion: { userName: string; avg: number; games: number } | null;
+}
+
+interface QuizQuestion {
+  track: RankedTrack;
+  /** The person who queued this track most this year. */
+  answer: string;
+  /** Three distinct names including the answer, in a deterministic order. */
+  choices: string[];
+}
+
+interface OfficeWrapped {
+  totalQueues: number;
+  uniqueTracks: number;
+  uniqueArtists: number;
+  queuers: number;
+  /** Sum of known lengths over track queues; null when none known. */
+  airtimeMs: number | null;
+  /** Share of track queues whose length is known, 0..1. */
+  airtimeCoverage: number;
+  firstSong: { trackName: string; artist: string; imageUrl: string | null; userId: string; timestamp: number } | null;
+  topTracks: RankedTrack[]; // top 5
+  topArtists: RankedArtist[]; // top 5
+  topAlbums: RankedAlbum[]; // top 5
+  /** Busiest weekday (0=Mon..6=Sun) and hour (0..23), London time. */
+  busiest: { weekday: number; hour: number; queues: number } | null;
+  months: MonthTop[];
+  introductions: Introduction[]; // top 5 by othersQueues
+  label: OfficeLabelId | null;
+  awards: {
+    earworm: PersonAward | null; // most re-queued track; userId = who queued it most
+    earlyBird: PersonAward | null; // lowest median London hour, min 10 queues; value = hour
+    nightOwl: PersonAward | null; // highest median London hour, min 10 queues; value = hour
+    longestTrack: PersonAward | null; // value = durationMs; userId = first queuer
+    shortestTrack: PersonAward | null;
+    mostExplicit: PersonAward | null; // value = percent; min 10 flagged track queues
+  };
+  quiz: QuizQuestion[]; // up to 3
+  queuedle: QueuedleSummary | null;
+}
+
+interface PersonWrapped {
+  userId: string;
+  queues: number;
+  trackQueues: number;
+  /** Share of the office's queues, 0..1. */
+  share: number;
+  /** 1-based rank by queues among everyone who queued this year. */
+  rank: number;
+  of: number;
+  topTracks: RankedTrack[]; // top 5
+  topArtists: RankedArtist[]; // top 5
+  mostRequeued: RankedTrack | null; // only when count >= 2
+  introductions: Introduction[]; // artists this person introduced, top 5
+  variety: number; // distinct artists / track queues, 0..1
+  label: PersonLabelId | null;
+  months: MonthTop[];
+  twin: { userId: string; sharedArtists: string[] } | null;
+  queuedle: { games: number; avg: number; best: number; bestDate: string; rank: number | null } | null;
+}
+
+interface WrappedResult {
+  year: number;
+  generatedAt: number;
+  /** Earliest event in the year, so the app can say "since April". */
+  dataFrom: number | null;
+  /** The cut-off applied (epoch ms), or null for the whole year. */
+  dataTo: number | null;
+  office: OfficeWrapped;
+  /** Only people with at least minQueues queues in the year. */
+  people: PersonWrapped[];
+  minQueues: number;
+}
+
+
 interface GameLeaderboardResult {
   gameId: string;
   scores: GameScoreDoc[];
@@ -553,6 +689,7 @@ interface SonosPreload {
   }) => Promise<GameSubmitResult>;
   fetchGameLeaderboard: (date?: string) => Promise<GameLeaderboardResult>;
   fetchMusicStats: () => Promise<MusicStatsResult | { error: string }>;
+  fetchWrapped: (year: number) => Promise<WrappedResult | { error: string }>;
   reportTrackMeta: (tracks: TrackMetaReport[]) => Promise<{ saved?: number; error?: string }>;
   fetchGameDates: (userName: string) => Promise<GameDatesResult>;
   fetchMyScore: (gameId: string, userName: string) => Promise<GameMyScoreResult>;

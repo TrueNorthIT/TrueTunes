@@ -1,0 +1,184 @@
+/* Extras for the personal Wrapped cards, on top of primitives.module.css. Tokens only; motion is transform and opacity. */
+
+.stage {
+  position: relative;
+  width: 100%;
+}
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6em;
+  text-align: center;
+}
+.heroTitle {
+  max-width: 100%;
+  font-size: var(--fs-title);
+  font-weight: 800;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.heroMeta {
+  font-size: var(--fs-body);
+  color: var(--on-art-2);
+  overflow-wrap: anywhere;
+}
+.heroCount {
+  font-size: var(--fs-stat);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The label reveal: a face-down card you tap (or wait for) and it flips over. */
+.faceDown {
+  display: grid;
+  place-items: center;
+  gap: 0.4em;
+  width: 100%;
+  padding: 2em 1em;
+  border: 0;
+  border-radius: var(--r-card);
+  background: var(--overlay-strong);
+  box-shadow: var(--art-keyline);
+  color: var(--on-art);
+  font: inherit;
+  cursor: pointer;
+}
+.faceDown:focus-visible {
+  outline: 2px solid var(--on-art);
+  outline-offset: 3px;
+}
+.faceDown:hover {
+  transform: scale(1.02);
+}
+.faceDownMark {
+  font-size: var(--fs-glyph-lg);
+  font-weight: 800;
+  animation: wobble 1.2s var(--ease) infinite alternate;
+}
+.faceDownHint {
+  font-size: var(--fs-label);
+  color: var(--on-art-2);
+}
+.faceUp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5em;
+  width: 100%;
+  padding: 1.4em 1em;
+  border-radius: var(--r-card);
+  background: var(--overlay-strong);
+  box-shadow: var(--art-keyline);
+  text-align: center;
+}
+.labelEmoji {
+  font-size: var(--fs-glyph-lg);
+  line-height: 1;
+}
+.labelTitle {
+  margin: 0;
+  font-size: var(--fs-title-feature);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.labelBlurb {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.4;
+  color: var(--on-art-2);
+  text-wrap: pretty;
+}
+
+/* Month by month. */
+.monthGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5em;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.monthCell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0.5em 0.8em;
+  border-radius: var(--r-row);
+  background: var(--overlay);
+}
+.monthName {
+  font-size: var(--fs-small);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--on-art-2);
+}
+.monthArtist {
+  font-size: var(--fs-body);
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Queue twin. */
+.twin {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  min-width: 0;
+}
+.twinAvatar {
+  flex: none;
+  width: 4.5em;
+  height: 4.5em;
+  border-radius: var(--r-round);
+  overflow: hidden;
+  font-size: var(--fs-title);
+  box-shadow: var(--art-shadow);
+}
+.twinName {
+  font-size: var(--fs-title);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.artistChip {
+  max-width: 100%;
+  padding: 0.35em 0.85em;
+  border-radius: var(--r-pill);
+  background: var(--overlay);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@keyframes wobble {
+  from {
+    transform: rotate(-6deg) scale(1);
+  }
+  to {
+    transform: rotate(6deg) scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faceDownMark {
+    animation: none;
+  }
+  .faceDown:hover {
+    transform: none;
+  }
+}

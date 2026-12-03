@@ -169,6 +169,7 @@ const table: Array<[string, (b: Harness['bridge']) => Promise<unknown>, Expect]>
     { method: 'GET', path: '/fn/game-leaderboard', query: { date: 'today' } },
   ],
   ['fetchMusicStats', (b) => b.fetchMusicStats(), { method: 'GET', path: '/fn/music-stats' }],
+  ['fetchWrapped', (b) => b.fetchWrapped(2026), { method: 'GET', path: '/fn/wrapped', query: { year: '2026' } }],
   [
     'reportTrackMeta',
     (b) => b.reportTrackMeta([{ uri: 'u', durationMs: 5 }]),

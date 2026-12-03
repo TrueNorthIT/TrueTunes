@@ -1,0 +1,229 @@
+/* The Wrapped player: a full-viewport overlay above the shell. Colourful, but only the series tokens and no glow
+   (DESIGN.md). Only transform and opacity move; everything is still under prefers-reduced-motion. */
+
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  font-size: var(--page-scale);
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--on-art);
+  container-type: inline-size;
+  outline: none;
+}
+
+/* The section gradient: a double-width band that drifts sideways, then a scrim so the text always reads. */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  animation: fade 0.8s var(--ease) backwards;
+}
+.backdrop::before {
+  content: '';
+  position: absolute;
+  inset: -20% -50%;
+  background: linear-gradient(
+    115deg,
+    var(--series-1),
+    var(--series-3),
+    var(--series-4),
+    var(--series-3),
+    var(--series-1)
+  );
+  animation: drift 18s linear infinite alternate;
+}
+.root[data-section='me'] .backdrop::before {
+  background: linear-gradient(
+    115deg,
+    var(--series-2),
+    var(--series-5),
+    var(--series-8),
+    var(--series-5),
+    var(--series-2)
+  );
+}
+.backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--well);
+}
+@keyframes drift {
+  from {
+    transform: translateX(-12%) rotate(0deg);
+  }
+  to {
+    transform: translateX(12%) rotate(6deg);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  padding: calc(0.9em + var(--safe-top)) 1em 0.4em;
+}
+.segments {
+  display: flex;
+  flex: 1;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.segment {
+  flex: 1;
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: var(--track);
+  transition: background var(--dur) var(--ease);
+}
+.sectionGap {
+  margin-left: 0.6em;
+}
+.done {
+  background: var(--on-art-2);
+}
+.current {
+  background: var(--on-art);
+}
+.close,
+.nav {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: var(--r-round);
+  background: var(--glass);
+  color: var(--on-art);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease-fast),
+    opacity var(--dur-fast) var(--ease-fast);
+}
+.close {
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  font-size: var(--fs-icon);
+}
+.close:hover,
+.nav:hover:not(:disabled) {
+  background: var(--glass-hi);
+}
+.close:focus-visible,
+.nav:focus-visible {
+  outline: var(--focus-width) solid var(--on-art);
+  outline-offset: 2px;
+}
+
+.stage {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: stretch;
+  gap: 0.5em;
+  min-height: 0;
+  padding: 0 1em;
+}
+.nav {
+  align-self: center;
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  font-size: var(--fs-title);
+  line-height: 1;
+}
+.nav:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+.card {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  padding: 1em 0 3.4em;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.card > :first-child {
+  margin-block: auto;
+}
+.enterForward {
+  animation: enterForward 0.45s var(--ease) backwards;
+}
+.enterBack {
+  animation: enterBack 0.45s var(--ease) backwards;
+}
+@keyframes enterForward {
+  from {
+    opacity: 0;
+    transform: translateX(8%) scale(0.97);
+  }
+}
+@keyframes enterBack {
+  from {
+    opacity: 0;
+    transform: translateX(-8%) scale(0.97);
+  }
+}
+.noticeAction {
+  display: flex;
+  justify-content: center;
+}
+
+.count {
+  position: absolute;
+  bottom: calc(0.8em + var(--safe-bottom));
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--on-art-2);
+  pointer-events: none;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@container (max-width: 600px) {
+  .nav {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .backdrop::before,
+  .enterForward,
+  .enterBack {
+    animation: none;
+  }
+  .segment,
+  .close,
+  .nav {
+    transition: none;
+  }
+}
