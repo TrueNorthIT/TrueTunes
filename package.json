@@ -48,7 +48,7 @@
     "dotenv": "^18.0.10",
     "electron-updater": "^6.8.11",
     "marked": "^18.1.1",
-    "ws": "^8.22.2"
+    "ws": "^8.23.1"
   },
   "devDependencies": {
     "@azure/msal-browser": "^5.29.0",
