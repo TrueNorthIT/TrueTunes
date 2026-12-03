@@ -57,6 +57,53 @@
   --series-8: #e66767;
   --ramp-lo: #104281;
   --ramp-hi: #86b6ef;
+  /* Wrapped only (DESIGN.md "Wrapped exception"): the retro British office. Paper, Post-its and neon are not for the rest of the app. */
+  --wrapped-mustard: #d9a21b; /* mustard: tags, the departures-board digits, the progress ticket's torn fill */
+  --wrapped-tea: #3b2a1e; /* tea brown: body text on magnolia and paper (11:1 on magnolia) */
+  --wrapped-tea-2: #5a4636; /* lighter tea: secondary text and rules on magnolia (7:1) */
+  --wrapped-petrol: #0f5f66; /* institutional teal: sign plates and headers (white text 7:1) */
+  --wrapped-petrol-deep: #0b474d; /* the plate's edge and drop */
+  --wrapped-petrol-pale: #bff0ea; /* small labels on a teal plate */
+  --wrapped-magnolia: #f3ead3; /* office wall and ceiling tile */
+  --wrapped-magnolia-deep: #e6d9b8; /* tile seams, memo cards */
+  --wrapped-paper: #fbf7ea; /* till receipt, memo and badge stock */
+  --wrapped-paper-ink: #2b231c; /* print on paper (14:1) */
+  --wrapped-postit: #ffe86b; /* Post-it yellow */
+  --wrapped-postit-rose: #ffc9e2; /* the pink Post-it */
+  --wrapped-postit-mint: #c9f0d2; /* the green Post-it */
+  --wrapped-ink: #14101c; /* near-black violet ink: text on neon and paper after hours */
+  --wrapped-night: #1b1530; /* after hours: carpet tile */
+  --wrapped-night-2: #150f26; /* after hours: the darker carpet tile */
+  --wrapped-night-text: #f4efff; /* text after hours (15:1 on night) */
+  --wrapped-night-text-2: #cdc4e6; /* secondary text after hours (9:1 on night) */
+  --wrapped-neon-rose: #ff2e93; /* after hours: lanyard, receipt edge, badges */
+  --wrapped-neon-mint: #39ff88; /* after hours: badge edge, jokes, "right" */
+  --wrapped-led: #ffb000; /* vending-machine digits, lit */
+  --wrapped-led-ghost: #4a2a00; /* vending-machine digits, unlit */
+  --wrapped-led-back: #1a0c00; /* the display's glass */
+  --wrapped-steel: #a8b3b4; /* vending machine and clip metal */
+  --wrapped-steel-dark: #66787a; /* its edge */
+  --wrapped-board: #1a1613; /* split-flap board and flaps */
+  --wrapped-flap-text: #f6ecd2; /* flap characters on the board (14:1) */
+  --wrapped-stamp-ok: #0a7a36; /* the HR APPROVED stamp */
+  --wrapped-stamp-alert: #8a2b22; /* a struck-out word, a red tag (7:1 on paper) */
+  --wrapped-pin: #b3261e; /* drawing pin and red tag fill */
+  --wrapped-glass: #c8e6eb; /* laminate over a frame */
+  --wrapped-shadow: 59, 42, 30; /* triplet: warm shadow under paper (use as rgba(var(--wrapped-shadow), a)) */
+  --wrapped-lift: 0 10px 18px rgba(var(--wrapped-shadow), 0.3); /* paper resting on the wall */
+  --wrapped-lift-sm: 0 5px 8px rgba(var(--wrapped-shadow), 0.28); /* a Post-it */
+  --wrapped-plate-shadow: 0 4px 0 var(--wrapped-petrol-deep), 0 10px 18px rgba(var(--wrapped-shadow), 0.25); /* sign plate */
+  --wrapped-neon-rose-glow: 0 0 0 3px var(--wrapped-neon-rose), 0 0 28px rgba(255, 46, 147, 0.5), 0 10px 18px rgba(0, 0, 0, 0.5); /* receipt or memo after hours */
+  --wrapped-neon-mint-glow: 0 0 0 3px var(--wrapped-neon-mint), 0 0 30px rgba(57, 255, 136, 0.5), 0 14px 20px rgba(0, 0, 0, 0.5); /* ID badge after hours */
+  --wrapped-led-glow: 0 0 10px rgba(255, 176, 0, 0.7); /* lit vending digits */
+  --wrapped-mono: 'Courier New', Consolas, 'Liberation Mono', monospace; /* receipts, flaps, labels */
+  --wrapped-sign: 'Arial Narrow', 'Helvetica Neue', Arial, system-ui, sans-serif; /* sign-painter headlines */
+  /* Wrapped text roles: the player sets these per section on its root; every card reads them. Defaults are the office. */
+  --wrapped-fg: var(--wrapped-tea); /* text on the wall */
+  --wrapped-fg-2: var(--wrapped-tea-2); /* secondary text on the wall */
+  --wrapped-row: rgba(255, 255, 255, 0.55); /* a list row or stat tile on the wall */
+  --wrapped-line: rgba(var(--wrapped-shadow), 0.35); /* hairlines on the wall */
+  --wrapped-accent: var(--wrapped-petrol); /* the section's accent: office teal, after hours neon pink */
 
   /* Shadow vocabulary (DESIGN.md). Floating is --float-shadow in depth.css. */
   /* Art rest: tiles soft drop shadow, plus a 1px inner keyline drawn by each art box's ::after. */

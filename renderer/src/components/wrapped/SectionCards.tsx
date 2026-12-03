@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Plate, SplitFlap } from './retro';
 import { CardShell } from './primitives/CardShell';
 import { pick } from './primitives/copyUtils';
 import { staggerStyle } from './primitives/stagger';
@@ -11,18 +12,22 @@ export function SectionTitleCard({
   year,
   since,
   seed,
+  reducedMotion = false,
 }: {
   section: 'office' | 'me';
   year: number;
   since: string | null;
   seed: string;
+  reducedMotion?: boolean;
 }) {
   const t = section === 'office' ? OFFICE_TITLE : ME_TITLE;
   return (
     <CardShell kicker={t.kicker} heading={t.heading.replace('2026', String(year))} sub={pick(t.lines, seed)} centered>
-      <span className={`${p.bigNumber} ${p.pop}`} aria-hidden="true">
-        {year}
-      </span>
+      <Plate sticker={section === 'me' ? 'After hours' : 'Hello my name is'}>
+        <span className={p.pop} aria-hidden="true">
+          <SplitFlap text={String(year)} size="lg" reducedMotion={reducedMotion} />
+        </span>
+      </Plate>
       {section === 'office' && since && (
         <p className={`${p.note} ${p.stagger}`} style={staggerStyle(1)}>
           Covering {since}: the year as far as our records go.

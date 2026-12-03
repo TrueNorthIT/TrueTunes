@@ -8,11 +8,15 @@ import { DownloadButton } from './export/DownloadButton';
 import { buildOfficeCards } from './office/buildOfficeCards';
 import { QuizAnswers } from './office/quizAnswers';
 import { buildPersonalCards } from './personal/buildPersonalCards';
+import { PersonTitleCard } from './personal/PersonalCards';
 import { labelInfo, personalTagline } from './personal/personalCopy';
+import { PhotocopierSweep } from './retro';
+import { pick } from './primitives/copyUtils';
 import { periodLabel } from './primitives/format';
 import { useReducedMotion } from './primitives/useReducedMotion';
 import { NoticeCard, SectionTitleCard } from './SectionCards';
 import { SummaryCard } from './SummaryCard';
+import { ME_TITLE } from './wrappedCopy';
 import styles from './WrappedPanel.module.css';
 
 export const WRAPPED_YEAR = 2026;
@@ -54,7 +58,9 @@ export function buildAllCards(args: {
       id: 'office-title',
       section: 'office',
       label: `The office's ${year}`,
-      render: () => <SectionTitleCard section="office" year={year} since={since} seed={ctx.seed || 'office'} />,
+      render: ({ reducedMotion }) => (
+        <SectionTitleCard section="office" year={year} since={since} seed={ctx.seed || 'office'} reducedMotion={reducedMotion} />
+      ),
     },
     ...officeCards,
   ];
@@ -63,7 +69,17 @@ export function buildAllCards(args: {
       id: 'me-title',
       section: 'me',
       label: `Your ${year}`,
-      render: () => <SectionTitleCard section="me" year={year} since={since} seed={ctx.seed} />,
+      render: (p) => (
+        <PersonTitleCard
+          {...p}
+          name={me.userId}
+          year={year}
+          seed={`${ctx.seed}:me-title`}
+          kicker={ME_TITLE.kicker}
+          heading={ME_TITLE.heading.replace('2026', String(year))}
+          sub={pick(ME_TITLE.lines, ctx.seed)}
+        />
+      ),
     });
   }
   cards.push(...buildPersonalCards(me, office, ctx));
@@ -73,7 +89,7 @@ export function buildAllCards(args: {
       id: 'me-summary',
       section: 'me',
       label: 'Your year on one card',
-      render: () => <SummaryCard model={model} download={<DownloadButton model={model} />} />,
+      render: (p) => <SummaryCard model={model} active={p.active} download={<DownloadButton model={model} />} />,
     });
   }
   return cards;
@@ -157,6 +173,7 @@ export function WrappedPanel({ year = WRAPPED_YEAR }: { year?: number }) {
       tabIndex={-1}
     >
       <div key={section} className={styles.backdrop} aria-hidden="true" />
+      <PhotocopierSweep trigger={card?.id ?? 'none'} reducedMotion={reducedMotion} />
       <div className={styles.top}>
         {cards.length > 0 && (
           <ol className={styles.segments} aria-hidden="true">
@@ -217,7 +234,7 @@ export function WrappedPanel({ year = WRAPPED_YEAR }: { year?: number }) {
       </p>
       {cards.length > 0 && (
         <p className={styles.count} aria-hidden="true">
-          {at + 1} / {cards.length}
+          No. {at + 1} / {cards.length}
         </p>
       )}
     </div>,
