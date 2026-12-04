@@ -5,6 +5,8 @@
   gap: 1em;
   flex-wrap: wrap;
   padding: 0.8em 0.8em 0.8em 1.4em;
+  /* The same gap as Home's other blocks (.hero, .band), so it never sits flush on the Now playing card. */
+  margin-bottom: 1.4em;
   border-radius: var(--r-art-card);
   background: var(--surface);
 }
