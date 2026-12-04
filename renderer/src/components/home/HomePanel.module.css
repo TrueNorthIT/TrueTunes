@@ -1,0 +1,38 @@
+.panel {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: calc(var(--nav-h) + 16px) var(--gutter) calc(var(--player-h) + 24px);
+}
+/*
+ * Everything on Home is sized in em from the page base (the global .page-scale class, set on this
+ * element in HomePanel): 14px at 1280 up to 16px from about 1730px. Surfaces, focus ring, motion and
+ * skeleton come from global.css; the cards, rows and tiles come from components/common.
+ */
+.page {
+  max-width: 2400px;
+  margin: 0 auto;
+  container-type: inline-size;
+}
+.msg {
+  color: var(--text-3);
+  font-size: 1em;
+  text-align: center;
+  padding: 4em 0;
+}
+/* ── Trending chart | Jump back in ───────────────────────────────────────── */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 1.4em;
+  align-items: start;
+  margin-bottom: 1.4em; /* same gap as every other band */
+}
+.split > section {
+  margin-bottom: 0;
+}
+@container (max-width: 1100px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

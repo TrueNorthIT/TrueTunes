@@ -1,0 +1,115 @@
+/* ── Sections ────────────────────────────────────────────────────────────── */
+/* Page rhythm: the SectionCard owns its surface, the page owns the gap between bands. */
+.section {
+  margin-bottom: 1.4em;
+}
+/* ── For You tiles ───────────────────────────────────────────────────────── */
+.artTile {
+  position: relative;
+  width: 11.5em;
+  height: 11.5em;
+  flex-shrink: 0;
+}
+.artFill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%; /* keep faces in frame */
+  display: block;
+  transition:
+    transform var(--dur-fast) var(--ease-fast),
+    filter var(--dur-fast) var(--ease-fast);
+}
+.artTile:hover .artFill,
+.artTile:focus-within .artFill {
+  transform: scale(1.03);
+  filter: brightness(0.88);
+}
+.tileMain {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: none;
+  padding: 0;
+  border-radius: var(--r-tile);
+  background: var(--bg-1);
+  font-family: inherit;
+  text-align: left;
+}
+button.tileMain {
+  cursor: pointer;
+}
+/* Tile captions sit on art that often carries its own text, so the scrim is deeper than on cards. */
+.tileMain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--scrim-deep);
+  pointer-events: none;
+}
+.tileMain:focus-visible {
+  outline-offset: -3px;
+} /* the tile clips an outer ring */
+.artPh {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text-3);
+}
+.tileName {
+  position: absolute;
+  left: 0.9em;
+  right: 0.9em;
+  bottom: 0.75em;
+  z-index: 1;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--on-art);
+  text-shadow: var(--text-shadow);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.tileAdd {
+  position: absolute;
+  top: 0.6em;
+  right: 0.6em;
+  z-index: 2;
+  opacity: 0;
+}
+.artTile:hover .tileAdd,
+.artTile:focus-within .tileAdd,
+.tileAdd:focus-visible {
+  opacity: 1;
+}
+.tileSkel {
+  width: 11.5em;
+  height: 11.5em;
+  flex-shrink: 0;
+  border-radius: var(--r-tile);
+  background: var(--bg-1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .artFill {
+    transition: none;
+  }
+  .artTile:hover .artFill,
+  .artTile:focus-within .artFill {
+    transform: none;
+  }
+}
+@media (hover: none) {
+  :global(:root[data-platform='web']) .tileAdd {
+    opacity: 1;
+  }
+}
+:global(:root[data-shell='phone']) .tileAdd {
+  top: 0.2em;
+  right: 0.2em;
+}

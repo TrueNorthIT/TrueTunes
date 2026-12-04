@@ -1,0 +1,157 @@
+/* ── Sections ────────────────────────────────────────────────────────────── */
+/* Page rhythm: the SectionCard owns its surface, the page owns the gap between bands. */
+.section {
+  margin-bottom: 1.4em;
+}
+.msg {
+  color: var(--text-3);
+  font-size: 1em;
+  text-align: center;
+  padding: 4em 0;
+}
+/* Secondary: loud office actions should not be the loudest thing on the page. */
+.ghostBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  border: none;
+  border-radius: var(--r-pill);
+  background: rgba(var(--tint), 0.12);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  padding: 0.55em 1.1em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--dur-fast) var(--ease-fast);
+}
+.ghostBtn:hover {
+  background: rgba(var(--tint), 0.22);
+}
+.faces {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  flex-wrap: wrap;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.face {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  background: none;
+  border: none;
+  padding: 0.15em 0.6em 0.15em 0.15em;
+  border-radius: var(--r-pill);
+  font-family: inherit;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-fast);
+}
+.face:hover,
+.face:focus-visible {
+  background: var(--row-hover);
+}
+.face:hover .faceAvatar,
+.face:focus-visible .faceAvatar {
+  box-shadow: var(--face-ring);
+}
+.face:hover .faceName,
+.face:focus-visible .faceName {
+  color: var(--text);
+}
+.faceAvatar {
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: var(--r-round);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--text);
+  overflow: hidden;
+  flex-shrink: 0;
+  transition: box-shadow var(--dur-fast) var(--ease-fast);
+}
+.faceAvatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.faceName {
+  font-size: var(--fs-label);
+  color: var(--text-2);
+  transition: color var(--dur-fast) var(--ease-fast);
+}
+/* ── Picks ───────────────────────────────────────────────────────────────── */
+.picksLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.4em;
+  align-items: stretch;
+}
+.picksCol {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9em;
+  min-width: 0;
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+@container (max-width: 1100px) {
+  .picksLayout {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.1em;
+  }
+}
+@container (max-width: 700px) {
+  .picksLayout {
+    grid-template-columns: 1fr 1fr;
+  }
+  .picksLead {
+    grid-column: 1 / -1;
+  }
+}
+:global(:root[data-shell='phone']) .ghostBtn {
+  min-height: var(--tap);
+  padding: 0 1.3em;
+}
+/* Who's in: one row that swipes, each face a full tap target. */
+:global(:root[data-shell='phone']) .faces {
+  order: 3;
+  flex: 1 0 100%;
+  flex-wrap: nowrap;
+  gap: 0.2em;
+  margin: -0.4em -1.15em;
+  padding: 0 1.15em;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+:global(:root[data-shell='phone']) .faces::-webkit-scrollbar {
+  display: none;
+}
+:global(:root[data-shell='phone']) .faces > li {
+  flex-shrink: 0;
+}
+:global(:root[data-shell='phone']) .face {
+  min-height: var(--tap);
+  padding-right: 0.8em;
+}
+/* Picks: one column. A print, its rows, the next print. */
+:global(:root[data-shell='phone']) .picksLayout {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1em;
+}
+:global(:root[data-shell='phone']) .picksLead {
+  grid-column: auto;
+}
+:global(:root[data-shell='phone']) .picksCol {
+  gap: 0.5em;
+}

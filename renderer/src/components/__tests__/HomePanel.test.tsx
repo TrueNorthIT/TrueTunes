@@ -6,7 +6,7 @@ import type { QueueActions } from '../../hooks/useQueueActions';
 import { render, screen, waitFor, fireEvent, within, act } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-const homeCss = readFileSync(resolve(__dirname, '../../styles/HomePanel.module.css'), 'utf-8');
+const homeCss = readFileSync(resolve(__dirname, '../home/NowPlayingBand.module.css'), 'utf-8');
 import { HomePanel, fetchYtmSections } from '../HomePanel';
 import type { SonosItem } from '../../types/sonos';
 import { ChampionContext } from '../../lib/champion';

@@ -1,0 +1,77 @@
+/* ── Header ──────────────────────────────────────────────────────────────── */
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.1em;
+  flex-wrap: wrap;
+  margin-bottom: 1.4em;
+}
+.greeting {
+  font-size: var(--fs-headline);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  color: var(--text);
+}
+.queuedle {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  padding: 0.6em 0.6em 0.6em 1.2em;
+  border-radius: var(--r-art-card);
+  background: var(--surface);
+}
+.queuedleText {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.queuedleLabel {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--text-3);
+}
+.queuedleState {
+  font-size: var(--fs-body);
+  font-weight: 500;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.queuedleChamp {
+  font-size: var(--fs-small);
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.pillBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  border: none;
+  border-radius: var(--r-pill);
+  background: var(--text);
+  color: var(--bg);
+  font-family: inherit;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  padding: 0.55em 1.1em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity var(--dur-fast) var(--ease-fast);
+}
+.pillBtn:hover {
+  opacity: 0.78;
+}
+@container (max-width: 1100px) {
+  .hero {
+    margin-bottom: 1.4em;
+  }
+}
+:global(:root[data-shell='phone']) .queuedle {
+  flex: 1 1 100%;
+  justify-content: space-between;
+}
+:global(:root[data-shell='phone']) .pillBtn {
+  min-height: var(--tap);
+  padding: 0 1.3em;
+}

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import home from '../../styles/HomePanel.module.css';
+import home from '../home/NowPlayingBand.module.css';
 import { WavyProgress } from './WavyProgress';
 import styles from './WavyProgress.module.css';
 

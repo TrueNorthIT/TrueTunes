@@ -1,0 +1,10 @@
+/* ── Sections ────────────────────────────────────────────────────────────── */
+/* Page rhythm: the SectionCard owns its surface, the page owns the gap between bands. */
+.section {
+  margin-bottom: 1.4em;
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
