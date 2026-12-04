@@ -18,6 +18,9 @@ import { londonSlot, type MusicEvent, type TrackMeta } from './musicStats';
 
 export interface WrappedEvent extends MusicEvent {
   album?: string | null;
+  albumId?: string | null;
+  serviceId?: string | null;
+  accountId?: string | null;
 }
 
 export interface WrappedScore {
@@ -76,6 +79,41 @@ export interface Introduction {
   firstAt: number;
   /** Queues of this artist this year by anyone other than firstBy. */
   othersQueues: number;
+}
+
+/** A track that can be saved to a playlist or queued: the Sonos ids it was queued with. */
+export interface PlaylistTrack {
+  uri: string;
+  serviceId: string | null;
+  accountId: string | null;
+  trackName: string;
+  artist: string;
+  imageUrl: string | null;
+  /** Times queued this year (or, for year-in-12, in its month). */
+  count: number;
+}
+
+export type PlaylistId = 'office-top-100' | 'year-in-12' | 'discoveries';
+
+/** A generated playlist offered at the end of Wrapped. Empty playlists are left out. */
+export interface WrappedPlaylist {
+  id: PlaylistId;
+  /** office-top-100: up to 100 most-queued tracks; year-in-12: each month's most-queued track in month order (a track
+   *  appears once: a repeat month takes its next best); discoveries: the most-queued track of each introduced
+   *  artist (introductions as in OfficeWrapped, without the top-5 cap), up to 25, by othersQueues. */
+  tracks: PlaylistTrack[];
+}
+
+/** Queue actions in one London month; months with none in the data range are included as 0. */
+export interface MonthCount {
+  month: string; // YYYY-MM
+  queues: number;
+}
+
+/** The year's top 5 artists ranked month by month among all artists (1 = most queued that month). */
+export interface ArtistRace {
+  months: string[]; // YYYY-MM, every month from dataFrom to the cut-off
+  artists: { artist: string; imageUrl: string | null; ranks: (number | null)[]; counts: number[] }[];
 }
 
 export interface MonthTop {
@@ -148,6 +186,10 @@ export interface OfficeWrapped {
   };
   quiz: QuizQuestion[]; // up to 3
   queuedle: QueuedleSummary | null;
+  /** Queues per month, for the chart over time. */
+  queuesByMonth: MonthCount[];
+  artistRace: ArtistRace | null;
+  playlists: WrappedPlaylist[];
 }
 
 export interface PersonWrapped {
@@ -168,6 +210,8 @@ export interface PersonWrapped {
   months: MonthTop[];
   twin: { userId: string; sharedArtists: string[] } | null;
   queuedle: { games: number; avg: number; best: number; bestDate: string; rank: number | null } | null;
+  /** This person's queues per month, aligned with office.queuesByMonth (same months). */
+  queuesByMonth: MonthCount[];
 }
 
 export interface WrappedResult {
