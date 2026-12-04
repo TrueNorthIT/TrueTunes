@@ -252,14 +252,14 @@
   display: inline-flex;
   flex-wrap: wrap;
   max-width: 100%;
-  gap: 2px;
+  gap: 0.12em; /* em, not px: 2px renders as about 1px and the rounded tiles merge */
   vertical-align: middle;
   font-family: var(--wrapped-mono);
   font-weight: 700;
   font-size: var(--fs-body);
 }
 .flapLg {
-  gap: 4px;
+  gap: 0.1em;
   font-size: var(--fs-display);
 }
 .flapChar {
@@ -432,32 +432,28 @@
   letter-spacing: 0;
   line-height: 1;
 }
-/* Lit digit and ghost 8 are the same box: same font, size, weight and line, centred in one fixed-width cell. */
+/* Lit digit and ghost share one geometry: the same seven segments in the same viewBox, so they always coincide. */
 .ledCell {
-  display: grid;
+  display: block;
   flex: none;
-  width: 0.7em;
-  place-items: center;
-}
-.ledCell > span {
-  grid-area: 1 / 1;
-  width: 100%;
-  text-align: center;
+  width: 0.625em;
+  height: 1em;
+  margin-inline: 0.04em;
+  overflow: visible;
 }
 .ledSep {
-  display: flex;
+  display: block;
   flex: none;
-  align-items: flex-end;
-  justify-content: center;
   width: 0.3em;
+  height: 1em;
 }
 .ledGhost {
-  color: var(--wrapped-led-ghost);
+  fill: var(--wrapped-led-ghost);
 }
-/* The glow is a blur with no offset, so it spreads evenly and cannot move the glyph. */
+/* The glow is an offset-free blur, so it spreads evenly and cannot move the shape. */
 .ledLit {
-  color: var(--wrapped-led);
-  text-shadow: var(--wrapped-led-glow);
+  fill: var(--wrapped-led);
+  filter: drop-shadow(0 0 0.08em var(--wrapped-led));
 }
 /* ---------- Lanyard and ID badge ---------- */
 .lanyard {

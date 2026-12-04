@@ -1,6 +1,7 @@
 import { Fragment, type CSSProperties } from 'react';
 import { useCountUp } from '../primitives/useCountUp';
 import { formatCount } from '../primitives/format';
+import { COMMA_PATH, COMMA_VIEWBOX, DIGIT_VIEWBOX, SEGMENTS, SEGMENT_PATHS, digitSegments } from './sevenSegment';
 import styles from './retro.module.css';
 
 /** A vending-machine panel: lit amber digits over unlit ghosts, counting up. */
@@ -18,11 +19,11 @@ export function LedCounter({
   className?: string;
 }) {
   const shown = useCountUp(value, active, reducedMotion);
-  // One fixed-width cell per digit of the final number, right-aligned: the unlit 8 and the lit digit share a cell, and each
+  // One fixed-width cell per digit of the final number, right-aligned: the unlit ghost and the lit digit are drawn from the same seven segments in one box, and each
   // thousands comma gets a narrow cell of its own between digits, so nothing shifts while the count climbs.
   const cells = String(Math.max(0, Math.round(value))).length;
   const lit = String(Math.max(0, Math.round(shown)));
-  // Width of the whole run in em: 0.7em a digit, 0.3em a comma, plus a little air.
+  // Width of the whole run in em: 0.7em a digit cell (with its margin), 0.3em a comma, plus a little air.
   const commas = Math.floor((cells - 1) / 3);
   const span = (cells * 0.7 + commas * 0.3 + 0.3).toFixed(2);
   const offset = cells - lit.length;
@@ -37,11 +38,35 @@ export function LedCounter({
             const isLit = i >= offset;
             return (
               <Fragment key={i}>
-                <span className={styles.ledCell}>
-                  <span className={styles.ledGhost}>8</span>
-                  {isLit && <span className={styles.ledLit}>{lit[i - offset]}</span>}
-                </span>
-                {comma && <span className={`${styles.ledSep} ${isLit ? styles.ledLit : styles.ledGhost}`}>,</span>}
+                <svg
+                  className={styles.ledCell}
+                  viewBox={`0 0 ${DIGIT_VIEWBOX.width} ${DIGIT_VIEWBOX.height}`}
+                  focusable="false"
+                >
+                  <g transform="translate(0.84 0) skewX(-6)">
+                    <g className={styles.ledGhost}>
+                      {SEGMENTS.map((seg) => (
+                        <path key={seg} d={SEGMENT_PATHS[seg]} />
+                      ))}
+                    </g>
+                    {isLit && (
+                      <g className={styles.ledLit}>
+                        {digitSegments(lit[i - offset]).map((seg) => (
+                          <path key={seg} d={SEGMENT_PATHS[seg]} />
+                        ))}
+                      </g>
+                    )}
+                  </g>
+                </svg>
+                {comma && (
+                  <svg
+                    className={styles.ledSep}
+                    viewBox={`0 0 ${COMMA_VIEWBOX.width} ${COMMA_VIEWBOX.height}`}
+                    focusable="false"
+                  >
+                    <path className={isLit ? styles.ledLit : styles.ledGhost} d={COMMA_PATH} />
+                  </svg>
+                )}
               </Fragment>
             );
           })}
