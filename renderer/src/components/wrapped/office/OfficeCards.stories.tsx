@@ -132,3 +132,28 @@ export const Label: Story = { render: () => <OfficeLabelCard label="friday-feeli
 export const LabelUnrevealed: Story = {
   render: () => <OfficeLabelCard label="genre-tourists" seed={seed} reducedMotion={false} />,
 };
+
+// Real-data variants: production numbers are 5 to 6 digits and the words are long.
+export const TotalsRealData: Story = {
+  render: () => (
+    <TotalsCard
+      office={{ ...office, totalQueues: 16363, uniqueTracks: 4210, queuers: 38 }}
+      since="February to November 2026"
+      seed={seed}
+      {...motion}
+    />
+  ),
+};
+export const TotalsSixDigits: Story = {
+  render: () => (
+    <TotalsCard office={{ ...office, totalQueues: 123456 }} since="February to November 2026" seed={seed} {...motion} />
+  ),
+};
+export const BusiestWednesdays: Story = {
+  render: () => <BusiestCard busiest={{ weekday: 2, hour: 15, queues: 574 }} seed={seed} {...motion} />,
+};
+export const BusiestWednesdaysAnimated: Story = {
+  render: () => (
+    <BusiestCard busiest={{ weekday: 2, hour: 15, queues: 574 }} seed={seed} active reducedMotion={false} />
+  ),
+};

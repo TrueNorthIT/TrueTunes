@@ -53,7 +53,13 @@
   gap: 0.8em;
   margin: 0;
 }
+.receiptLine > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .receiptLine > :last-child {
+  flex: none;
+  max-width: 60%;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
@@ -244,7 +250,8 @@
 /* ---------- Split flap and departures board ---------- */
 .flap {
   display: inline-flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  max-width: 100%;
   gap: 2px;
   vertical-align: middle;
   font-family: var(--wrapped-mono);
@@ -257,7 +264,8 @@
 }
 .flapChar {
   display: inline-block;
-  width: 0.68em;
+  flex: none; /* a tile never shrinks below its glyph, so tiles cannot overlap; a long word wraps instead */
+  width: 0.74em;
   height: 1.28em;
   border-radius: var(--r-xs);
   background: linear-gradient(var(--wrapped-board) 0 49%, var(--wrapped-ink) 49% 51%, var(--wrapped-board) 51%);
@@ -270,10 +278,13 @@
 }
 .flapRun {
   display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   gap: inherit;
 }
 .flapGap {
   display: inline-block;
+  flex: none;
   width: 0.4em;
 }
 .flapTick {
@@ -384,7 +395,7 @@
 /* ---------- Vending-machine LED ---------- */
 .vend {
   position: relative;
-  width: min(100%, 24em);
+  width: 100%;
   padding: 0.5em 0.7em 0.7em;
   border: 3px solid var(--wrapped-steel-dark);
   border-radius: var(--r-row);
@@ -401,37 +412,49 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
+/* The panel is the size container: the digits are sized from its width and the number of cells (--span, in em),
+   so any digit count fits, capped at a comfortable maximum. */
 .led {
-  display: flex;
-  justify-content: flex-end;
+  container-type: inline-size;
   padding: 0.2em 0.5em;
   border: 3px inset var(--wrapped-steel-dark);
   border-radius: var(--r-xs);
   background: var(--wrapped-led-back);
+}
+.ledRun {
+  display: flex;
+  justify-content: center;
   font-family: var(--wrapped-mono);
-  font-size: var(--fs-display);
+  /* stylelint-disable-next-line scale-unlimited/declaration-strict-value -- sized from the panel, not the type scale */
+  font-size: min(4.5rem, calc(100cqi / var(--span, 6)));
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
   line-height: 1;
 }
+/* Lit digit and ghost 8 are the same box: same font, size, weight and line, centred in one fixed-width cell. */
 .ledCell {
-  position: relative;
   display: grid;
-  width: 1.1ch;
-  margin-inline: 0.04em;
-  text-align: center;
+  flex: none;
+  width: 0.7em;
+  place-items: center;
 }
 .ledCell > span {
   grid-area: 1 / 1;
+  width: 100%;
+  text-align: center;
 }
 .ledSep {
   display: flex;
+  flex: none;
   align-items: flex-end;
   justify-content: center;
-  width: 0.45ch;
+  width: 0.3em;
 }
 .ledGhost {
   color: var(--wrapped-led-ghost);
 }
+/* The glow is a blur with no offset, so it spreads evenly and cannot move the glyph. */
 .ledLit {
   color: var(--wrapped-led);
   text-shadow: var(--wrapped-led-glow);
