@@ -4,6 +4,7 @@ import { GC_HOUR, STALE } from '../lib/queryDefaults';
 import type { SonosItem, SonosItemId } from '../types/sonos';
 import { AlbumResponse } from '../types/AlbumResponse';
 import { decodeDefaults } from '../lib/itemHelpers';
+import { collectTrackPages, TRACK_PAGE_SIZE } from '../lib/pagedTracks';
 
 function cleanArtistId(id: string): string {
   return id.replace(/^srn:content:audio:artist:/, '').replace(/#.*$/, '');
@@ -98,30 +99,37 @@ export function albumQueryOptions(
   return queryOptions({
     queryKey: albumKeys.detail(albumId),
     queryFn: async () => {
-      const r = await api.browse.album(albumId!, { serviceId, accountId, defaults, muse2: true, count: 50 });
+      const r = await api.browse.album(albumId!, {
+        serviceId,
+        accountId,
+        defaults,
+        muse2: true,
+        count: TRACK_PAGE_SIZE,
+      });
       if (r.error || !r.data) throw new Error(r.error ?? 'No album data');
       const parsed = parseAlbum(r.data);
 
-      // Fetch remaining pages if the album has more than 50 tracks
-      let allTracks = [...parsed.tracks];
-      let offset = allTracks.length;
-      while (offset < parsed.totalTracks) {
-        const page = await api.browse.album(albumId!, {
-          serviceId,
-          accountId,
-          defaults,
-          muse2: true,
-          count: 50,
-          offset,
-        });
-        if (page.error || !page.data) break;
-        const newItems = page.data.tracks?.items ?? [];
-        if (!newItems.length) break;
-        allTracks = [...allTracks, ...newItems.map(parseTrack)];
-        offset += newItems.length;
-      }
+      // Fetch the remaining pages: Sonos may omit tracks.total, so a full page means there may be more.
+      const rawFirst = r.data.tracks?.items ?? [];
+      const rest = await collectTrackPages<RawTrack>(
+        { items: rawFirst, total: r.data.tracks?.total },
+        async (offset) => {
+          const page = await api.browse.album(albumId!, {
+            serviceId,
+            accountId,
+            defaults,
+            muse2: true,
+            count: TRACK_PAGE_SIZE,
+            offset,
+          });
+          if (page.error || !page.data) return null;
+          return { items: page.data.tracks?.items ?? [], total: page.data.tracks?.total };
+        }
+      );
+      const allTracks = rest.map(parseTrack);
+      const totalTracks = Math.max(parsed.totalTracks, allTracks.length);
 
-      return { ...parsed, tracks: allTracks };
+      return { ...parsed, totalTracks, tracks: allTracks };
     },
     staleTime: STALE.forever,
     gcTime: GC_HOUR,

@@ -2,7 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { createElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
-import { parsePlaylistTracks, usePlaylistBrowse } from '../usePlaylistBrowse';
+import { parsePlaylistTracks, playlistQueryOptions, usePlaylistBrowse } from '../usePlaylistBrowse';
+import { runQueryFn } from '../../test/queryFn';
 
 vi.mock('../../lib/sonosApi', () => ({
   api: { browse: { playlist: (...args: unknown[]) => mockApiPlaylist(...args) } },
@@ -147,5 +148,52 @@ describe('usePlaylistBrowse', () => {
     mockApiPlaylist.mockResolvedValue({ error: 'Not found', data: null });
     const { result } = renderHook(() => usePlaylistBrowse('pl-1', 'svc', 'acc'), { wrapper });
     await waitFor(() => expect(result.current.isError).toBe(true));
+  });
+});
+
+// ─── Paging ───────────────────────────────────────────────────────────────────
+
+describe('playlistQueryOptions — paging', () => {
+  const page = (from: number, n: number, extra: Record<string, unknown> = {}) => ({
+    data: { tracks: { items: Array.from({ length: n }, (_, i) => makeTrack(`P${from + i}`)), ...extra } },
+  });
+  const run = () => runQueryFn(playlistQueryOptions('pl-1', 'svc', 'acc'));
+
+  beforeEach(() => {
+    mockApiPlaylist.mockReset();
+  });
+
+  it('pages a 120-track playlist (50/50/20)', async () => {
+    mockApiPlaylist
+      .mockResolvedValueOnce(page(0, 50))
+      .mockResolvedValueOnce(page(50, 50))
+      .mockResolvedValueOnce(page(100, 20));
+    const result = await run();
+    expect(result).toHaveLength(120);
+    expect(result[119].ordinal).toBe(120);
+    expect(mockApiPlaylist).toHaveBeenCalledTimes(3);
+    expect(mockApiPlaylist.mock.calls[2][1]).toMatchObject({ count: 50, offset: 100 });
+  });
+
+  it('uses a reported total', async () => {
+    mockApiPlaylist
+      .mockResolvedValueOnce(page(0, 50, { total: 60 }))
+      .mockResolvedValueOnce(page(50, 10, { total: 60 }));
+    expect(await run()).toHaveLength(60);
+    expect(mockApiPlaylist).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the tracks it has when a later page fails, throws when the first does', async () => {
+    mockApiPlaylist.mockResolvedValueOnce(page(0, 50)).mockResolvedValueOnce({ error: 'boom', data: null });
+    expect(await run()).toHaveLength(50);
+    mockApiPlaylist.mockReset();
+    mockApiPlaylist.mockResolvedValueOnce({ error: 'boom', data: null });
+    await expect(run()).rejects.toThrow('boom');
+  });
+
+  it('stops at the upper bound when every page comes back full', async () => {
+    mockApiPlaylist.mockImplementation(async () => page(0, 50));
+    expect(await run()).toHaveLength(2000);
+    expect(mockApiPlaylist).toHaveBeenCalledTimes(40);
   });
 });

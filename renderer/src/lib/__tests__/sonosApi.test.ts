@@ -254,6 +254,13 @@ describe('api.browse — remaining', () => {
     );
   });
 
+  it('playlist sends offset', async () => {
+    await api.browse.playlist('pl-1', { count: 50, offset: 100 });
+    expect(mockFetch).toHaveBeenCalledWith(
+      expect.objectContaining({ query: expect.objectContaining({ count: '50', offset: '100' }) })
+    );
+  });
+
   it('catalogContainer sends containerId as pathParam', async () => {
     await api.browse.catalogContainer('cat-1', { serviceId: 'gm', count: 10 });
     expect(mockFetch).toHaveBeenCalledWith(
