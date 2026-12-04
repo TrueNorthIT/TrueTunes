@@ -7,8 +7,8 @@
   gap: 0.8em 1.2em;
   flex-wrap: wrap;
   padding: 1.1em 1.2em;
-  /* The same gap as Home's other blocks (.hero, .band), so it never sits flush on the Now playing card. */
-  margin-bottom: 1.4em;
+  /* The page rhythm (--home-gap) plus the torn edge hung below, so it never sits flush on the next card. */
+  margin-bottom: calc(var(--home-gap, 1.4em) + 7px);
   /* Square at the bottom so the torn edge hung under it meets the paper edge to edge. */
   border-radius: var(--r-xs) var(--r-xs) 0 0;
   background: var(--wrapped-paper);

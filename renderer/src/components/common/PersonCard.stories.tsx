@@ -48,3 +48,4 @@ export const WithTiles: Story = {
     </PersonCard>
   ),
 };
+export const Expressive: Story = { args: { expressive: true } };

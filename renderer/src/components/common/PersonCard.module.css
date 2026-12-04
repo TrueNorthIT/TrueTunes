@@ -72,3 +72,31 @@
     transition: none;
   }
 }
+
+/* Expressive: a larger corner on the card, a header that morphs tighter on hover and presses in with a spring. */
+.expressive {
+  border-radius: var(--shape-xl, 28px);
+}
+.expressive .head {
+  border-radius: var(--shape-lg, 16px);
+  transition:
+    filter var(--dur-fast) var(--ease-fast),
+    border-radius var(--spring-fast-dur, 200ms) var(--spring-fast, ease-out),
+    transform var(--spring-fast-dur, 200ms) var(--spring-fast, ease-out);
+}
+.expressive .head:hover,
+.expressive .head:focus-visible {
+  border-radius: var(--shape-md, 12px);
+}
+.expressive .head:active {
+  border-radius: var(--shape-sm, 8px);
+  transform: scale(0.98);
+}
+@media (prefers-reduced-motion: reduce) {
+  .expressive .head {
+    transition: none;
+  }
+  .expressive .head:active {
+    transform: none;
+  }
+}

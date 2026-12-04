@@ -1,0 +1,85 @@
+.panel {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: calc(var(--nav-h) + 16px) var(--gutter) calc(var(--player-h) + 24px);
+}
+/*
+ * Everything on Home is sized in em from the page base (the global .page-scale class, set on this
+ * element in HomePanel): 14px at 1280 up to 16px from about 1730px. Surfaces, focus ring, motion and
+ * skeleton come from global.css; the cards, rows and tiles come from components/common.
+ */
+.page {
+  /* One rhythm for the page: the gap between bands. The section files use it for their bottom margin. */
+  --home-gap: 1.4em;
+  max-width: 2400px;
+  margin: 0 auto;
+  container-type: inline-size;
+}
+.msg {
+  color: var(--text-3);
+  font-size: 1em;
+  text-align: center;
+  padding: 4em 0;
+}
+/* ── Trending | Jump back in over For you, then People ─────────────────── */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-areas:
+    'trend side'
+    'people people';
+  gap: var(--home-gap);
+  align-items: start;
+  margin-bottom: var(--home-gap);
+}
+/* No Trending chart: the right-hand column takes the full width instead of leaving the left cell empty. */
+.split:not(:has(.trend)) {
+  grid-template-areas:
+    'side side'
+    'people people';
+}
+/* Sections bring their own bottom margin; inside the grid the gap spaces them. */
+.split section {
+  margin-bottom: 0;
+}
+.trend {
+  grid-area: trend;
+  min-width: 0;
+}
+/* The right-hand cell stacks Jump back in over For you, so it stays level with the long Trending chart instead of leaving
+   an empty half-column beside it. */
+.side {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  gap: var(--home-gap);
+  min-width: 0;
+}
+.people {
+  grid-area: people;
+  min-width: 0;
+}
+/* Narrow page: one column in the original order, Trending, Jump back in, People, For you. */
+@container (max-width: 1100px) {
+  .split {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .side {
+    display: contents;
+  }
+  .trend {
+    order: 1;
+  }
+  .jump {
+    order: 2;
+  }
+  .people {
+    order: 3;
+  }
+  .forYou {
+    order: 4;
+  }
+}

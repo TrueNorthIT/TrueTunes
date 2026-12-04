@@ -19,6 +19,8 @@ interface Props {
   /** Adds a + on the art's top-right corner, revealed on hover or focus. It never opens the tile. */
   onAdd?: () => void;
   addLabel?: string;
+  /** M3 expressive shape: large corners that morph tighter on hover and press, with a spring press. Default off. */
+  expressive?: boolean;
 }
 
 /** Artwork over a caption. The tile rises 2px on hover or focus and its art picks up the lifted shadow. */
@@ -33,10 +35,14 @@ export function ImageTile({
   onHover,
   onAdd,
   addLabel,
+  expressive,
 }: Props) {
   const art = useImage(imageUrl ?? null);
   return (
-    <div className={`${styles.tile} ${size === 'sm' ? styles.sm : styles.md}`} onMouseEnter={onHover}>
+    <div
+      className={`${styles.tile} ${size === 'sm' ? styles.sm : styles.md} ${expressive ? styles.expressive : ''}`}
+      onMouseEnter={onHover}
+    >
       <button type="button" className={styles.main} onClick={onOpen}>
         <span className={`${styles.art} ${circular ? styles.round : ''}`} aria-hidden="true">
           <Artwork src={art} placeholderClassName={styles.ph} lazy />
