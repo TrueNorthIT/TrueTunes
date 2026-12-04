@@ -1853,9 +1853,10 @@ test('REQ-19: equally good twins are chosen by name ascending', () => {
   );
 });
 
-// REQ-19 "needs >= twinMinShared (default 3) else null". Given Ana and Ben sharing only two artists, there is no twin.
+// REQ-19 (revised 2026-12-04: always show the closest match). With the default twinMinShared of 1, a small overlap
+// still makes a twin: Ana and Ben share two artists, so Ben is Ana's twin.
 // Code path: computeWrapped(...).people[].twin.
-test('REQ-19: twin is null when fewer than 3 artists are shared', () => {
+test('REQ-19: the closest match is the twin even when only 2 artists are shared', () => {
   const r = run([
     ...listen(ANA, [
       [NAMES[0], 5],
@@ -1866,12 +1867,31 @@ test('REQ-19: twin is null when fewer than 3 artists are shared', () => {
       [NAMES[1], 5],
     ]),
   ]);
-  assert.equal(person(r, ANA).twin, null, 'Expected no twin: only 2 artists in common');
+  assert.deepEqual(
+    person(r, ANA).twin,
+    { userId: BEN, sharedArtists: [NAMES[0], NAMES[1]] },
+    'Expected Ben as twin: 2 artists in common is enough by default'
+  );
 });
 
-// REQ-19 "twinMinShared" option. Given the same two artists shared and twinMinShared 2, Ben is Ana's twin.
+// REQ-19: with no artist in common there is no twin, so the card is skipped.
+test('REQ-19: twin is null when no artist is shared', () => {
+  const r = run([
+    ...listen(ANA, [
+      [NAMES[0], 5],
+      [NAMES[1], 5],
+    ]),
+    ...listen(BEN, [
+      [NAMES[2], 5],
+      [NAMES[3], 5],
+    ]),
+  ]);
+  assert.equal(person(r, ANA).twin, null, 'Expected no twin: nothing in common');
+});
+
+// REQ-19 "twinMinShared" option. Given two artists shared and twinMinShared 3, there is no twin.
 // Code path: computeWrapped(opts.twinMinShared).people[].twin.
-test('REQ-19: twinMinShared lowers the number of shared artists needed', () => {
+test('REQ-19: twinMinShared raises the number of shared artists needed', () => {
   const r = run(
     [
       ...listen(ANA, [
@@ -1883,18 +1903,14 @@ test('REQ-19: twinMinShared lowers the number of shared artists needed', () => {
         [NAMES[1], 5],
       ]),
     ],
-    { twinMinShared: 2 }
+    { twinMinShared: 3 }
   );
-  assert.deepEqual(
-    person(r, ANA).twin,
-    { userId: BEN, sharedArtists: [NAMES[0], NAMES[1]] },
-    'Expected Ben as twin with 2 shared artists when twinMinShared is 2'
-  );
+  assert.equal(person(r, ANA).twin, null, 'Expected no twin with only 2 shared when twinMinShared is 3');
 });
 
 // REQ-19 "top-10 artists". Ana's top 10 are NAMES[0..9] (2 queues each); her NAMES[10] and NAMES[11] (1 each) fall
 // outside it. Ben listens to NAMES[0], NAMES[1], NAMES[10], NAMES[11] heavily, so only two of Ana's top-10 artists
-// are shared and there is no twin, even though four artists overlap overall.
+// are shared: Ben is her twin with those two, not with all four that overlap overall.
 // Code path: computeWrapped(...).people[].twin.
 test("REQ-19: only the artists in each person's top 10 are compared", () => {
   const ana = listen(ANA, [...NAMES.slice(0, 10).map((a): [string, number] => [a, 2]), [NAMES[10], 1], [NAMES[11], 1]]);
@@ -1904,10 +1920,10 @@ test("REQ-19: only the artists in each person's top 10 are compared", () => {
     [NAMES[10], 3],
     [NAMES[11], 3],
   ]);
-  assert.equal(
+  assert.deepEqual(
     person(run([...ana, ...ben]), ANA).twin,
-    null,
-    "Expected no twin: only 2 of Ana's top-10 artists are shared"
+    { userId: BEN, sharedArtists: [NAMES[0], NAMES[1]] },
+    "Expected Ben as twin sharing only the 2 artists inside Ana's top 10"
   );
 });
 

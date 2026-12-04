@@ -37,7 +37,7 @@ export interface WrappedOptions {
   minQueues?: number;
   /** An artist counts as "introduced" from this many queues by others. Default 10. */
   introducedMin?: number;
-  /** A queue twin needs at least this many shared top-10 artists. Default 3. */
+  /** A queue twin needs at least this many shared top-10 artists. Default 1: the closest match is always shown. */
   twinMinShared?: number;
   /** Cut-off, epoch ms: events at or after this instant are ignored everywhere,
    *  as if outside the year. Wrapped 2026 uses 2026-12-01T00:00 London
@@ -746,7 +746,7 @@ export function computeWrapped(
 ): WrappedResult {
   const minQueues = opts.minQueues ?? 10;
   const introducedMin = opts.introducedMin ?? 10;
-  const twinMinShared = opts.twinMinShared ?? 3;
+  const twinMinShared = opts.twinMinShared ?? 1;
   const cutoffMs = opts.cutoffMs ?? null;
 
   // The window: the London calendar year, shortened by the cut-off when there is one.

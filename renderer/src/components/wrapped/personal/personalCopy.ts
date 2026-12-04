@@ -184,6 +184,18 @@ export function monthsSub(seed: string): string {
 }
 
 export function twinSub(seed: string, name: string, shared: number): string {
+  // A small overlap is still the closest match, so say so honestly rather than claiming identical taste.
+  if (shared <= 2) {
+    const what = shared === 1 ? 'one artist' : 'two artists';
+    return pick(
+      [
+        `Not a perfect match, but ${name} is the closest: you have ${what} in common.`,
+        `HR searched the whole building. ${name} is the nearest thing to your taste, with ${what} in common.`,
+        `You and ${name} agree on ${what}. In this office, that counts as a friendship.`,
+      ],
+      seed
+    );
+  }
   return pick(
     [
       `${name} queues a lot like you. Somewhere, a speaker is very confused about which of you is which.`,
