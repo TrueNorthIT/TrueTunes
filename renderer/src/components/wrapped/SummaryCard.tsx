@@ -1,25 +1,38 @@
 import type { ReactNode } from 'react';
 import type { SummaryModel } from './cardTypes';
-import { ITEM_SEP, ordinal } from './export/receiptLayout';
-import { CardShell } from './primitives/CardShell';
+import { ITEM_SEP, ordinal } from './export/fileLayout';
+import { filedLine } from './file/fileCopy';
+import { Decor } from './file/Decor';
+import { Field, FieldGrid } from './file/RecordForm';
+import { FileStamp } from './file/FileStamp';
+import { Folder } from './file/Folder';
+import { PersonAvatar } from './primitives/PersonAvatar';
+import { percentLabel } from './primitives/format';
 import { useReducedMotion } from './primitives/useReducedMotion';
 import p from './primitives/primitives.module.css';
-import { Receipt, ReceiptBarcode, ReceiptLine, ReceiptNote, ReceiptRule, ReceiptTitle } from './retro';
-import { SHARE_NOTE, SUMMARY_TITLE } from './wrappedCopy';
+import { SHARE_NOTE } from './wrappedCopy';
 import styles from './summary.module.css';
 
 /** One item on one line, cut with an ellipsis rather than wrapped (the PNG does the same). */
-function ItemText({ text }: { text: string }) {
+function Lines({ label, items }: { label: string; items: string[] }) {
+  if (items.length === 0) return null;
   return (
-    <span className={styles.item} title={text}>
-      {text}
-    </span>
+    <div className={styles.list}>
+      <h3 className={styles.listLabel}>{label}</h3>
+      <ol className={styles.items}>
+        {items.map((text) => (
+          <li key={text} className={styles.item} title={text}>
+            {text}
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 
 /**
- * The final card: the viewer's year as a printed till receipt, the same lines the downloaded PNG prints.
- * `download` is the slot for the export button, which sits under the receipt.
+ * The final card: the viewer's year as the closed personnel file, the same content the downloaded PNG draws.
+ * `download` is the slot for the export button, which sits under the file.
  */
 export function SummaryCard({
   model,
@@ -31,57 +44,47 @@ export function SummaryCard({
   active?: boolean;
 }) {
   const reducedMotion = useReducedMotion();
-  const tracks = model.topTracks.slice(0, 3);
-  const artists = model.topArtists.slice(0, 3);
-  let n = 0;
-  const next = () => n++;
+  const tracks = model.topTracks.slice(0, 3).map((t, i) => `${i + 1}. ${t.title}${ITEM_SEP}${t.artist}`);
+  const artists = model.topArtists.slice(0, 3).map((a, i) => `${i + 1}. ${a.name}`);
+  const hasShare = model.share != null;
   return (
-    <CardShell kicker={SUMMARY_TITLE.kicker} heading={SUMMARY_TITLE.heading} centered>
-      <div className={styles.wrap} data-testid="wrapped-summary">
-        <Receipt active={active} reducedMotion={reducedMotion}>
-          <ReceiptTitle>TRUETUNES WRAPPED {model.year}</ReceiptTitle>
-          {model.period && <ReceiptNote>{model.period}</ReceiptNote>}
-          <ReceiptNote>CASHIER: {model.name.toUpperCase()}</ReceiptNote>
-          <ReceiptRule />
-          <ReceiptLine index={next()} leader label="QUEUES" value={model.queues.toLocaleString('en-GB')} />
-          <ReceiptLine
-            index={next()}
-            leader
-            label="RANK"
-            value={`${ordinal(model.rank)} of ${model.of.toLocaleString('en-GB')}`}
-          />
-          {model.labelTitle && <ReceiptLine index={next()} leader label="LABEL" value={model.labelTitle} />}
-          {tracks.length > 0 && (
-            <>
-              <ReceiptRule />
-              <ReceiptLine index={next()} label="TOP TRACKS" value="" strong />
-              {tracks.map((t, i) => (
-                <ReceiptLine
-                  key={`${t.title}-${t.artist}`}
-                  index={next()}
-                  label={<ItemText text={`${i + 1}. ${t.title}${ITEM_SEP}${t.artist}`} />}
-                  value=""
-                />
-              ))}
-            </>
-          )}
-          {artists.length > 0 && (
-            <>
-              <ReceiptLine index={next()} label="TOP ARTISTS" value="" strong />
-              {artists.map((a, i) => (
-                <ReceiptLine key={a.name} index={next()} label={<ItemText text={`${i + 1}. ${a.name}`} />} value="" />
-              ))}
-            </>
-          )}
-          <ReceiptRule />
-          <ReceiptLine index={next()} label="TOTAL" value={model.tagline} strong />
-          <ReceiptBarcode />
-          <ReceiptNote>Printed on recycled tunes</ReceiptNote>
-          <ReceiptNote>No refunds</ReceiptNote>
-        </Receipt>
-        {download}
-        <p className={p.note}>{SHARE_NOTE}</p>
-      </div>
-    </CardShell>
+    <div className={styles.wrap} data-testid="wrapped-summary">
+      <Folder tab={`Personnel file · ${model.year}`} className={styles.folder} decor={['clip']}>
+        <div className={styles.slip}>
+          <Decor kinds={['ring', 'reviewed']} />
+          <div className={styles.slipBody}>
+            <div className={styles.head}>
+              <PersonAvatar name={model.name} className={styles.avatar} />
+              <div className={styles.who}>
+                <h2 className={styles.name}>{model.name}</h2>
+                {model.period && <p className={styles.period}>{model.period}</p>}
+              </div>
+              {model.labelTitle && (
+                <FileStamp animate={active && !reducedMotion} tilt={6} className={styles.stamp}>
+                  {model.labelTitle}
+                </FileStamp>
+              )}
+            </div>
+            <FieldGrid columns={hasShare ? 3 : 2} className={styles.figures}>
+              <Field size="xl" label="Songs queued" value={model.queues.toLocaleString('en-GB')} />
+              {hasShare && <Field size="xl" label="Share of the office" value={percentLabel(model.share! / 100)} />}
+              <Field
+                size="xl"
+                label="League position"
+                value={`${ordinal(model.rank)} of ${model.of.toLocaleString('en-GB')}`}
+              />
+            </FieldGrid>
+            <div className={styles.cols}>
+              <Lines label="Top tracks" items={tracks} />
+              <Lines label="Top artists" items={artists} />
+            </div>
+            <p className={styles.tagline}>“{model.tagline}”</p>
+            <p className={styles.filed}>{filedLine(model.year)}</p>
+          </div>
+        </div>
+      </Folder>
+      {download}
+      <p className={p.note}>{SHARE_NOTE}</p>
+    </div>
   );
 }

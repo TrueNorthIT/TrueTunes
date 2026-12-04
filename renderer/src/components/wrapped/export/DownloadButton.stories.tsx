@@ -10,6 +10,7 @@ const model: SummaryModel = {
   year: 2026,
   name: 'Alex Example',
   queues: 412,
+  share: 15,
   rank: 3,
   of: 38,
   topTracks: [
@@ -61,7 +62,7 @@ export const RealExport: Story = {
   },
 };
 
-/** A very long name and a long track title: everything is cut to fit the receipt. */
+/** A very long name and a long track title: everything is shrunk or cut to fit the file cover. */
 export const RealExportLongName: Story = {
   args: {
     ...RealExport.args,

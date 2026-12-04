@@ -6,7 +6,6 @@ import { StoryFrame } from '../storyFrame';
 import { SummaryCard } from '../SummaryCard';
 import { summaryModel } from '../WrappedPanel';
 import { buildPersonalCards } from './buildPersonalCards';
-import { PersonTitleCard } from './PersonalCards';
 
 const data = wrapped();
 const base = data.people[0];
@@ -159,39 +158,12 @@ export const QueuedleNotPlayed: Story = { args: { id: 'me-queuedle', me: { ...ba
 
 export const NotEnoughQueues: Story = { args: { id: 'me-not-enough', me: null } };
 
-/** The "Your 2026" lanyard card. */
-function TitleStory({ name }: { name: string }) {
-  const reducedMotion = useReducedMotion();
-  return (
-    <StoryFrame section="me">
-      <PersonTitleCard
-        name={name}
-        year={2026}
-        seed="story"
-        active
-        reducedMotion={reducedMotion}
-        kicker="Now it gets personal"
-        heading="Your 2026"
-        sub="Right. Let us talk about you."
-      />
-    </StoryFrame>
-  );
-}
-export const Lanyard: StoryObj<typeof TitleStory> = {
-  render: (a) => <TitleStory {...a} />,
-  args: { name: 'Tamsin Okoro-Vale' },
-};
-export const LanyardLongName: StoryObj<typeof TitleStory> = {
-  render: (a) => <TitleStory {...a} />,
-  args: { name: 'Fergus Westlake-Montgomery the Third of Leeds' },
-};
-
-/** The summary receipt, with a stand-in for the download button. */
+/** The closed personnel file, with a stand-in for the download button. */
 function SummaryStory({ me: person }: { me: PersonWrapped }) {
   const model = summaryModel(person, 2026, 'April to November 2026');
   return (
     <StoryFrame section="me">
-      <SummaryCard model={model} download={<button type="button">Download your receipt</button>} />
+      <SummaryCard model={model} download={<button type="button">Download your file</button>} />
     </StoryFrame>
   );
 }
@@ -206,4 +178,22 @@ export const TotalsRealDataFirstOf120: Story = {
 };
 export const TotalsSixDigits: Story = {
   args: { me: { ...base, queues: 123456, trackQueues: 120000, rank: 115, of: 120, share: 0.31 } },
+};
+
+export const Chart: Story = { args: { id: 'me-queues-by-month' } };
+export const TwinTwoShared: Story = {
+  args: {
+    id: 'me-twin',
+    me: {
+      ...base,
+      twin: { userId: 'Tamsin Okoro-Vale', sharedArtists: base.topArtists.slice(0, 2).map((a) => a.artist) },
+    },
+  },
+};
+export const TopArtistsFewer: Story = {
+  args: { id: 'me-top-artists', me: { ...base, topArtists: base.topArtists.slice(0, 4) } },
+};
+export const NotEnoughQueuesUnknownThreshold: Story = { args: { id: 'me-not-enough', me: null } };
+export const LabelBeforeStamp: Story = {
+  args: { id: 'me-label', me: { ...base, label: 'explorer', variety: 0.74 }, active: false },
 };

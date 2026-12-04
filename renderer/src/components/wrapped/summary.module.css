@@ -1,18 +1,128 @@
-/* The summary card: a till receipt (the paper is retro/Receipt), with the download button under it. */
+/* The summary card: the closed personnel file (a manila folder holding a record slip), with the download button under it.
+   Hierarchy: the name, then three big figures, then the lists; codes and the filing line are small and light. */
 .wrap {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.6em;
+  gap: 0.8em;
+  width: min(var(--wrapped-shell-w, 40em), 100%);
+  margin: 0 auto;
+  padding-top: 2.4em;
+}
+.folder {
   width: 100%;
+}
+.slip {
+  position: relative;
+  padding: 0.9em 1em;
+  border: 2px solid var(--wrapped-file-ink);
+  background: var(--wrapped-file-card);
+  color: var(--wrapped-file-ink);
+  text-align: left;
+}
+.slipBody {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+}
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  color: var(--wrapped-file-card);
+  font-size: var(--fs-title);
+  font-weight: 700;
+  width: 3em;
+  height: 3em;
+  border: 2px solid var(--wrapped-file-ink);
+}
+.who {
+  flex: 1;
+  min-width: 0;
+}
+.name {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--wrapped-file-serif);
+  font-size: var(--fs-display-sm);
+  font-weight: 700;
+  line-height: 1.1;
+}
+.period {
+  margin: 0.1em 0 0;
+  color: var(--wrapped-file-mute);
+  font-size: var(--fs-label);
+}
+.stamp {
+  flex: none;
+  max-width: 45%;
+  font-size: var(--fs-title-card);
+  padding: 0.2em 0.5em;
+  border-width: 3px;
+}
+.figures {
+  margin: 0;
+}
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.4em;
+}
+@container (max-width: 560px) {
+  .cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .head {
+    flex-wrap: wrap;
+  }
+  .stamp {
+    max-width: calc(100% - 3.7em);
+    margin: 0.5em 0 0.3em 3.7em;
+  }
+}
+.list {
+  min-width: 0;
+}
+.listLabel {
+  margin: 0;
+  color: var(--wrapped-file-mute);
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.items {
+  margin: 0.1em 0 0;
+  padding: 0;
+  list-style: none;
 }
 /* One item per line, cut with an ellipsis (the PNG cuts the same way). */
 .item {
-  display: block;
-  min-width: 0;
   overflow: hidden;
-  font-weight: 900;
-  text-align: left;
+  font-size: var(--fs-title-card);
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.tagline {
+  margin: 0.2em 0 0;
+  font-family: var(--wrapped-file-serif);
+  font-size: var(--fs-title-card);
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.filed {
+  margin: 0;
+  color: var(--wrapped-file-mute);
+  font-size: var(--fs-small);
 }

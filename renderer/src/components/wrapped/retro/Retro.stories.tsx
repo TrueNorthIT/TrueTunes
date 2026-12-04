@@ -3,11 +3,8 @@ import { StoryFrame } from '../storyFrame';
 import {
   BoardRow,
   DepartureBoard,
-  IdBadge,
-  Lanyard,
   Laminated,
   LedCounter,
-  MemoEnvelope,
   Noticeboard,
   Plate,
   PostIt,
@@ -40,12 +37,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const nightFrame = (Story: () => React.ReactElement) => (
-  <StoryFrame section="me">
-    <Story />
-  </StoryFrame>
-);
-
 const receipt = (
   <Receipt {...still}>
     <ReceiptTitle>TrueTunes Plc</ReceiptTitle>
@@ -61,7 +52,6 @@ const receipt = (
 );
 
 export const ReceiptOffice: Story = { render: () => receipt };
-export const ReceiptAfterHours: Story = { decorators: [nightFrame], render: () => receipt };
 
 export const PostIts: Story = {
   render: () => (
@@ -126,35 +116,5 @@ export const PlateWithSticker: Story = {
     <Plate sticker="Hello my name is">
       <strong>The office&apos;s 2026</strong>
     </Plate>
-  ),
-};
-
-export const LanyardBadge: Story = {
-  decorators: [nightFrame],
-  render: () => (
-    <Lanyard {...still}>
-      <IdBadge band="Staff" initials="WC">
-        <p>Wren Calloway</p>
-      </IdBadge>
-    </Lanyard>
-  ),
-};
-
-export const MemoOpen: Story = {
-  decorators: [nightFrame],
-  render: () => (
-    <MemoEnvelope reducedMotion meta="To: Wren / Re: your year">
-      <p>You have been promoted to Chief Queue Officer.</p>
-    </MemoEnvelope>
-  ),
-};
-
-/** Motion allowed: the sealed envelope waits for a tap. */
-export const MemoSealed: Story = {
-  decorators: [nightFrame],
-  render: () => (
-    <MemoEnvelope reducedMotion={false} prompt="Open internal mail">
-      <p>You have been promoted to Chief Queue Officer.</p>
-    </MemoEnvelope>
   ),
 };

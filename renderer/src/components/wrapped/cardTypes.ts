@@ -57,6 +57,8 @@ export interface SummaryModel {
   year: number;
   name: string;
   queues: number;
+  /** Percent of the office's queues, 0 to 100; null or absent when unknown. */
+  share?: number | null;
   rank: number;
   of: number;
   /** Up to 3 each. imageUrl is the raw art URL (resolve with fetchImage/getCached from lib/imageCache). */

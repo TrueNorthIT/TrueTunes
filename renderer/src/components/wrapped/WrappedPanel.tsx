@@ -4,19 +4,18 @@ import { useNavigate } from 'react-router-dom';
 import { useMyWrapped } from '../../hooks/useWrapped';
 import { PillButton } from '../common/PillButton';
 import type { CardSpec, SummaryModel, WrappedContext } from './cardTypes';
+import { CabinetBackdrop } from './file/CabinetBackdrop';
+import { PersonnelTitleCard } from './file/PersonnelTitleCard';
 import { DownloadButton } from './export/DownloadButton';
 import { buildOfficeCards } from './office/buildOfficeCards';
 import { QuizAnswers } from './office/quizAnswers';
 import { buildPersonalCards } from './personal/buildPersonalCards';
-import { PersonTitleCard } from './personal/PersonalCards';
 import { labelInfo, personalTagline } from './personal/personalCopy';
-import { pick } from './primitives/copyUtils';
 import { periodLabel } from './primitives/format';
 import { useReducedMotion } from './primitives/useReducedMotion';
 import { NoticeCard, SectionTitleCard } from './SectionCards';
 import { TakeHomeCard } from './playlists/TakeHomeCard';
 import { SummaryCard } from './SummaryCard';
-import { ME_TITLE } from './wrappedCopy';
 import styles from './WrappedPanel.module.css';
 
 export const WRAPPED_YEAR = 2026;
@@ -28,6 +27,7 @@ export function summaryModel(me: PersonWrapped, year: number, period: string | n
     year,
     name: me.userId,
     queues: me.queues,
+    share: me.share * 100,
     rank: me.rank,
     of: me.of,
     topTracks: me.topTracks.slice(0, 3).map((t) => ({ title: t.trackName, artist: t.artist, imageUrl: t.imageUrl })),
@@ -75,17 +75,7 @@ export function buildAllCards(args: {
       id: 'me-title',
       section: 'me',
       label: `Your ${year}`,
-      render: (p) => (
-        <PersonTitleCard
-          {...p}
-          name={me.userId}
-          year={year}
-          seed={`${ctx.seed}:me-title`}
-          kicker={ME_TITLE.kicker}
-          heading={ME_TITLE.heading.replace('2026', String(year))}
-          sub={pick(ME_TITLE.lines, ctx.seed)}
-        />
-      ),
+      render: (p) => <PersonnelTitleCard {...p} name={me.userId} year={year} period={since} />,
     });
   }
   cards.push(...buildPersonalCards(me, office, ctx));
@@ -199,7 +189,11 @@ export function WrappedPanel({ year = WRAPPED_YEAR }: { year?: number }) {
       aria-label={`TrueTunes Wrapped ${year}`}
       tabIndex={-1}
     >
-      <div key={section} className={styles.backdrop} aria-hidden="true" />
+      {section === 'me' ? (
+        <CabinetBackdrop key={section} />
+      ) : (
+        <div key={section} className={styles.backdrop} aria-hidden="true" />
+      )}
       <div className={styles.top}>
         {cards.length > 0 && (
           <ol className={styles.segments} aria-hidden="true">
