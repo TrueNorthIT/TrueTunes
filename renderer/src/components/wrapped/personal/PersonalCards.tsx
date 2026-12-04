@@ -268,8 +268,8 @@ export function TwinCard({
   return (
     <CardShell
       centered
-      kicker="Your queue twin"
-      heading="Your work spouse"
+      kicker="Your closest match"
+      heading="Your queue twin"
       sub={twinSub(seed, twin.userId, twin.sharedArtists.length)}
     >
       <RecordCard code="Colleague file" decor={['staple', 'reviewed']} animate={active && !reducedMotion}>
@@ -282,7 +282,7 @@ export function TwinCard({
           <div className={styles.person}>
             <PersonAvatar name={twin.userId} className={styles.avatar} />
             <span className={styles.personName}>{twin.userId}</span>
-            <span className={styles.personRole}>Work spouse</span>
+            <span className={styles.personRole}>Queue twin</span>
           </div>
         </div>
         <p className={styles.listLabel}>Artists you both queue</p>

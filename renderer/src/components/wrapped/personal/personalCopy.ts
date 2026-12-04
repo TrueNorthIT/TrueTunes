@@ -201,7 +201,7 @@ export function twinSub(seed: string, name: string, shared: number): string {
       `${name} queues a lot like you. Somewhere, a speaker is very confused about which of you is which.`,
       `You and ${name} share ${shared} of your top artists. Go for a coffee, you'll get on.`,
       `Separated at birth, reunited by the aux cord. Say hello to ${name}.`,
-      `${name} is your work spouse: same taste, same snacks, probably the same mug.`,
+      `${name} is your queue twin: same taste, same snacks, probably the same mug.`,
     ],
     seed
   );
