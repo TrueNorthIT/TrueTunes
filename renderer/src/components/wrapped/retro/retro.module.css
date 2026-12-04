@@ -89,17 +89,33 @@
     transparent 11px 12px
   );
 }
+/* The printer feeds the paper out in two smooth pushes with a short settle between them: eased on the compositor (transform and opacity), no stepped frames. */
 .receiptAnim {
-  animation: receiptSlide 1.3s steps(9) backwards;
+  animation: receiptSlide 1.3s cubic-bezier(0.3, 0.1, 0.25, 1) backwards;
 }
 .lineAnim {
-  animation: lineIn 0.35s steps(4) backwards;
+  animation: lineIn 0.4s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
   animation-delay: calc(0.2s + var(--i, 0) * 0.14s);
 }
 @keyframes receiptSlide {
   0% {
     opacity: 0;
     transform: translateY(-6em);
+  }
+  12% {
+    opacity: 1;
+  }
+  45% {
+    transform: translateY(-2.4em);
+  }
+  55% {
+    transform: translateY(-2.1em);
+  }
+  88% {
+    transform: translateY(0.12em);
+  }
+  100% {
+    transform: none;
   }
 }
 @keyframes lineIn {
@@ -264,6 +280,7 @@
 }
 .flapChar {
   display: inline-block;
+  overflow: hidden; /* while rolling, only the glyph in the window shows */
   flex: none; /* a tile never shrinks below its glyph, so tiles cannot overlap; a long word wraps instead */
   width: 0.74em;
   height: 1.28em;
@@ -287,13 +304,28 @@
   flex: none;
   width: 0.4em;
 }
-.flapTick {
-  animation: flapTick 0.12s steps(2) backwards;
+/* A tile rolls a short strip of glyphs past its window and clacks onto the right one. It is one CSS transform per tile (--n glyphs, --k its place in the word),
+   so React renders the word once and the compositor does the rest. Resting state is the last glyph; the animation only supplies the way there. */
+.flapWin {
+  display: block;
+  height: 1.28em;
+  overflow: hidden; /* a plain rectangle, not the rounded tile, so the clip stays a cheap scissor while a tile rolls */
 }
-@keyframes flapTick {
+.flapRoll {
+  display: block;
+  transform: translateY(calc((1 - var(--n, 1)) * 1.28em));
+  animation: flapRoll 0.62s cubic-bezier(0.35, 0.05, 0.2, 1) calc(0.08s + var(--k, 0) * 0.07s) backwards;
+}
+.flapRoll > span {
+  display: block;
+  height: 1.28em;
+}
+@keyframes flapRoll {
   0% {
-    opacity: 0.4;
-    transform: scaleY(0.2);
+    transform: translateY(0);
+  }
+  88% {
+    transform: translateY(calc((1 - var(--n, 1)) * 1.28em - 0.1em));
   }
 }
 .board {
@@ -783,7 +815,7 @@
   .lanyardAnim,
   .envelopeWobble,
   .memoIn,
-  .flapTick,
+  .flapRoll,
   .sweepGo {
     animation: none;
   }

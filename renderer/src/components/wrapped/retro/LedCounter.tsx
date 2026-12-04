@@ -1,8 +1,30 @@
-import { Fragment, type CSSProperties } from 'react';
+import { Fragment, memo, type CSSProperties } from 'react';
 import { useCountUp } from '../primitives/useCountUp';
 import { formatCount } from '../primitives/format';
 import { COMMA_PATH, COMMA_VIEWBOX, DIGIT_VIEWBOX, SEGMENTS, SEGMENT_PATHS, digitSegments } from './sevenSegment';
 import styles from './retro.module.css';
+
+/** One digit cell: the unlit ghost and, when `digit` is set, its lit segments. Memoised, so a count-up redraws only the cells whose digit changed. */
+const LedDigit = memo(function LedDigit({ digit }: { digit: string | null }) {
+  return (
+    <svg className={styles.ledCell} viewBox={`0 0 ${DIGIT_VIEWBOX.width} ${DIGIT_VIEWBOX.height}`} focusable="false">
+      <g transform="translate(0.84 0) skewX(-6)">
+        <g className={styles.ledGhost}>
+          {SEGMENTS.map((seg) => (
+            <path key={seg} d={SEGMENT_PATHS[seg]} />
+          ))}
+        </g>
+        {digit !== null && (
+          <g className={styles.ledLit}>
+            {digitSegments(digit).map((seg) => (
+              <path key={seg} d={SEGMENT_PATHS[seg]} />
+            ))}
+          </g>
+        )}
+      </g>
+    </svg>
+  );
+});
 
 /** A vending-machine panel: lit amber digits over unlit ghosts, counting up. */
 export function LedCounter({
@@ -38,26 +60,7 @@ export function LedCounter({
             const isLit = i >= offset;
             return (
               <Fragment key={i}>
-                <svg
-                  className={styles.ledCell}
-                  viewBox={`0 0 ${DIGIT_VIEWBOX.width} ${DIGIT_VIEWBOX.height}`}
-                  focusable="false"
-                >
-                  <g transform="translate(0.84 0) skewX(-6)">
-                    <g className={styles.ledGhost}>
-                      {SEGMENTS.map((seg) => (
-                        <path key={seg} d={SEGMENT_PATHS[seg]} />
-                      ))}
-                    </g>
-                    {isLit && (
-                      <g className={styles.ledLit}>
-                        {digitSegments(lit[i - offset]).map((seg) => (
-                          <path key={seg} d={SEGMENT_PATHS[seg]} />
-                        ))}
-                      </g>
-                    )}
-                  </g>
-                </svg>
+                <LedDigit digit={isLit ? lit[i - offset] : null} />
                 {comma && (
                   <svg
                     className={styles.ledSep}

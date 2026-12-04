@@ -12,9 +12,14 @@ export function useCountUp(value: number, active: boolean, reducedMotion: boolea
     }
     let raf = 0;
     const start = performance.now();
+    let last = -1;
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / durationMs);
-      setShown(Math.round(value * (1 - Math.pow(1 - t, 3))));
+      const next = Math.round(value * (1 - Math.pow(1 - t, 3)));
+      if (next !== last) {
+        last = next; // only a changed integer re-renders
+        setShown(next);
+      }
       if (t < 1) raf = requestAnimationFrame(tick);
     };
     setShown(0);

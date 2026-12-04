@@ -341,7 +341,7 @@
   border: 1px solid var(--wrapped-paper-ink);
   background: var(--wrapped-paper);
   transform-origin: 50% 0;
-  animation: pageFlip 0.5s steps(4) calc(0.2s + var(--i, 0) * 0.12s) backwards;
+  animation: pageFlip 0.6s cubic-bezier(0.25, 0.8, 0.35, 1) calc(0.2s + var(--i, 0) * 0.12s) backwards;
 }
 .monthTop {
   background: var(--wrapped-postit);
@@ -375,6 +375,15 @@
   0% {
     opacity: 0;
     transform: perspective(30em) rotateX(-90deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  70% {
+    transform: perspective(30em) rotateX(9deg);
+  }
+  100% {
+    transform: perspective(30em) rotateX(0deg);
   }
 }
 
