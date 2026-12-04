@@ -246,17 +246,11 @@
 
 /* ── Busiest time: the booking sheet ── */
 .sheet {
-  width: min(100%, 26em);
+  width: min(100%, 28em);
   margin-bottom: 0.8em;
-  padding: 0.8em 1em 1.5em;
+  /* Room under the last row for the stamp, so it stays on the sheet and clear of the caption below. */
+  padding: 0.8em 1em 3.6em;
   text-align: left;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent 2.3em,
-    rgba(var(--wrapped-shadow), 0.18) 2.3em,
-    rgba(var(--wrapped-shadow), 0.18) calc(2.3em + 1px)
-  );
 }
 .sheetHead {
   margin: 0 0 0.5em;
@@ -264,15 +258,21 @@
   background: var(--wrapped-petrol);
   color: var(--wrapped-paper);
   font-family: var(--wrapped-sign);
-  font-size: var(--fs-label);
+  font-size: var(--fs-small);
   font-weight: 900;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
+@media (width <= 600px) {
+  .sheetHead {
+    white-space: normal;
+  }
+}
+/* The ruled lines are each row's bottom border, so a rule is always under its row whatever its height. */
 .sheetRows {
   display: flex;
   flex-direction: column;
-  gap: 0.5em;
   margin: 0;
 }
 .sheetRows > div {
@@ -280,6 +280,8 @@
   grid-template-columns: 6em minmax(0, 1fr);
   gap: 0.6em;
   align-items: center;
+  padding: 0.4em 0;
+  border-bottom: 1px solid rgba(var(--wrapped-shadow), 0.3);
 }
 .sheetRows dt {
   font-family: var(--wrapped-mono);
@@ -299,8 +301,8 @@
 }
 .sheetStamp {
   position: absolute;
-  right: 0.6em;
-  bottom: -0.8em;
+  right: 0.8em;
+  bottom: 0.7em;
 }
 
 /* ── Months: the wall planner ── */
@@ -339,7 +341,7 @@
   border: 1px solid var(--wrapped-paper-ink);
   background: var(--wrapped-paper);
   transform-origin: 50% 0;
-  animation: pageFlip 0.5s steps(4) calc(0.2s + var(--i, 0) * 0.12s) backwards;
+  animation: pageFlip 0.6s cubic-bezier(0.25, 0.8, 0.35, 1) calc(0.2s + var(--i, 0) * 0.12s) backwards;
 }
 .monthTop {
   background: var(--wrapped-postit);
@@ -373,6 +375,15 @@
   0% {
     opacity: 0;
     transform: perspective(30em) rotateX(-90deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  70% {
+    transform: perspective(30em) rotateX(9deg);
+  }
+  100% {
+    transform: perspective(30em) rotateX(0deg);
   }
 }
 

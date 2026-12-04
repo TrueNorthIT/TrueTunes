@@ -1,25 +1,82 @@
+/* Home's door into Wrapped: a printed memo strip using the Wrapped tokens and retro kit (DESIGN.md, Wrapped exception). */
 .banner {
+  --focus-color: var(--wrapped-paper-ink);
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1em;
+  gap: 0.8em 1.2em;
   flex-wrap: wrap;
-  padding: 0.8em 0.8em 0.8em 1.4em;
-  border-radius: var(--r-art-card);
-  background: var(--surface);
+  padding: 1.1em 1.2em;
+  /* The same gap as Home's other blocks (.hero, .band), so it never sits flush on the Now playing card. */
+  margin-bottom: 1.4em;
+  border-radius: var(--r-xs);
+  background: var(--wrapped-paper);
+  color: var(--wrapped-paper-ink);
+  font-family: var(--wrapped-mono);
+  box-shadow: var(--wrapped-lift-sm);
 }
-.text {
+/* The torn edge: a zig-zag of paper hung under the strip (as on the receipts). */
+.banner::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 0.5em;
+  background:
+    linear-gradient(135deg, var(--wrapped-paper) 50%, transparent 50%) 0 0 / 0.8em 0.5em repeat-x,
+    linear-gradient(225deg, var(--wrapped-paper) 50%, transparent 50%) 0 0 / 0.8em 0.5em repeat-x;
+}
+.flap {
+  flex: none;
+}
+.memo {
   display: flex;
+  flex: 1 1 14em;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
-.label {
+.to {
+  overflow: hidden;
   font-size: var(--fs-small);
-  font-weight: 600;
-  color: var(--text-3);
-}
-.title {
-  font-size: var(--fs-title-card);
   font-weight: 700;
-  color: var(--text);
+  letter-spacing: 0.06em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.re {
+  font-size: var(--fs-label);
+  font-weight: 700;
+}
+.stamp {
+  flex: none;
+  padding: 0.2em 0.45em;
+  border-width: 2px;
+  font-size: var(--fs-small);
+  transform: rotate(-6deg);
+}
+.button {
+  flex: none;
+  padding: 0.55em 1.1em;
+  border: none;
+  border-radius: var(--r-xs);
+  background: var(--wrapped-ink);
+  color: var(--wrapped-paper);
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.button:hover {
+  background: var(--wrapped-stamp-ok);
+}
+@media (width <= 600px) {
+  .button {
+    flex: 1 1 100%;
+  }
 }

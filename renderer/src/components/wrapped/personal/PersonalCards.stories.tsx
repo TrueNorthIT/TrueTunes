@@ -194,3 +194,11 @@ export const SummaryReceipt: StoryObj<typeof SummaryStory> = {
   render: (a) => <SummaryStory {...a} />,
   args: { me: { ...base, label: 'explorer', rank: 3, of: 41 } },
 };
+
+export const TotalsFiveDigits: Story = { args: { me: { ...base, queues: 2603, rank: 1, of: 120, share: 0.16 } } };
+export const TotalsRealDataFirstOf120: Story = {
+  args: { me: { ...base, queues: 16363, trackQueues: 16000, rank: 1, of: 120, share: 0.21 } },
+};
+export const TotalsSixDigits: Story = {
+  args: { me: { ...base, queues: 123456, trackQueues: 120000, rank: 115, of: 120, share: 0.31 } },
+};

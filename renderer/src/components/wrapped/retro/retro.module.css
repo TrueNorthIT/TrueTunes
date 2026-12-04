@@ -53,7 +53,13 @@
   gap: 0.8em;
   margin: 0;
 }
+.receiptLine > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .receiptLine > :last-child {
+  flex: none;
+  max-width: 60%;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
@@ -83,17 +89,33 @@
     transparent 11px 12px
   );
 }
+/* The printer feeds the paper out in two smooth pushes with a short settle between them: eased on the compositor (transform and opacity), no stepped frames. */
 .receiptAnim {
-  animation: receiptSlide 1.3s steps(9) backwards;
+  animation: receiptSlide 1.3s cubic-bezier(0.3, 0.1, 0.25, 1) backwards;
 }
 .lineAnim {
-  animation: lineIn 0.35s steps(4) backwards;
+  animation: lineIn 0.4s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
   animation-delay: calc(0.2s + var(--i, 0) * 0.14s);
 }
 @keyframes receiptSlide {
   0% {
     opacity: 0;
     transform: translateY(-6em);
+  }
+  12% {
+    opacity: 1;
+  }
+  45% {
+    transform: translateY(-2.4em);
+  }
+  55% {
+    transform: translateY(-2.1em);
+  }
+  88% {
+    transform: translateY(0.12em);
+  }
+  100% {
+    transform: none;
   }
 }
 @keyframes lineIn {
@@ -244,20 +266,23 @@
 /* ---------- Split flap and departures board ---------- */
 .flap {
   display: inline-flex;
-  flex-wrap: nowrap;
-  gap: 2px;
+  flex-wrap: wrap;
+  max-width: 100%;
+  gap: 0.25em; /* em, not px, and wide enough that the rounded tiles read as separate flaps */
   vertical-align: middle;
   font-family: var(--wrapped-mono);
   font-weight: 700;
   font-size: var(--fs-body);
 }
 .flapLg {
-  gap: 4px;
+  gap: 0.15em;
   font-size: var(--fs-display);
 }
 .flapChar {
   display: inline-block;
-  width: 0.68em;
+  overflow: hidden; /* while rolling, only the glyph in the window shows */
+  flex: none; /* a tile never shrinks below its glyph, so tiles cannot overlap; a long word wraps instead */
+  width: 0.74em;
   height: 1.28em;
   border-radius: var(--r-xs);
   background: linear-gradient(var(--wrapped-board) 0 49%, var(--wrapped-ink) 49% 51%, var(--wrapped-board) 51%);
@@ -270,19 +295,37 @@
 }
 .flapRun {
   display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   gap: inherit;
 }
 .flapGap {
   display: inline-block;
+  flex: none;
   width: 0.4em;
 }
-.flapTick {
-  animation: flapTick 0.12s steps(2) backwards;
+/* A tile rolls a short strip of glyphs past its window and clacks onto the right one. It is one CSS transform per tile (--n glyphs, --k its place in the word),
+   so React renders the word once and the compositor does the rest. Resting state is the last glyph; the animation only supplies the way there. */
+.flapWin {
+  display: block;
+  height: 1.28em;
+  overflow: hidden; /* a plain rectangle, not the rounded tile, so the clip stays a cheap scissor while a tile rolls */
 }
-@keyframes flapTick {
+.flapRoll {
+  display: block;
+  transform: translateY(calc((1 - var(--n, 1)) * 1.28em));
+  animation: flapRoll 0.62s cubic-bezier(0.35, 0.05, 0.2, 1) calc(0.08s + var(--k, 0) * 0.07s) backwards;
+}
+.flapRoll > span {
+  display: block;
+  height: 1.28em;
+}
+@keyframes flapRoll {
   0% {
-    opacity: 0.4;
-    transform: scaleY(0.2);
+    transform: translateY(0);
+  }
+  88% {
+    transform: translateY(calc((1 - var(--n, 1)) * 1.28em - 0.1em));
   }
 }
 .board {
@@ -384,7 +427,7 @@
 /* ---------- Vending-machine LED ---------- */
 .vend {
   position: relative;
-  width: min(100%, 24em);
+  width: 100%;
   padding: 0.5em 0.7em 0.7em;
   border: 3px solid var(--wrapped-steel-dark);
   border-radius: var(--r-row);
@@ -401,40 +444,48 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
+/* The panel is the size container: the digits are sized from its width and the number of cells (--span, in em),
+   so any digit count fits, capped at a comfortable maximum. */
 .led {
-  display: flex;
-  justify-content: flex-end;
+  container-type: inline-size;
   padding: 0.2em 0.5em;
   border: 3px inset var(--wrapped-steel-dark);
   border-radius: var(--r-xs);
   background: var(--wrapped-led-back);
+}
+.ledRun {
+  display: flex;
+  justify-content: center;
   font-family: var(--wrapped-mono);
-  font-size: var(--fs-display);
+  /* stylelint-disable-next-line scale-unlimited/declaration-strict-value -- sized from the panel, not the type scale */
+  font-size: min(4.5rem, calc(100cqi / var(--span, 6)));
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
   line-height: 1;
 }
+/* Lit digit and ghost share one geometry: the same seven segments in the same viewBox, so they always coincide. */
 .ledCell {
-  position: relative;
-  display: grid;
-  width: 1.1ch;
+  display: block;
+  flex: none;
+  width: 0.625em;
+  height: 1em;
   margin-inline: 0.04em;
-  text-align: center;
-}
-.ledCell > span {
-  grid-area: 1 / 1;
+  overflow: visible;
 }
 .ledSep {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  width: 0.45ch;
+  display: block;
+  flex: none;
+  width: 0.3em;
+  height: 1em;
 }
 .ledGhost {
-  color: var(--wrapped-led-ghost);
+  fill: var(--wrapped-led-ghost);
 }
+/* The glow is an offset-free blur, so it spreads evenly and cannot move the shape. */
 .ledLit {
-  color: var(--wrapped-led);
-  text-shadow: var(--wrapped-led-glow);
+  fill: var(--wrapped-led);
+  filter: drop-shadow(0 0 0.04em var(--wrapped-led));
 }
 /* ---------- Lanyard and ID badge ---------- */
 .lanyard {
@@ -764,7 +815,7 @@
   .lanyardAnim,
   .envelopeWobble,
   .memoIn,
-  .flapTick,
+  .flapRoll,
   .sweepGo {
     animation: none;
   }

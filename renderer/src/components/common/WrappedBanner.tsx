@@ -1,4 +1,6 @@
-import { PillButton } from './PillButton';
+import { useDisplayName } from '../../hooks/useDisplayName';
+import { SplitFlap, Stamp } from '../wrapped/retro';
+import { useReducedMotion } from '../wrapped/primitives/useReducedMotion';
 import styles from './WrappedBanner.module.css';
 
 interface Props {
@@ -6,19 +8,26 @@ interface Props {
   onOpen: () => void;
 }
 
-/** Home's December banner pointing at the year-in-review. */
+/** Home's December banner: a printed office memo that is the door into the year-in-review (Wrapped kit and tokens). */
 export function WrappedBanner({ year, onOpen }: Props) {
+  const name = useDisplayName();
+  const reducedMotion = useReducedMotion();
   return (
     <section className={styles.banner} aria-label={`TrueTunes Wrapped ${year}`}>
-      <span className={styles.text}>
-        <span className={styles.label}>TrueTunes Wrapped {year}</span>
-        <span className={styles.title}>
-          <span aria-hidden="true">🎁 </span>Your {year} TrueTunes Wrapped is here
-        </span>
+      <SplitFlap
+        className={styles.flap}
+        text={`Wrapped ${year}`}
+        label={`Now boarding: TrueTunes Wrapped ${year}`}
+        reducedMotion={reducedMotion}
+      />
+      <span className={styles.memo}>
+        <span className={styles.to}>MEMO · TO: {name || 'ALL STAFF'}</span>
+        <span className={styles.re}>RE: Your {year} TrueTunes Wrapped is here</span>
       </span>
-      <PillButton variant="primary" onClick={onOpen}>
+      <Stamp className={styles.stamp}>HR approved</Stamp>
+      <button type="button" className={styles.button} onClick={onOpen}>
         See your year
-      </PillButton>
+      </button>
     </section>
   );
 }
