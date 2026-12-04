@@ -218,7 +218,14 @@ function buildApi() {
 
       playlist: (
         playlistId: string,
-        params?: { serviceId?: string; accountId?: string; defaults?: string; muse2?: boolean; count?: number }
+        params?: {
+          serviceId?: string;
+          accountId?: string;
+          defaults?: string;
+          muse2?: boolean;
+          count?: number;
+          offset?: number;
+        }
       ) =>
         call<PlaylistResponse>('browsePlaylist', {
           pathParams: { playlistId, ...defined({ serviceId: params?.serviceId, accountId: params?.accountId }) },
@@ -226,6 +233,7 @@ function buildApi() {
             defaults: params?.defaults,
             muse2: params?.muse2 ? 'true' : undefined,
             count: params?.count?.toString(),
+            offset: params?.offset?.toString(),
           }),
         }),
 

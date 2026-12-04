@@ -167,3 +167,52 @@ describe('error handling', () => {
     await expect(runQueryFn(albumQueryOptions('alb-1', 'gm', 'acc', undefined))).rejects.toThrow('not found');
   });
 });
+
+// ─── Paging ───────────────────────────────────────────────────────────────────
+
+describe('albumQueryOptions — paging', () => {
+  const tracks = (from: number, n: number) =>
+    Array.from({ length: n }, (_, i) => makeTrack(`T${from + i}`, from + i + 1));
+  const run = () => runQueryFn(albumQueryOptions('alb-1', 'gm', 'acc', undefined));
+
+  it('pages a 66-track album when Sonos omits tracks.total', async () => {
+    mockFetch
+      .mockResolvedValueOnce({ data: makeAlbumResponse({ tracks: { items: tracks(0, 50) } }) })
+      .mockResolvedValueOnce({ data: makeAlbumResponse({ tracks: { items: tracks(50, 16) } }) });
+    const result = await run();
+    expect(result.tracks).toHaveLength(66);
+    expect(result.totalTracks).toBe(66);
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+    expect(mockFetch.mock.calls[1][0]).toMatchObject({ query: expect.objectContaining({ offset: '50' }) });
+  });
+
+  it('returns exactly the reported total and stops fetching', async () => {
+    mockFetch
+      .mockResolvedValueOnce({ data: makeAlbumResponse({ tracks: { items: tracks(0, 50), total: 66 } }) })
+      .mockResolvedValueOnce({ data: makeAlbumResponse({ tracks: { items: tracks(50, 16), total: 66 } }) });
+    const result = await run();
+    expect(result.tracks).toHaveLength(66);
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the tracks it has when a later page fails', async () => {
+    mockFetch
+      .mockResolvedValueOnce({ data: makeAlbumResponse({ tracks: { items: tracks(0, 50) } }) })
+      .mockResolvedValueOnce({ error: 'boom', data: null });
+    expect((await run()).tracks).toHaveLength(50);
+  });
+
+  it('throws when the first page fails', async () => {
+    mockFetch.mockResolvedValueOnce({ error: 'boom', data: null });
+    await expect(run()).rejects.toThrow('boom');
+  });
+
+  it('stops at the upper bound when every page comes back full', async () => {
+    mockFetch.mockImplementation(async () => ({
+      data: makeAlbumResponse({ tracks: { items: tracks(0, 50) } }),
+    }));
+    const result = await run();
+    expect(result.tracks).toHaveLength(2000);
+    expect(mockFetch).toHaveBeenCalledTimes(40);
+  });
+});
