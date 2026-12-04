@@ -1,4 +1,4 @@
-import { UserAvatar } from '../../common/UserAvatar';
+import { PersonAvatar } from '../primitives/PersonAvatar';
 import type { CardProps } from '../cardTypes';
 import { ArtThumb } from '../primitives/ArtThumb';
 import { Burst } from '../primitives/Burst';
@@ -18,6 +18,7 @@ import {
   Noticeboard,
   Plate,
   PostIt,
+  wallTilt,
   Stamp,
 } from '../retro';
 import { bestDateLabel, rankLabel } from './personalFormat';
@@ -79,7 +80,11 @@ export function PersonTitleCard({
   return (
     <CardShell centered kicker={kicker} heading={heading} sub={sub}>
       <Lanyard active={active} reducedMotion={reducedMotion}>
-        <IdBadge band="After hours" initials={initialsOf(name)}>
+        <IdBadge
+          band="After hours"
+          initials={initialsOf(name)}
+          photo={<PersonAvatar name={name} className={styles.badgeAvatar} />}
+        >
           <p className={styles.badgeName}>{name}</p>
           <p className={styles.badgeRole}>{BADGE_ROLE}</p>
           <p className={styles.badgeYear}>
@@ -189,7 +194,7 @@ export function TopArtistsCard({ me, seed, active, reducedMotion }: SeedProps & 
           <PostIt
             key={a.artist}
             tone={NOTE_TONES[i % 3]}
-            tilt={i % 2 ? 1.8 : -2.2}
+            tilt={wallTilt(i)}
             animate={active && !reducedMotion}
             index={i}
           >
@@ -322,7 +327,7 @@ export function TwinCard({ twin, seed }: SeedProps & { twin: NonNullable<PersonW
       <div className={primitives.pop}>
         <Plate sticker="Hello, my name is">
           <div className={styles.twin}>
-            <UserAvatar name={twin.userId} className={styles.twinAvatar} />
+            <PersonAvatar name={twin.userId} className={styles.twinAvatar} />
             <span className={styles.twinName}>{twin.userId}</span>
           </div>
         </Plate>

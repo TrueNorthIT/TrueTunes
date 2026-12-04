@@ -96,7 +96,7 @@ export interface SonosAPI {
   trackEvent: (name: string, properties?: Record<string, string>) => Promise<void>;
   fetchPlaylists: (filter: { owner?: string; member?: string }) => Promise<unknown>;
   fetchPlaylist: (id: string) => Promise<unknown>;
-  createPlaylist: (name: string, isPublic: boolean) => Promise<unknown>;
+  createPlaylist: (name: string, isPublic: boolean, tracks?: unknown[]) => Promise<unknown>;
   updatePlaylist: (playlistId: string, patch: { name?: string; isPublic?: boolean }) => Promise<unknown>;
   deletePlaylist: (playlistId: string) => Promise<unknown>;
   addTrackToPlaylist: (playlistId: string, track: unknown) => Promise<unknown>;
@@ -297,7 +297,7 @@ contextBridge.exposeInMainWorld('sonos', {
   installUpdate: () => ipcRenderer.invoke('update:install'),
   fetchPlaylists: (filter) => ipcRenderer.invoke('playlist:list', filter),
   fetchPlaylist: (id) => ipcRenderer.invoke('playlist:get', id),
-  createPlaylist: (name, isPublic) => ipcRenderer.invoke('playlist:create', name, isPublic),
+  createPlaylist: (name, isPublic, tracks) => ipcRenderer.invoke('playlist:create', name, isPublic, tracks),
   updatePlaylist: (playlistId, patch) => ipcRenderer.invoke('playlist:update', playlistId, patch),
   deletePlaylist: (playlistId) => ipcRenderer.invoke('playlist:delete', playlistId),
   addTrackToPlaylist: (playlistId, track) => ipcRenderer.invoke('playlist:addTrack', playlistId, track),

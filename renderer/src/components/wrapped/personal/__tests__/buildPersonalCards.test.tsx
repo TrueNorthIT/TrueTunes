@@ -1,4 +1,6 @@
-import { act, render, screen, fireEvent } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import { act, render as rtlRender, type RenderOptions, screen, fireEvent } from '@testing-library/react';
+import { QueryWrapper } from '../../../../test/queryWrapper';
 import { describe, expect, it, vi } from 'vitest';
 import { SummaryCard } from '../../SummaryCard';
 import { PersonTitleCard } from '../PersonalCards';
@@ -9,6 +11,8 @@ import { ordinal, percentLabel } from '../../primitives/format';
 import { buildPersonalCards } from '../buildPersonalCards';
 import { rankLabel, bestDateLabel } from '../personalFormat';
 import { notEnoughCopy, totalsSub, labelBlurb } from '../personalCopy';
+const render = (ui: ReactElement, options?: Omit<RenderOptions, 'wrapper'>) =>
+  rtlRender(ui, { wrapper: QueryWrapper, ...options });
 
 const data = wrapped();
 const base = data.people[0];
@@ -38,6 +42,7 @@ describe('buildPersonalCards', () => {
       'me-introduced',
       'me-label',
       'me-months',
+      'me-queues-by-month',
       'me-twin',
       'me-queuedle',
     ]);
@@ -54,6 +59,7 @@ describe('buildPersonalCards', () => {
       months: [],
       twin: null,
       queuedle: null,
+      queuesByMonth: [],
     };
     expect(ids(sparse)).toEqual(['me-totals']);
   });
@@ -138,8 +144,8 @@ describe('after-hours props', () => {
     vi.useRealTimers();
   });
 
-  it('shows the lanyard badge with the person name and initials', () => {
-    render(
+  it('shows the lanyard badge with the person name and their avatar (initial when there is no picture)', () => {
+    const { container } = render(
       <PersonTitleCard
         name="Priya Shah"
         year={2026}
@@ -153,7 +159,7 @@ describe('after-hours props', () => {
     );
     expect(screen.getByRole('heading', { name: 'Your 2026' })).toBeInTheDocument();
     expect(screen.getByText('Priya Shah')).toBeInTheDocument();
-    expect(screen.getByText('PS')).toBeInTheDocument();
+    expect(container.querySelector('[style*="--initial"]')).not.toBeNull();
   });
 
   it('prints the summary as a till receipt', () => {

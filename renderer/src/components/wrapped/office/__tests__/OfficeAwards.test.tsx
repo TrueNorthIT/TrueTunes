@@ -1,8 +1,12 @@
-import { render, screen, within } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import { render as rtlRender, type RenderOptions, screen, within } from '@testing-library/react';
+import { QueryWrapper } from '../../../../test/queryWrapper';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { AwardCard, QuizCard, QueuedleCard, awardFigure } from '../OfficeAwards';
 import { AWARDS, type AwardId } from '../../wrappedCopy';
+const render = (ui: ReactElement, options?: Omit<RenderOptions, 'wrapper'>) =>
+  rtlRender(ui, { wrapper: QueryWrapper, ...options });
 
 const ids: AwardId[] = ['earworm', 'earlyBird', 'nightOwl', 'longestTrack', 'shortestTrack', 'mostExplicit'];
 const track = { trackName: 'Example Song', artist: 'Example Artist', imageUrl: null, count: 12 } as RankedTrack;

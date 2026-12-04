@@ -35,7 +35,7 @@ export const loadWrappedData: WrappedLoader = async (connStr, fromMs, toMs) => {
       .container(eventsName)
       .items.query<WrappedEvent>({
         query:
-          'SELECT c.userId, c.eventType, c.uri, c.trackName, c.artist, c.album, c.imageUrl, c.timestamp FROM c ' +
+          'SELECT c.userId, c.eventType, c.uri, c.trackName, c.artist, c.album, c.albumId, c.serviceId, c.accountId, c.imageUrl, c.timestamp FROM c ' +
           'WHERE c.timestamp >= @from AND c.timestamp < @to',
         parameters: range,
       })

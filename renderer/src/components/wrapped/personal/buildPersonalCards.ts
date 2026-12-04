@@ -1,4 +1,6 @@
 import { createElement } from 'react';
+import { MyQueuesByMonthCard } from '../charts/ChartCards';
+import { hasEnoughMonths } from '../charts/chartMath';
 import type { CardSpec, WrappedContext } from '../cardTypes';
 import { periodLabel } from '../primitives/format';
 import {
@@ -17,11 +19,11 @@ import {
 /**
  * The "Your 2026" cards, in order. A card with no data is left out, not returned empty.
  * `me` null (under the threshold, or not signed in) gives exactly one "not enough queues" card.
- * The office is accepted for the contract but the personal cards need nothing from it.
+ * The office is used only by the queues-per-month chart (its months and its line).
  */
 export function buildPersonalCards(
   me: PersonWrapped | null,
-  _office: OfficeWrapped | null,
+  office: OfficeWrapped | null,
   ctx: WrappedContext
 ): CardSpec[] {
   if (!me) {
@@ -70,6 +72,21 @@ export function buildPersonalCards(
   if (months.length > 0)
     add('me-months', 'Your top artist month by month', (p) =>
       createElement(MonthsCard, { ...p, months, seed: s('me-months') })
+    );
+  const officeMonths = office?.queuesByMonth;
+  if (
+    officeMonths &&
+    hasEnoughMonths(officeMonths) &&
+    hasEnoughMonths(me.queuesByMonth) &&
+    me.queuesByMonth.some((m) => m.queues > 0)
+  )
+    add('me-queues-by-month', 'Your queues per month against the office', (p) =>
+      createElement(MyQueuesByMonthCard, {
+        ...p,
+        office: officeMonths,
+        mine: me.queuesByMonth,
+        seed: s('me-queues-by-month'),
+      })
     );
   const twin = me.twin;
   if (twin && twin.sharedArtists.length > 0)

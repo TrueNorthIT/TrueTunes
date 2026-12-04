@@ -499,11 +499,12 @@ test('REQ-5: topTracks counts a track across all people', () => {
   assert.equal(r.office.topTracks[0].count, 5, 'Expected 2 + 3 = 5 queues for the shared track');
 });
 
-// REQ-5 "topArtists top 5 by count". Given six artists queued 6,5,4,3,2,1 times (reverse alphabetical), the top five
-// are listed by count descending.
+// REQ-5 "topArtists top 6 by count". Given seven artists queued 7,6,5,4,3,2,1 times (reverse alphabetical), the top
+// six are listed by count descending.
 // Code path: computeWrapped(...).office.topArtists.
-test('REQ-5: topArtists lists the five most-queued artists by count', () => {
+test('REQ-5: topArtists lists the six most-queued artists by count', () => {
   const rows: Array<[string, number]> = [
+    [NAMES[6], 7],
     [NAMES[5], 6],
     [NAMES[4], 5],
     [NAMES[3], 4],
@@ -515,13 +516,14 @@ test('REQ-5: topArtists lists the five most-queued artists by count', () => {
   assert.deepEqual(
     r.office.topArtists.map((a) => [a.artist, a.count]),
     [
+      [NAMES[6], 7],
       [NAMES[5], 6],
       [NAMES[4], 5],
       [NAMES[3], 4],
       [NAMES[2], 3],
       [NAMES[1], 2],
     ],
-    'Expected the top five artists, most-queued first, with counts'
+    'Expected the top six artists, most-queued first, with counts'
   );
 });
 
@@ -1662,10 +1664,11 @@ test("REQ-15: a person's topTracks are their own five most-queued tracks", () =>
   );
 });
 
-// REQ-15 "person ... topArtists top 5". Given the fixture, Ana's top artists are the five most queued by her.
+// REQ-15 "person ... topArtists top 6". Given the fixture plus one queue of a seventh artist, Ana's top artists are
+// the six most queued by her.
 // Code path: computeWrapped(...).people[].topArtists.
-test("REQ-15: a person's topArtists are their own five most-queued artists", () => {
-  const p = person(run(personFixture()), ANA);
+test("REQ-15: a person's topArtists are their own six most-queued artists", () => {
+  const p = person(run([...personFixture(), ev(ANA, 'Song G', NAMES[8], NEUTRAL + 500 * MINUTE)]), ANA);
   assert.deepEqual(
     p.topArtists.map((a) => [a.artist, a.count]),
     [
@@ -1674,8 +1677,9 @@ test("REQ-15: a person's topArtists are their own five most-queued artists", () 
       [NAMES[3], 4],
       [NAMES[2], 3],
       [NAMES[1], 2],
+      [NAMES[0], 1],
     ],
-    "Expected Ana's own top five artists with her own counts"
+    "Expected Ana's own top six artists with her own counts"
   );
 });
 
@@ -2178,4 +2182,361 @@ test('REQ-25: dataTo is null when no cut-off is given, and December still counts
   assert.equal(r.dataTo, null, 'Expected dataTo to be null without a cut-off');
   assert.equal(r.office.totalQueues, 1, 'Expected the December queue to count when there is no cut-off');
   assert.equal(empty().dataTo, null, 'Expected dataTo to be null for empty input');
+});
+
+// ═════════════════════════════════════════════════════════════════════════════════════════════════════════════
+// REQ-26: Quiz questions have different answers
+// ═════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+// REQ-26 "greedy down the ranked tracks, skipping a track whose top queuer is already an answer". Given Ana topping
+// the first three tracks, the quiz skips the second and third and goes on to the tracks Ben and Cara top.
+// Code path: computeWrapped(...).office.quiz.
+test('REQ-26: a track whose top queuer is already an answer is skipped', () => {
+  const r = run([
+    ...queuedBy('Q One', NAMES[0], { [ANA]: 5, [BEN]: 4, [CARA]: 3 }),
+    ...queuedBy('Q Two', NAMES[1], { [ANA]: 5, [BEN]: 3, [DEV]: 2 }, NEUTRAL + 20 * MINUTE),
+    ...queuedBy('Q Three', NAMES[2], { [ANA]: 4, [CARA]: 3, [DEV]: 2 }, NEUTRAL + 40 * MINUTE),
+    ...queuedBy('Q Four', NAMES[3], { [BEN]: 3, [CARA]: 2, [DEV]: 2 }, NEUTRAL + 60 * MINUTE),
+    ...queuedBy('Q Five', NAMES[4], { [CARA]: 3, [DEV]: 2, [ANA]: 1 }, NEUTRAL + 80 * MINUTE),
+  ]);
+  assert.deepEqual(trackNames(r.office.quiz.map((q) => q.track)), ['Q One', 'Q Four', 'Q Five']);
+  assert.deepEqual(
+    r.office.quiz.map((q) => q.answer),
+    [ANA, BEN, CARA]
+  );
+});
+
+// REQ-26 "fewer than 3 if not possible". Given one person topping every qualifying track, there is one question.
+// Code path: computeWrapped(...).office.quiz.
+test('REQ-26: the quiz has fewer than three questions when the answers cannot differ', () => {
+  const r = run([
+    ...queuedBy('Q One', NAMES[0], { [ANA]: 5, [BEN]: 4, [CARA]: 3 }),
+    ...queuedBy('Q Two', NAMES[1], { [ANA]: 5, [BEN]: 3, [DEV]: 2 }, NEUTRAL + 20 * MINUTE),
+    ...queuedBy('Q Three', NAMES[2], { [ANA]: 4, [CARA]: 3, [DEV]: 2 }, NEUTRAL + 40 * MINUTE),
+  ]);
+  assert.deepEqual(trackNames(r.office.quiz.map((q) => q.track)), ['Q One']);
+});
+
+// REQ-26 "choices = answer + two others who queued it, sorted". Given a kept question after a skip, its choices
+// are still its own top three queuers in name order.
+// Code path: computeWrapped(...).office.quiz[].choices.
+test('REQ-26: choices of a later question are its own top three queuers, sorted', () => {
+  const r = run([
+    ...queuedBy('Q One', NAMES[0], { [ANA]: 5, [BEN]: 4, [CARA]: 3 }),
+    ...queuedBy('Q Two', NAMES[1], { [ANA]: 5, [BEN]: 3, [DEV]: 2 }, NEUTRAL + 20 * MINUTE),
+    ...queuedBy('Q Three', NAMES[2], { [ZED]: 4, [DEV]: 3, [CARA]: 2, [ANA]: 1 }, NEUTRAL + 40 * MINUTE),
+  ]);
+  assert.deepEqual(r.office.quiz[1]?.answer, ZED);
+  assert.deepEqual(r.office.quiz[1]?.choices, [CARA, DEV, ZED]);
+});
+
+// ═════════════════════════════════════════════════════════════════════════════════════════════════════════════
+// REQ-27: Album artist fallback
+// ═════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+const SPRING = 'Spring Forward';
+
+// REQ-27 "most common artist among in-year track events with the same albumId". Given an album queue with an empty
+// artist and tracks of the same albumId by two artists (3 and 1), topAlbums takes the artist with 3.
+// Code path: computeWrapped(...).office.topAlbums[].artist.
+test('REQ-27: an empty album artist falls back to the most common artist on the same albumId', () => {
+  const r = run([
+    albumEv(ANA, SPRING, '', NEUTRAL, { albumId: 'al-1' }),
+    ...many(BEN, 3, { artist: NAMES[1], extra: { album: SPRING, albumId: 'al-1' } }),
+    ...many(CARA, 1, { artist: NAMES[2], track: 'Odd one', extra: { album: SPRING, albumId: 'al-1' } }),
+  ]);
+  assert.equal(r.office.topAlbums[0]?.artist, NAMES[1]);
+});
+
+// REQ-27 "without albumId, the same album name". Given no albumId anywhere, tracks with the same album name supply it.
+// Code path: computeWrapped(...).office.topAlbums[].artist.
+test('REQ-27: without an albumId the fallback matches on the album name', () => {
+  const r = run([
+    albumEv(ANA, SPRING, '', NEUTRAL),
+    ...many(BEN, 2, { artist: NAMES[3], extra: { album: SPRING } }),
+    ...many(CARA, 3, { artist: NAMES[4], track: 'Other album track', extra: { album: 'Something Else' } }),
+  ]);
+  assert.equal(r.office.topAlbums[0]?.artist, NAMES[3]);
+});
+
+// REQ-27 "else leave empty". Given no track event of that album, the artist stays empty.
+// Code path: computeWrapped(...).office.topAlbums[].artist.
+test('REQ-27: the album artist stays empty when no track supplies one', () => {
+  const r = run([albumEv(ANA, SPRING, '', NEUTRAL, { albumId: 'al-1' }), ...many(BEN, 2, { artist: NAMES[1] })]);
+  assert.equal(r.office.topAlbums[0]?.artist, '');
+});
+
+// REQ-27 "falls back only when empty". Given an album artist that is set, it is kept.
+// Code path: computeWrapped(...).office.topAlbums[].artist.
+test('REQ-27: a given album artist is kept', () => {
+  const r = run([
+    albumEv(ANA, SPRING, NAMES[0], NEUTRAL, { albumId: 'al-1' }),
+    ...many(BEN, 3, { artist: NAMES[1], extra: { album: SPRING, albumId: 'al-1' } }),
+  ]);
+  assert.equal(r.office.topAlbums[0]?.artist, NAMES[0]);
+});
+
+// ═════════════════════════════════════════════════════════════════════════════════════════════════════════════
+// REQ-28: queuesByMonth
+// ═════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+/** Ana: Feb x2, April x1 (an album), Nov x1; Ben: Feb x1. */
+function monthsFixture(): WrappedEvent[] {
+  return [
+    ev(ANA, 'M1', NAMES[0], gmt(2026, 2, 10, 12)),
+    ev(ANA, 'M2', NAMES[0], gmt(2026, 2, 11, 12)),
+    ev(BEN, 'M3', NAMES[1], gmt(2026, 2, 12, 12)),
+    albumEv(ANA, 'M Album', NAMES[2], bst(4, 10, 12)),
+    ev(ANA, 'M4', NAMES[0], gmt(2026, 11, 30, 23, 59)),
+  ];
+}
+
+// REQ-28 "from the first data month to the cut-off month, zeros included". Given data from February and the
+// 1 December cut-off, the list is 2026-02 to 2026-11 with zeros for the empty months; album queues count.
+// Code path: computeWrapped(...).office.queuesByMonth.
+test('REQ-28: queuesByMonth runs from the first data month to the cut-off month with zeros', () => {
+  const r = run(monthsFixture(), { cutoffMs: CUTOFF });
+  assert.deepEqual(
+    r.office.queuesByMonth.map((m) => m.month),
+    ['2026-02', '2026-03', '2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11']
+  );
+  assert.deepEqual(
+    r.office.queuesByMonth.map((m) => m.queues),
+    [3, 0, 1, 0, 0, 0, 0, 0, 0, 1]
+  );
+});
+
+// REQ-28 "same month list" per person. Given Ana's 12 queues over the same data, her list has the office's months
+// and her own counts.
+// Code path: computeWrapped(...).people[].queuesByMonth.
+test("REQ-28: a person's queuesByMonth has the office's months and their own counts", () => {
+  const events = [...monthsFixture(), ...many(ANA, 8, { at: (i) => gmt(2026, 6, 1 + i, 12) })];
+  const r = run(events, { cutoffMs: CUTOFF });
+  const ana = person(r, ANA);
+  assert.deepEqual(
+    ana.queuesByMonth.map((m) => m.month),
+    r.office.queuesByMonth.map((m) => m.month)
+  );
+  assert.deepEqual(
+    ana.queuesByMonth.map((m) => m.queues),
+    [2, 0, 1, 0, 8, 0, 0, 0, 0, 1]
+  );
+});
+
+// REQ-28 "Anything that cannot be worked out is []". Given no events, the list is empty; with no cut-off it runs to
+// the end of the year.
+// Code path: computeWrapped(...).office.queuesByMonth.
+test('REQ-28: queuesByMonth is empty with no events and ends in December with no cut-off', () => {
+  assert.deepEqual(run([]).office.queuesByMonth, []);
+  const r = run([ev(ANA, 'Solo', NAMES[0], gmt(2026, 10, 30, 12))]);
+  assert.deepEqual(
+    r.office.queuesByMonth.map((m) => m.month),
+    ['2026-10', '2026-11', '2026-12']
+  );
+});
+
+// ═════════════════════════════════════════════════════════════════════════════════════════════════════════════
+// REQ-29: artistRace
+// ═════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+/** Queues by `artist`: `n` distinct tracks on a day of a (GMT) month. */
+function artistMonth(artist: string, n: number, month: number, day = 10): WrappedEvent[] {
+  return Array.from({ length: n }, (_, i) => ev(ANA, `${artist} ${month}-${i}`, artist, gmt(2026, month, day, 12, i)));
+}
+const [A, B, C, D, E, F] = NAMES;
+
+function raceFixture(): WrappedEvent[] {
+  return [
+    // Feb: A4 B2 C1 F1; Mar: B4 A1 D1; Apr: B3 C2 E2
+    ...artistMonth(A, 4, 2),
+    ...artistMonth(B, 2, 2),
+    ...artistMonth(C, 1, 2),
+    ...artistMonth(F, 1, 2),
+    ...artistMonth(B, 4, 3),
+    ...artistMonth(A, 1, 3),
+    ...artistMonth(D, 1, 3),
+    ...artistMonth(B, 3, 4, 20),
+    ...artistMonth(C, 2, 4, 20),
+    ...artistMonth(E, 2, 4, 20),
+  ];
+}
+
+// REQ-29 "top 5 artists of the year ... months every month from dataFrom to the cut-off". Given six artists over
+// Feb-Apr, the race has the year's top five in year order and the three months.
+// Code path: computeWrapped(...).office.artistRace.
+test('REQ-29: artistRace has the five top artists of the year and every month', () => {
+  const race = run(raceFixture(), { cutoffMs: bst(5, 1, 0) }).office.artistRace;
+  assert.ok(race);
+  assert.deepEqual(race.months, ['2026-02', '2026-03', '2026-04']);
+  assert.deepEqual(
+    race.artists.map((a) => a.artist),
+    [B, A, C, E, D]
+  );
+});
+
+// REQ-29 "per month their rank among all artists by track queues, null when not queued that month; counts per month".
+// Given the fixture, each artist's ranks cross and are null in months without a queue (ties by name).
+// Code path: computeWrapped(...).office.artistRace.artists[].
+test('REQ-29: artistRace ranks among all artists each month, null when absent, with counts', () => {
+  const race = run(raceFixture(), { cutoffMs: bst(5, 1, 0) }).office.artistRace;
+  assert.ok(race);
+  const by = Object.fromEntries(race.artists.map((a) => [a.artist, a]));
+  assert.deepEqual(
+    [by[B].ranks, by[B].counts],
+    [
+      [2, 1, 1],
+      [2, 4, 3],
+    ]
+  );
+  assert.deepEqual(
+    [by[A].ranks, by[A].counts],
+    [
+      [1, 2, null],
+      [4, 1, 0],
+    ]
+  );
+  assert.deepEqual(
+    [by[C].ranks, by[C].counts],
+    [
+      [3, null, 2],
+      [1, 0, 2],
+    ]
+  );
+  assert.deepEqual(
+    [by[E].ranks, by[E].counts],
+    [
+      [null, null, 3],
+      [0, 0, 2],
+    ]
+  );
+  assert.deepEqual(
+    [by[D].ranks, by[D].counts],
+    [
+      [null, 3, null],
+      [0, 1, 0],
+    ]
+  );
+});
+
+// REQ-29 "null when it cannot be worked out". Given no events or only album queues, there is no race.
+// Code path: computeWrapped(...).office.artistRace.
+test('REQ-29: artistRace is null when there are no track queues', () => {
+  assert.equal(run([]).office.artistRace, null);
+  assert.equal(run([albumEv(ANA, 'Only Album', NAMES[0], NEUTRAL)]).office.artistRace, null);
+});
+
+// ═════════════════════════════════════════════════════════════════════════════════════════════════════════════
+// REQ-30 to REQ-32: playlists
+// ═════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+const playlist = (r: WrappedResult, id: string) => r.office.playlists.find((p) => p.id === id);
+
+// REQ-30 "office-top-100: up to 100 most-queued tracks". Given 105 tracks queued 1..105 times, the playlist has the
+// 100 most queued, most first, with their ids and counts.
+// Code path: computeWrapped(...).office.playlists[office-top-100].
+test('REQ-30: office-top-100 holds the 100 most-queued tracks with their Sonos ids', () => {
+  const events: WrappedEvent[] = [];
+  for (let t = 1; t <= 105; t++) {
+    for (let k = 0; k < t; k++) {
+      events.push(
+        ev(ANA, `Hit ${String(t).padStart(3, '0')}`, NAMES[t % 12], NEUTRAL + events.length * 1000, {
+          serviceId: 'svc',
+          accountId: 'acct',
+        })
+      );
+    }
+  }
+  const pl = playlist(run(events), 'office-top-100');
+  assert.ok(pl);
+  assert.equal(pl.tracks.length, 100);
+  assert.deepEqual(
+    { uri: pl.tracks[0].uri, count: pl.tracks[0].count, s: pl.tracks[0].serviceId, a: pl.tracks[0].accountId },
+    { uri: 'uri:Hit 105', count: 105, s: 'svc', a: 'acct' }
+  );
+  assert.equal(pl.tracks[99].count, 6);
+});
+
+// REQ-30 "most recent event for that track wins" for serviceId and accountId. Given two queues with different
+// accounts, the later one's are used; a track with no uri is left out.
+// Code path: computeWrapped(...).office.playlists[office-top-100].tracks[].
+test('REQ-30: the most recent event supplies serviceId and accountId; tracks without a uri are left out', () => {
+  const r = run([
+    ev(ANA, 'Moved', A, NEUTRAL, { serviceId: 's1', accountId: 'a1' }),
+    ev(BEN, 'Moved', A, NEUTRAL + MINUTE, { serviceId: 's2', accountId: 'a2' }),
+    ev(BEN, 'No Uri', B, NEUTRAL + 2 * MINUTE, { uri: null }),
+  ]);
+  const pl = playlist(r, 'office-top-100');
+  assert.ok(pl);
+  assert.deepEqual(
+    pl.tracks.map((t) => [t.trackName, t.serviceId, t.accountId]),
+    [['Moved', 's2', 'a2']]
+  );
+});
+
+// REQ-30 "Empty playlists are left out". Given no events, there are no playlists.
+// Code path: computeWrapped(...).office.playlists.
+test('REQ-30: with no events there are no playlists', () => {
+  assert.deepEqual(run([]).office.playlists, []);
+});
+
+// REQ-31 "year-in-12: each month's most-queued track in month order; a repeat month takes its next best". Given X on
+// top in Feb and Mar, the Mar slot takes Y; April has only X, which is used, so it gives nothing.
+// Code path: computeWrapped(...).office.playlists[year-in-12].
+test('REQ-31: year-in-12 takes each month top track, skipping one already used', () => {
+  const at = (m: number, d: number) => gmt(2026, m, d, 12);
+  const events = [
+    ...Array.from({ length: 3 }, (_, i) => ev(ANA, 'X', A, at(2, 10 + i))),
+    ev(BEN, 'Z', B, at(2, 20)),
+    ...Array.from({ length: 3 }, (_, i) => ev(ANA, 'X', A, at(3, 10 + i))),
+    ...Array.from({ length: 2 }, (_, i) => ev(BEN, 'Y', C, at(3, 20 + i))),
+    ev(ANA, 'X', A, at(4, 10)),
+  ];
+  const pl = playlist(run(events), 'year-in-12');
+  assert.ok(pl);
+  assert.deepEqual(
+    pl.tracks.map((t) => [t.trackName, t.count]),
+    [
+      ['X', 3],
+      ['Y', 2],
+    ]
+  );
+});
+
+// REQ-32 "discoveries: the most-queued track of each introduced artist, up to 25, by othersQueues". Given artists
+// Ana introduced (A, 3 by Ben) and Ben introduced (B, 2 by Ana), the playlist has each one's top track in that order.
+// Code path: computeWrapped(...).office.playlists[discoveries].
+test('REQ-32: discoveries holds the top track of each introduced artist, by othersQueues', () => {
+  const t = (n: number) => NEUTRAL + n * MINUTE;
+  const events = [
+    ev(ANA, 'A first', A, t(0)),
+    ev(BEN, 'B one', B, t(1)),
+    ev(BEN, 'Hit A', A, t(2)),
+    ev(BEN, 'Hit A', A, t(3)),
+    ev(BEN, 'Minor A', A, t(4)),
+    ev(ANA, 'B one', B, t(5)),
+    ev(ANA, 'B one', B, t(6)),
+  ];
+  const pl = playlist(run(events, { introducedMin: 2 }), 'discoveries');
+  assert.ok(pl);
+  assert.deepEqual(
+    pl.tracks.map((x) => [x.trackName, x.count]),
+    [
+      ['Hit A', 2],
+      ['B one', 3],
+    ]
+  );
+});
+
+// REQ-32 "without the top-5 cap". Given six introduced artists, introductions holds five but the playlist six.
+// Code path: computeWrapped(...).office.playlists[discoveries].
+test('REQ-32: discoveries is not capped at the top five introductions', () => {
+  const events: WrappedEvent[] = [];
+  NAMES.slice(0, 6).forEach((artist, i) => {
+    events.push(ev(ANA, `First ${i}`, artist, NEUTRAL + events.length * MINUTE));
+    for (let k = 0; k < 2; k++) events.push(ev(BEN, `Second ${i}`, artist, NEUTRAL + events.length * MINUTE));
+  });
+  const r = run(events, { introducedMin: 2 });
+  assert.equal(r.office.introductions.length, 5);
+  assert.equal(playlist(r, 'discoveries')?.tracks.length, 6);
+  assert.equal(playlist(run(events), 'discoveries'), undefined, 'Expected no discoveries under the default minimum');
 });

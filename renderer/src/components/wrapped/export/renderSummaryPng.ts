@@ -94,9 +94,21 @@ function drawReceipt(ctx: CanvasRenderingContext2D, model: SummaryModel, p: Pale
           ctx.fillStyle = p.ink;
           ctx.textAlign = 'left';
           ctx.fillText(r.label, PAD, yy);
-          ctx.textAlign = 'right';
+          const value = fitLine(measure, r.value, inner - measure(r.label) - 80);
           font(700, 34);
-          ctx.fillText(fitLine(measure, r.value, inner - measure(r.label) - 24), RW - PAD, yy);
+          const valueW = measure(value);
+          ctx.textAlign = 'right';
+          ctx.fillText(value, RW - PAD, yy);
+          // Dot leader: the slack between label and value, as on a till slip.
+          font(400, 34);
+          const from = PAD + measure(r.label) + 14;
+          const to = RW - PAD - valueW - 14;
+          const dotW = measure('.');
+          const dots = Math.floor((to - from) / dotW);
+          if (dots > 0) {
+            ctx.textAlign = 'right';
+            ctx.fillText('.'.repeat(dots), to, yy);
+          }
         }, 52);
         break;
       case 'heading':
@@ -109,20 +121,12 @@ function drawReceipt(ctx: CanvasRenderingContext2D, model: SummaryModel, p: Pale
         }, 46);
         break;
       case 'item':
-        at(
-          (yy) => {
-            ctx.textAlign = 'left';
-            font(900, 32);
-            ctx.fillStyle = p.ink;
-            ctx.fillText(fitLine(measure, r.text, inner), PAD, yy);
-            if (r.sub) {
-              font(700, 26);
-              ctx.fillStyle = p.ink;
-              ctx.fillText(fitLine(measure, r.sub, inner - 44), PAD + 44, yy + 32);
-            }
-          },
-          r.sub ? 76 : 46
-        );
+        at((yy) => {
+          ctx.textAlign = 'left';
+          font(900, 32);
+          ctx.fillStyle = p.ink;
+          ctx.fillText(fitLine(measure, r.text, inner), PAD, yy);
+        }, 46);
         break;
       case 'total': {
         font(700, 34);

@@ -9,7 +9,6 @@ import {
   LedCounter,
   MemoEnvelope,
   Noticeboard,
-  PhotocopierSweep,
   Plate,
   PostIt,
   Receipt,
@@ -159,5 +158,3 @@ export const MemoSealed: Story = {
     </MemoEnvelope>
   ),
 };
-
-export const Sweep: Story = { render: () => <PhotocopierSweep trigger="a" reducedMotion={false} /> };

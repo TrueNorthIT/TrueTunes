@@ -37,6 +37,8 @@ const meta = {
   title: 'Wrapped/Personal cards',
   component: CardStory,
   args: { me: base, id: 'me-totals' },
+  // The mock backend serves the invented office's profile pictures, so every person shows their photo (or initial).
+  parameters: { backend: 'mock' },
 } satisfies Meta<typeof CardStory>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -118,7 +120,10 @@ export const MonthsSingle: Story = { args: { id: 'me-months', me: { ...base, mon
 export const Twin: Story = {
   args: {
     id: 'me-twin',
-    me: { ...base, twin: { userId: 'Priya Shah', sharedArtists: base.topArtists.slice(0, 4).map((a) => a.artist) } },
+    me: {
+      ...base,
+      twin: { userId: 'Tamsin Okoro-Vale', sharedArtists: base.topArtists.slice(0, 4).map((a) => a.artist) },
+    },
   },
 };
 export const TwinLongNames: Story = {
@@ -174,7 +179,7 @@ function TitleStory({ name }: { name: string }) {
 }
 export const Lanyard: StoryObj<typeof TitleStory> = {
   render: (a) => <TitleStory {...a} />,
-  args: { name: 'Priya Shah' },
+  args: { name: 'Tamsin Okoro-Vale' },
 };
 export const LanyardLongName: StoryObj<typeof TitleStory> = {
   render: (a) => <TitleStory {...a} />,

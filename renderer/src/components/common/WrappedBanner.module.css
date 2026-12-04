@@ -9,7 +9,8 @@
   padding: 1.1em 1.2em;
   /* The same gap as Home's other blocks (.hero, .band), so it never sits flush on the Now playing card. */
   margin-bottom: 1.4em;
-  border-radius: var(--r-xs);
+  /* Square at the bottom so the torn edge hung under it meets the paper edge to edge. */
+  border-radius: var(--r-xs) var(--r-xs) 0 0;
   background: var(--wrapped-paper);
   color: var(--wrapped-paper-ink);
   font-family: var(--wrapped-mono);
@@ -21,11 +22,13 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 100%;
-  height: 0.5em;
-  background:
-    linear-gradient(135deg, var(--wrapped-paper) 50%, transparent 50%) 0 0 / 0.8em 0.5em repeat-x,
-    linear-gradient(225deg, var(--wrapped-paper) 50%, transparent 50%) 0 0 / 0.8em 0.5em repeat-x;
+  top: calc(100% - 1px); /* overlap the strip by a pixel so no seam shows where they meet */
+  height: 7px;
+  background: var(--wrapped-paper);
+  /* One wedge per whole-pixel tile, as a mask on solid paper: tiled triangle gradients at fractional sizes left
+     hairline seams between the teeth. */
+  -webkit-mask: conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) 0 0 / 14px 7px repeat-x;
+  mask: conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) 0 0 / 14px 7px repeat-x;
 }
 .flap {
   flex: none;

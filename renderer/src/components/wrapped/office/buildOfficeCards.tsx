@@ -12,6 +12,8 @@ import {
   TopTracksCard,
   TotalsCard,
 } from './OfficeCards';
+import { ArtistRaceCard, OfficeQueuesByMonthCard } from '../charts/ChartCards';
+import { hasEnoughMonths } from '../charts/chartMath';
 import { AwardCard, QueuedleCard, QuizCard } from './OfficeAwards';
 
 const AWARD_ORDER: AwardId[] = ['earworm', 'earlyBird', 'nightOwl', 'longestTrack', 'shortestTrack', 'mostExplicit'];
@@ -78,6 +80,24 @@ export function buildOfficeCards(office: OfficeWrapped | null | undefined, ctx: 
       section: 'office',
       label: 'Who ruled each month',
       render: () => <MonthsCard months={office.months} seed={seed} />,
+    });
+  }
+  if (hasEnoughMonths(office.queuesByMonth) && office.queuesByMonth.some((m) => m.queues > 0)) {
+    const months = office.queuesByMonth;
+    add({
+      id: 'office-queues-by-month',
+      section: 'office',
+      label: 'Queues per month',
+      render: (m) => <OfficeQueuesByMonthCard months={months} seed={`${seed}qbm`} {...m} />,
+    });
+  }
+  if (office.artistRace && office.artistRace.months.length >= 2 && office.artistRace.artists.length > 0) {
+    const race = office.artistRace;
+    add({
+      id: 'office-artist-race',
+      section: 'office',
+      label: 'The artist race, month by month',
+      render: (m) => <ArtistRaceCard race={race} seed={`${seed}race`} {...m} />,
     });
   }
   if (office.introductions.length) {
