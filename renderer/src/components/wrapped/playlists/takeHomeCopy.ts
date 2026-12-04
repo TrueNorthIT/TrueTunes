@@ -18,7 +18,7 @@ export const PLAYLIST_COPY: Record<string, PlaylistCopy> = {
   'year-in-12': {
     title: 'The year in 12 songs',
     saveName: (y) => `Wrapped ${y} · The year in 12 songs`,
-    blurb: "Each month's favourite, January to December.",
+    blurb: "Each month's favourite, in order: the year, played back.",
   },
   discoveries: {
     title: 'Office discoveries',
