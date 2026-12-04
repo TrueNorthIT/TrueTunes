@@ -65,16 +65,20 @@ export function Carousel({
       const cutLeft = Math.max(0, row.left - r.left);
       const hidden = cutRight + cutLeft;
       const shown = Math.max(SMALL_ITEM_MIN, r.width - hidden);
-      const pct = (r.width - shown) / r.width;
-      item.style.setProperty('--mask-right', cutRight > 1 ? `${Math.round(pct * 100)}%` : '0%');
-      item.style.setProperty('--mask-left', cutLeft > 1 ? `${Math.round(pct * 100)}%` : '0%');
+      const pct = Math.round(((r.width - shown) / r.width) * 1000) / 10;
+      // One decimal, not whole %, so an item cut by a few px keeps its rounded corner at the scrollport edge.
+      item.style.setProperty('--mask-right', cutRight > 1 ? `${pct}%` : '0%');
+      item.style.setProperty('--mask-left', cutLeft > 1 ? `${pct}%` : '0%');
+      // Only an item the edge is cutting gets the clip, so a whole item keeps its own corners, rings and shadows.
+      if (cutRight > 1 || cutLeft > 1) item.dataset.masked = '';
+      else delete item.dataset.masked;
     });
   }, []);
 
   const update = useCallback(() => {
     const el = ref.current;
     if (!el) return;
-    if (variant === 'multi-browse') mask();
+    if (variant === 'multi-browse' || variant === 'hero') mask();
     const overflow = el.scrollWidth - el.clientWidth > 1;
     const next = {
       overflow,

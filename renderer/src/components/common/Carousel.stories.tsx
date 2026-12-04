@@ -59,9 +59,35 @@ const bigTiles = (n: number) =>
       <ImageTile expressive title={`Album ${i + 1}`} sub="Maya Rowan" imageUrl={art[i % art.length]} onOpen={fn()} />
     </div>
   ));
+// A hero item fills the row, so its child has no fixed width (the carousel gives it 100%).
+const heroCards = (n: number) =>
+  Array.from({ length: n }, (_, i) => (
+    <button
+      key={i}
+      type="button"
+      onClick={fn()}
+      style={{
+        height: '12em',
+        border: 'none',
+        borderRadius: 'var(--shape-xl, 28px)',
+        backgroundImage: `url("${art[i % art.length]}")`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        display: 'flex',
+        alignItems: 'flex-end',
+        padding: '1em',
+        color: 'var(--on-art, #fff)',
+        font: 'inherit',
+        fontWeight: 600,
+        cursor: 'pointer',
+      }}
+    >
+      Album {i + 1}
+    </button>
+  ));
 /** M3 multi-browse: the item at either edge is masked down toward a small peek. */
 export const MultiBrowse: Story = { args: { variant: 'multi-browse', gap: '12px', children: bigTiles(12) } };
 /** M3 uncontained: free scroll, items stay whole until the edge cuts the last. */
 export const Uncontained: Story = { args: { variant: 'uncontained', gap: '16px', children: tiles(12) } };
 /** M3 hero: one large item with the next peeking. */
-export const Hero: Story = { args: { variant: 'hero', gap: '8px', children: bigTiles(5) } };
+export const Hero: Story = { args: { variant: 'hero', gap: '8px', children: heroCards(5) } };

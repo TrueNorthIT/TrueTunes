@@ -28,8 +28,8 @@
 .band {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: 1.4em;
-  margin-bottom: 1.4em;
+  gap: var(--home-gap, 1.4em);
+  margin-bottom: var(--home-gap, 1.4em);
 }
 .bandSolo {
   grid-template-columns: minmax(0, 1fr);
@@ -116,7 +116,11 @@
   min-width: 0;
   flex: 1;
 }
+/* Only this top row reserves room for the queuer chip (it hangs 1em from the card's top and is about 2em tall, so the title
+   below clears it). Sized from the page base, not em: em scaled with each row's own font size, so the title used to reserve
+   twice the label's room and wrapped short titles in a wide card. */
 .nowLabel {
+  padding-right: calc(var(--page-scale) * 15);
   font-size: var(--fs-small);
   font-weight: var(--fw-title);
   color: var(--text-3);
@@ -127,13 +131,19 @@
   letter-spacing: -0.02em;
   line-height: 1.15;
   color: var(--text);
+}
+/* The clamp sits on the button, whose text is the title: the h2 only holds it, since a clamp on the h2 does not reach into the
+   button. The swap span is a block so the settle spring (transform) still has a box and the lines still count. */
+.nowTitle .titleBtn {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
+  max-width: 100%;
   overflow: hidden;
-}
-.nowTitle .titleBtn {
   color: inherit;
+}
+.nowTitle .titleSwap {
+  display: block;
 }
 .nowMeta {
   display: flex;
@@ -164,12 +174,6 @@
 }
 .metaDot {
   flex: none;
-}
-/* Only the text rows at the top reserve room for the queuer chip; the bar and description run full width. */
-.nowLabel,
-.nowTitle,
-.nowMeta {
-  padding-right: 9em;
 }
 .nowMeta .artistBtn {
   color: inherit;
@@ -383,9 +387,7 @@
     position: static;
     align-self: flex-start;
   }
-  .nowLabel,
-  .nowTitle,
-  .nowMeta {
+  .nowLabel {
     padding-right: 0;
   }
 }

@@ -178,10 +178,10 @@
   scroll-snap-align: start;
   min-width: 0;
 }
-/* Multi-browse: the item is clipped, not resized, so its content keeps the large size while its edge shrinks. */
-.multiBrowse .item {
+/* Multi-browse and hero: the item is clipped, not resized, so its content keeps the large size while its edge shrinks. */
+.multiBrowse .item[data-masked],
+.hero .item[data-masked] {
   clip-path: inset(0 var(--mask-right, 0%) 0 var(--mask-left, 0%) round var(--shape-xl, 28px));
-  transition: clip-path var(--spring-fx-fast-dur) var(--spring-fx-fast);
 }
 /* Hero: one large item fills the row, a small peek of the next shows beside it. */
 .hero .item {
@@ -193,9 +193,6 @@
 @media (prefers-reduced-motion: reduce) {
   .expressive {
     scroll-behavior: auto;
-  }
-  .multiBrowse .item {
-    transition: none;
   }
 }
 /* Uncontained: free scroll, only a light pull toward an item's start. */

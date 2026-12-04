@@ -30,8 +30,17 @@
   align-items: start;
   margin-bottom: var(--home-gap);
 }
-.split > section {
+.split > section,
+.side > section {
   margin-bottom: 0;
+}
+/* The right-hand cell stacks Jump back in over For you, so it stays level with the long Trending chart instead of leaving
+   an empty half-column beside it. On a narrow page it is just the next two bands in the single column. */
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--home-gap);
+  min-width: 0;
 }
 @container (max-width: 1100px) {
   .split {

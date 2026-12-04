@@ -136,16 +136,15 @@ export function HomePanel({ isAuthed, ytm, ytmLoading, playback, queueItems = []
               queueItems={queueItems}
             />
 
-            {(trending.length > 0 || jump.length > 0) && (
-              <div className={styles.split}>
-                {trending.length > 0 && <TrendingSection trending={trending} />}
+            <div className={styles.split}>
+              {trending.length > 0 && <TrendingSection trending={trending} />}
+              <div className={styles.side}>
                 {jump.length > 0 && <JumpBackInSection jump={jump} />}
+                <ForYouSection ytm={ytm} ytmLoading={ytmLoading} />
               </div>
-            )}
+            </div>
 
             <PeopleSection isAuthed={isAuthed} inOffice={inOffice} imageByUser={imageByUser} />
-
-            <ForYouSection ytm={ytm} ytmLoading={ytmLoading} />
           </div>
         </NavContext.Provider>
       )}
