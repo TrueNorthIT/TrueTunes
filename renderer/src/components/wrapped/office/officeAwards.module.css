@@ -694,49 +694,28 @@
 }
 
 .rosette {
-  position: relative;
   display: block;
   width: 4.4em;
-  height: 5.6em;
+  height: 5.8em;
+  overflow: visible;
 }
-.rosetteDisc {
-  position: absolute;
-  top: 0;
-  left: 0.2em;
-  display: grid;
-  place-items: center;
-  width: 4em;
-  height: 4em;
-  border-radius: var(--r-round);
-  background:
-    radial-gradient(circle, var(--wrapped-mustard) 0 52%, transparent 53%),
-    conic-gradient(
-      var(--wrapped-pin) 0 25%,
-      var(--wrapped-stamp-alert) 25% 50%,
-      var(--wrapped-pin) 50% 75%,
-      var(--wrapped-stamp-alert) 75% 100%
-    );
-  color: var(--wrapped-tea);
+.rosetteRing,
+.rosetteTail {
+  fill: var(--wrapped-pin);
+}
+.rosetteTail {
+  stroke: var(--wrapped-stamp-alert);
+  stroke-width: 1;
+}
+.rosetteGold {
+  fill: var(--wrapped-mustard);
+  stroke: var(--wrapped-stamp-alert);
+  stroke-width: 2;
+}
+.rosetteText {
+  fill: var(--wrapped-tea);
   font-family: var(--wrapped-sign);
-  font-size: var(--fs-title-dialog);
   font-weight: 900;
-  z-index: 1;
-}
-.ribbon {
-  position: absolute;
-  top: 3em;
-  width: 1.2em;
-  height: 2.6em;
-  background: var(--wrapped-pin);
-  border: 1px solid var(--wrapped-stamp-alert);
-}
-.ribbonL {
-  left: 0.9em;
-  transform: rotate(12deg);
-}
-.ribbonR {
-  right: 0.9em;
-  transform: rotate(-12deg);
 }
 /* The rosette spins in and settles; the champion lifts onto the top step. */
 [data-play='true'] .rosette {

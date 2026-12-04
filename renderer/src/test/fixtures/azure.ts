@@ -551,6 +551,55 @@ const wrappedMonths = (seed: number, scale: number): MonthTop[] =>
     topArtist: rotate(ARTISTS, seed + m)[0].name,
   }));
 
+/** February to November 2026, the months of the data. */
+const WRAPPED_MONTHS = Array.from({ length: 10 }, (_, m) => `2026-${String(m + 2).padStart(2, '0')}`);
+
+/** Five artists whose monthly ranks cross; null where an artist was not queued that month. */
+function wrappedRace(): ArtistRace {
+  const ranks: Array<Array<number | null>> = [
+    [1, 1, 2, 3, 2, 1, 1, 2, 1, 1],
+    [2, 3, 1, 1, 1, 2, 3, 1, 2, 2],
+    [3, 2, 3, 2, null, 3, 2, 3, 3, 4],
+    [4, null, 4, 5, 3, 4, 5, 4, 6, 3],
+    [null, 4, 5, 4, 4, null, 4, 5, 4, 5],
+  ];
+  return {
+    months: WRAPPED_MONTHS,
+    artists: rotate(ARTISTS, 1)
+      .slice(0, 5)
+      .map((a, i) => ({
+        artist: a.name,
+        imageUrl: artistArt(a),
+        ranks: ranks[i],
+        counts: ranks[i].map((r) => (r === null ? 0 : Math.max(2, 34 - r * 4 - i * 2))),
+      })),
+  };
+}
+
+const playlistTrack = (t: CatTrack, count: number): WrappedPlaylistTrack => ({
+  uri: t.id,
+  serviceId: SERVICE_ID,
+  accountId: ACCOUNT_ID,
+  trackName: t.title,
+  artist: t.artist,
+  imageUrl: trackArt(t),
+  count,
+});
+
+function wrappedPlaylists(): WrappedPlaylist[] {
+  const pool = rotate(TRACKS, 4);
+  return [
+    { id: 'office-top-100', tracks: pool.slice(0, 100).map((t, k) => playlistTrack(t, Math.max(1, 61 - k))) },
+    { id: 'year-in-12', tracks: WRAPPED_MONTHS.map((_, m) => playlistTrack(rotate(TRACKS, 30)[m * 3], 9 - (m % 4))) },
+    {
+      id: 'discoveries',
+      tracks: rotate(TRACKS, 70)
+        .slice(0, 12)
+        .map((t, k) => playlistTrack(t, 40 - k * 3)),
+    },
+  ];
+}
+
 export function wrapped(): WrappedResult {
   const ranked = PEOPLE.slice(0, -1);
   const people = ranked.map((p, i): PersonWrapped => {
@@ -566,7 +615,7 @@ export function wrapped(): WrappedResult {
       rank: i + 1,
       of: ranked.length,
       topTracks: tracks.slice(0, 5).map((t, k) => rankedTrack(t, 24 - k * 3 - (i % 3))),
-      topArtists: artists.slice(0, 5).map((a, k) => rankedArtist(a, 58 - k * 9 - i)),
+      topArtists: artists.slice(0, 6).map((a, k) => rankedArtist(a, 58 - k * 8 - i)),
       mostRequeued: i % 4 === 3 ? null : rankedTrack(tracks[0], 11 - (i % 4)),
       introductions: artists.slice(5, 8 - (i % 3)).map((a, k) => ({
         artist: a.name,
@@ -578,6 +627,7 @@ export function wrapped(): WrappedResult {
       variety,
       label: variety < 0.3 ? 'loyalist' : variety >= 0.6 ? 'explorer' : 'all-rounder',
       months: wrappedMonths(i, 4),
+      queuesByMonth: WRAPPED_MONTHS.map((month, m) => ({ month, queues: 4 * (3 + ((m * 7 + i) % 9)) })),
       twin:
         i % 5 === 4
           ? null
@@ -625,10 +675,13 @@ export function wrapped(): WrappedResult {
         timestamp: WRAPPED_FROM,
       },
       topTracks: tracks.slice(0, 5).map((t, k) => rankedTrack(t, 61 - k * 7)),
-      topArtists: artists.slice(0, 5).map((a, k) => rankedArtist(a, 310 - k * 41)),
+      topArtists: artists.slice(0, 6).map((a, k) => rankedArtist(a, 310 - k * 36)),
       topAlbums: albums.slice(0, 5).map((al, k) => rankedAlbum(al, 96 - k * 14)),
       busiest: { weekday: 4, hour: 15, queues: 388 },
       months: wrappedMonths(3, 11),
+      queuesByMonth: WRAPPED_MONTHS.map((month, m) => ({ month, queues: 11 * (3 + ((m * 7 + 3) % 9)) })),
+      artistRace: wrappedRace(),
+      playlists: wrappedPlaylists(),
       introductions: rotate(ARTISTS, 6)
         .slice(0, 5)
         .map((a, k) => ({

@@ -13,7 +13,7 @@
 /* ---------- Receipt ---------- */
 .receipt {
   position: relative;
-  width: min(100%, 21em);
+  width: min(100%, 24em);
   margin-bottom: 0.9em;
   padding: 1em 1.1em 0.7em;
   background: var(--wrapped-paper);
@@ -33,11 +33,13 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 100%;
-  height: 0.8em;
-  background:
-    linear-gradient(135deg, var(--wrapped-paper) 50%, transparent 50%) 0 0 / 1.1em 0.8em repeat-x,
-    linear-gradient(225deg, var(--wrapped-paper) 50%, transparent 50%) 0 0 / 1.1em 0.8em repeat-x;
+  top: calc(100% - 1px); /* overlap the strip by a pixel so no seam shows where they meet */
+  height: 9px;
+  background: var(--wrapped-paper);
+  /* One wedge per whole-pixel tile, as a mask on solid paper: tiled triangle gradients at fractional sizes left
+     hairline seams between the teeth. */
+  -webkit-mask: conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) 0 0 / 18px 9px repeat-x;
+  mask: conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) 0 0 / 18px 9px repeat-x;
 }
 .receiptTitle {
   margin: 0;
@@ -62,6 +64,15 @@
   max-width: 60%;
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+/* Dots from the label to the value: a bottom border on a span that takes the slack, nudged up to sit on the text baseline. */
+.receiptLine > .receiptLeader {
+  flex: 1 1 1em;
+  align-self: baseline;
+  min-width: 1em;
+  height: 0.75em;
+  border-bottom: 2px dotted var(--wrapped-tea-2);
+  overflow: hidden;
 }
 .receiptStrong {
   font-size: var(--fs-body);
@@ -576,6 +587,9 @@
   font-size: var(--fs-title);
   font-weight: 900;
 }
+.badgePhotoPic {
+  overflow: hidden;
+}
 .badgeCode {
   height: 1.3em;
   margin-top: 0.6em;
@@ -595,7 +609,9 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: min(100%, 26em);
+  width: min(100%, 28em);
+  /* Centred in whatever block holds it (the personal stage is a plain block). */
+  margin-inline: auto;
 }
 .envelopeWrap > * {
   grid-area: 1 / 1;
@@ -627,7 +643,7 @@
   inset: 0;
   border-radius: var(--r-xs);
   background: linear-gradient(var(--wrapped-postit), var(--wrapped-mustard));
-  clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%);
+  clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
 }
 .envelopeFlap {
   position: absolute;
@@ -641,7 +657,7 @@
 .seal {
   position: absolute;
   left: 50%;
-  top: 42%;
+  top: 56%;
   z-index: 3;
   display: grid;
   place-items: center;
@@ -694,7 +710,7 @@
 }
 .memo {
   position: relative;
-  width: min(92vw, 28em);
+  width: min(100%, 28em);
   padding: 1em 1.1em 1.4em;
   border-radius: var(--r-xs);
   background: var(--wrapped-paper);
@@ -762,10 +778,14 @@
   box-shadow: var(--wrapped-lift-sm);
 }
 .noticeboard {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.7em 1em;
-  width: min(100%, 26em);
+  /* Three across (two on phones); a short last row centres, so the wall stays symmetrical for any count. */
+  --wall-cols: 3;
+  --wall-gap: 0.7rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--wall-gap);
+  width: min(100%, 34em);
   padding: 0.9em;
   border: 4px solid var(--wrapped-tea);
   border-radius: var(--r-xs);
@@ -774,34 +794,15 @@
     var(--wrapped-magnolia-deep);
 }
 
-/* ---------- Photocopier sweep ---------- */
-.sweep {
-  position: absolute;
-  inset: 0 auto 0 0;
-  z-index: 15;
-  width: 16%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in sRGB, var(--wrapped-paper) 55%, transparent) 40%,
-    var(--wrapped-petrol-pale) 50%,
-    color-mix(in sRGB, var(--wrapped-paper) 55%, transparent) 60%,
-    transparent
-  );
-  pointer-events: none;
-  opacity: 0;
+.noticeboard > * {
+  flex: 0 0 calc((100% - (var(--wall-cols) - 1) * var(--wall-gap)) / var(--wall-cols));
+  min-width: 0;
+  box-sizing: border-box;
+  padding-inline: 0.55em;
 }
-.sweepGo {
-  animation: sweep 0.62s cubic-bezier(0.5, 0, 0.6, 1) both;
-}
-@keyframes sweep {
-  0% {
-    opacity: 0.85;
-    transform: translateX(-110%);
-  }
-  100% {
-    opacity: 0.85;
-    transform: translateX(650%);
+@media (width <= 600px) {
+  .noticeboard {
+    --wall-cols: 2;
   }
 }
 
@@ -815,8 +816,7 @@
   .lanyardAnim,
   .envelopeWobble,
   .memoIn,
-  .flapRoll,
-  .sweepGo {
+  .flapRoll {
     animation: none;
   }
   .envelope,

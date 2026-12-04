@@ -1,10 +1,10 @@
 import { useContext, useState } from 'react';
 import { PersonName } from '../../common/PersonName';
-import { UserAvatar } from '../../common/UserAvatar';
 import { ArtThumb } from '../primitives/ArtThumb';
 import { Burst } from '../primitives/Burst';
 import { CardShell } from '../primitives/CardShell';
 import { CountUp } from '../primitives/CountUp';
+import { PersonAvatar } from '../primitives/PersonAvatar';
 import { pick } from '../primitives/copyUtils';
 import { durationLabel, formatCount, hourLabel } from '../primitives/format';
 import { useReducedMotion } from '../primitives/useReducedMotion';
@@ -158,7 +158,7 @@ export function AwardCard({
 
           <div className={styles.winner}>
             <span className={styles.photo}>
-              <UserAvatar name={award.userId} className={`${p.avatar} ${styles.photoAvatar}`} />
+              <PersonAvatar name={award.userId} className={`${p.avatar} ${styles.photoAvatar}`} />
             </span>
             <span className={styles.winnerName}>
               <PersonName name={award.userId} />
@@ -250,7 +250,7 @@ export function QuizCard({
                 <span className={styles.box} aria-hidden="true">
                   {isAnswer ? '✓' : isMiss ? '✗' : ''}
                 </span>
-                <UserAvatar name={c} className={`${p.avatar} ${styles.choiceAvatar}`} />
+                <PersonAvatar name={c} className={`${p.avatar} ${styles.choiceAvatar}`} />
                 <span className={styles.choiceName}>{c}</span>
               </button>
             );
@@ -274,6 +274,28 @@ export function QuizCard({
 }
 
 // ── Queuedle: the results board ───────────────────────────────────────────────────────────────────────────────
+
+const ROSETTE_PLEATS = Array.from({ length: 16 }, (_, i) => (i * 360) / 16);
+
+/** The prize rosette: a scalloped ring in one red, a gold centre with "1st", two notched ribbon tails hanging symmetrically. Decoration. */
+function Rosette() {
+  return (
+    <svg className={styles.rosette} viewBox="0 0 88 116" aria-hidden="true" focusable="false">
+      <polygon className={styles.rosetteTail} points="26,56 44,56 44,112 35,104 26,112" transform="rotate(8 44 56)" />
+      <polygon className={styles.rosetteTail} points="44,56 62,56 62,112 53,104 44,112" transform="rotate(-8 44 56)" />
+      <g className={styles.rosetteRing}>
+        {ROSETTE_PLEATS.map((deg) => (
+          <circle key={deg} cx="44" cy="12" r="9" transform={`rotate(${deg} 44 44)`} />
+        ))}
+        <circle cx="44" cy="44" r="32" />
+      </g>
+      <circle className={styles.rosetteGold} cx="44" cy="44" r="21" />
+      <text className={styles.rosetteText} x="44" y="51" textAnchor="middle" fontSize="18">
+        1st
+      </text>
+    </svg>
+  );
+}
 
 export function QueuedleCard({
   q,
@@ -307,12 +329,8 @@ export function QueuedleCard({
         {champ ? (
           <div className={styles.podium}>
             <div className={styles.champion}>
-              <span className={styles.rosette} aria-hidden="true">
-                <span className={`${styles.ribbon} ${styles.ribbonL}`} />
-                <span className={`${styles.ribbon} ${styles.ribbonR}`} />
-                <span className={styles.rosetteDisc}>1st</span>
-              </span>
-              <UserAvatar name={champ.userName} className={`${p.avatar} ${styles.championAvatar}`} />
+              <Rosette />
+              <PersonAvatar name={champ.userName} className={`${p.avatar} ${styles.championAvatar}`} />
               <p className={styles.championName}>
                 <PersonName name={champ.userName} />
               </p>

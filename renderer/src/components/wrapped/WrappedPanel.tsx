@@ -10,11 +10,11 @@ import { QuizAnswers } from './office/quizAnswers';
 import { buildPersonalCards } from './personal/buildPersonalCards';
 import { PersonTitleCard } from './personal/PersonalCards';
 import { labelInfo, personalTagline } from './personal/personalCopy';
-import { PhotocopierSweep } from './retro';
 import { pick } from './primitives/copyUtils';
 import { periodLabel } from './primitives/format';
 import { useReducedMotion } from './primitives/useReducedMotion';
 import { NoticeCard, SectionTitleCard } from './SectionCards';
+import { TakeHomeCard } from './playlists/TakeHomeCard';
 import { SummaryCard } from './SummaryCard';
 import { ME_TITLE } from './wrappedCopy';
 import styles from './WrappedPanel.module.css';
@@ -96,6 +96,16 @@ export function buildAllCards(args: {
       section: 'me',
       label: 'Your year on one card',
       render: (p) => <SummaryCard model={model} active={p.active} download={<DownloadButton model={model} />} />,
+    });
+  }
+  // The take-home playlists close the story, after the receipt. Empty ones are left out; with none, there is no card.
+  const playlists = (office.playlists ?? []).filter((pl) => pl.tracks.length > 0);
+  if (playlists.length > 0) {
+    cards.push({
+      id: 'take-home-playlists',
+      section: me ? 'me' : 'office',
+      label: 'Take-home playlists',
+      render: (p) => <TakeHomeCard {...p} playlists={playlists} year={year} />,
     });
   }
   return cards;
@@ -190,7 +200,6 @@ export function WrappedPanel({ year = WRAPPED_YEAR }: { year?: number }) {
       tabIndex={-1}
     >
       <div key={section} className={styles.backdrop} aria-hidden="true" />
-      <PhotocopierSweep trigger={card?.id ?? 'none'} reducedMotion={reducedMotion} />
       <div className={styles.top}>
         {cards.length > 0 && (
           <ol className={styles.segments} aria-hidden="true">

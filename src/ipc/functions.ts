@@ -52,11 +52,11 @@ export function register(): void {
     }
   });
 
-  ipcMain.handle('playlist:create', (_: IpcMainInvokeEvent, name: string, isPublic: boolean) =>
+  ipcMain.handle('playlist:create', (_: IpcMainInvokeEvent, name: string, isPublic: boolean, tracks?: unknown[]) =>
     playlistFetch(`${PUBSUB_FUNCTION_URL}/api/playlists`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, isPublic, owner: config.displayName }),
+      body: JSON.stringify({ name, isPublic, owner: config.displayName, ...(tracks?.length ? { tracks } : {}) }),
     })
   );
 

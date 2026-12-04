@@ -131,7 +131,10 @@
   font-weight: 900;
   line-height: 1.1;
   text-transform: uppercase;
+  /* Long names break at a syllable with a hyphen ("CARTOG-RAPHERS"), not at any letter; break-word is the last resort. */
+  hyphens: auto;
   overflow-wrap: break-word;
+  text-wrap: balance;
 }
 .noteCount {
   font-size: var(--fs-small);
@@ -419,6 +422,9 @@
   color: var(--wrapped-paper-ink);
 }
 .starterMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
   overflow: hidden;
   color: var(--wrapped-paper-ink);
   font-family: var(--wrapped-mono);

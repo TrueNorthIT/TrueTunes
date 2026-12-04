@@ -125,7 +125,7 @@ describe('receipt', () => {
     expect(rows).toContainEqual({ kind: 'kv', label: 'QUEUES', value: '1,234' });
     expect(rows).toContainEqual({ kind: 'kv', label: 'RANK', value: '3rd of 40' });
     expect(rows).toContainEqual({ kind: 'kv', label: 'LABEL', value: 'The Night Owl' });
-    expect(rows).toContainEqual({ kind: 'item', text: '1. Golden Hour', sub: 'Example Artist' });
+    expect(rows).toContainEqual({ kind: 'item', text: '1. Golden Hour — Example Artist' });
     expect(rows).toContainEqual({ kind: 'footer', text: 'No refunds' });
   });
 

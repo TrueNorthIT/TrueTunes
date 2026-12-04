@@ -70,7 +70,7 @@ export function Plate({
   );
 }
 
-/** A pin board for Post-its: two columns of notes on a dotted board. */
+/** A pin board for Post-its: three columns of notes (two on phones) on a dotted board; a short last row centres. */
 export function Noticeboard({ children }: { children: ReactNode }) {
   return <div className={styles.noticeboard}>{children}</div>;
 }

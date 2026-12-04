@@ -77,8 +77,8 @@ export function createFunctions(fn: FnFetch, identity: Identity, oid: () => stri
       return read(`playlists?${params}`);
     },
     fetchPlaylist: (id: string): Promise<PlaylistDoc> => read(`playlist/${encodeURIComponent(id)}`),
-    createPlaylist: (playlistName: string, isPublic: boolean): Promise<PlaylistDoc> =>
-      playlistFetch('playlists', jsonInit('POST', { name: playlistName, isPublic, owner: name() })),
+    createPlaylist: (playlistName: string, isPublic: boolean, tracks?: PlaylistSeedTrack[]): Promise<PlaylistDoc> =>
+      playlistFetch('playlists', jsonInit('POST', { name: playlistName, isPublic, owner: name(), tracks })),
     addTrackToPlaylist: (playlistId: string, track: PlaylistTrack): Promise<PlaylistDoc> =>
       playlistFetch(`playlist/${encodeURIComponent(playlistId)}/tracks`, jsonInit('POST', { track, userName: name() })),
     joinPlaylist: (playlistId: string, action: 'join' | 'leave'): Promise<PlaylistMeta> =>

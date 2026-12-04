@@ -247,6 +247,38 @@ interface Introduction {
   othersQueues: number;
 }
 
+/** A track that can be saved to a playlist or queued: the Sonos ids it was queued with. */
+interface WrappedPlaylistTrack {
+  uri: string;
+  serviceId: string | null;
+  accountId: string | null;
+  trackName: string;
+  artist: string;
+  imageUrl: string | null;
+  /** Times queued this year (or, for year-in-12, in its month). */
+  count: number;
+}
+
+type PlaylistId = 'office-top-100' | 'year-in-12' | 'discoveries';
+
+/** A generated playlist offered at the end of Wrapped. Empty playlists are left out. */
+interface WrappedPlaylist {
+  id: PlaylistId;
+  tracks: WrappedPlaylistTrack[];
+}
+
+/** Queue actions in one London month; months with none in the data range are included as 0. */
+interface MonthCount {
+  month: string; // YYYY-MM
+  queues: number;
+}
+
+/** The year's top 5 artists ranked month by month among all artists (1 = most queued that month). */
+interface ArtistRace {
+  months: string[]; // YYYY-MM, every month from dataFrom to the cut-off
+  artists: { artist: string; imageUrl: string | null; ranks: (number | null)[]; counts: number[] }[];
+}
+
 interface MonthTop {
   /** YYYY-MM, London time. Only months with at least one track queue. */
   month: string;
@@ -300,7 +332,7 @@ interface OfficeWrapped {
   airtimeCoverage: number;
   firstSong: { trackName: string; artist: string; imageUrl: string | null; userId: string; timestamp: number } | null;
   topTracks: RankedTrack[]; // top 5
-  topArtists: RankedArtist[]; // top 5
+  topArtists: RankedArtist[]; // top 6
   topAlbums: RankedAlbum[]; // top 5
   /** Busiest weekday (0=Mon..6=Sun) and hour (0..23), London time. */
   busiest: { weekday: number; hour: number; queues: number } | null;
@@ -315,8 +347,12 @@ interface OfficeWrapped {
     shortestTrack: PersonAward | null;
     mostExplicit: PersonAward | null; // value = percent; min 10 flagged track queues
   };
-  quiz: QuizQuestion[]; // up to 3
+  quiz: QuizQuestion[]; // up to 3, each with a different answer
   queuedle: QueuedleSummary | null;
+  /** Queues per month, for the chart over time. */
+  queuesByMonth: MonthCount[];
+  artistRace: ArtistRace | null;
+  playlists: WrappedPlaylist[];
 }
 
 interface PersonWrapped {
@@ -329,12 +365,14 @@ interface PersonWrapped {
   rank: number;
   of: number;
   topTracks: RankedTrack[]; // top 5
-  topArtists: RankedArtist[]; // top 5
+  topArtists: RankedArtist[]; // top 6
   mostRequeued: RankedTrack | null; // only when count >= 2
   introductions: Introduction[]; // artists this person introduced, top 5
   variety: number; // distinct artists / track queues, 0..1
   label: PersonLabelId | null;
   months: MonthTop[];
+  /** This person's queues per month, aligned with office.queuesByMonth (same months). */
+  queuesByMonth: MonthCount[];
   twin: { userId: string; sharedArtists: string[] } | null;
   queuedle: { games: number; avg: number; best: number; bestDate: string; rank: number | null } | null;
 }
@@ -593,6 +631,8 @@ interface PlaylistTrack {
   addedAt: number;
 }
 
+type PlaylistSeedTrack = Omit<PlaylistTrack, 'addedBy' | 'addedAt'>;
+
 interface PlaylistMeta {
   id: string;
   name: string;
@@ -724,7 +764,8 @@ interface SonosPreload {
   ensureFavourites: () => Promise<PlaylistDoc>;
   fetchPlaylists: (filter: { owner?: string; member?: string }) => Promise<PlaylistMeta[]>;
   fetchPlaylist: (id: string) => Promise<PlaylistDoc>;
-  createPlaylist: (name: string, isPublic: boolean) => Promise<PlaylistDoc>;
+  /** `tracks` seeds the new playlist in one write (at most 200; each needs uri, trackName, serviceId, accountId). */
+  createPlaylist: (name: string, isPublic: boolean, tracks?: PlaylistSeedTrack[]) => Promise<PlaylistDoc>;
   updatePlaylist: (playlistId: string, patch: { name?: string; isPublic?: boolean }) => Promise<PlaylistDoc>;
   deletePlaylist: (playlistId: string) => Promise<{ ok?: boolean; error?: string }>;
   addTrackToPlaylist: (playlistId: string, track: PlaylistTrack) => Promise<PlaylistDoc>;

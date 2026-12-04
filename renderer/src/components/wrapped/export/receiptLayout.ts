@@ -7,10 +7,13 @@ export type ReceiptRow =
   | { kind: 'divider' }
   | { kind: 'kv'; label: string; value: string }
   | { kind: 'heading'; text: string }
-  | { kind: 'item'; text: string; sub?: string }
+  | { kind: 'item'; text: string }
   | { kind: 'total'; label: string; text: string }
   | { kind: 'barcode' }
   | { kind: 'footer'; text: string };
+
+/** Between a track and its artist on a receipt line. */
+export const ITEM_SEP = ' — ';
 
 /** 1 to "1st", 2 to "2nd", 11 to "11th", 23 to "23rd". */
 export function ordinal(n: number): string {
@@ -49,7 +52,7 @@ export function receiptRows(model: SummaryModel): ReceiptRow[] {
   const tracks = model.topTracks.slice(0, 3);
   if (tracks.length) {
     rows.push({ kind: 'divider' }, { kind: 'heading', text: 'TOP TRACKS' });
-    tracks.forEach((t, i) => rows.push({ kind: 'item', text: `${i + 1}. ${t.title}`, sub: t.artist }));
+    tracks.forEach((t, i) => rows.push({ kind: 'item', text: `${i + 1}. ${t.title}${ITEM_SEP}${t.artist}` }));
   }
   const artists = model.topArtists.slice(0, 3);
   if (artists.length) {

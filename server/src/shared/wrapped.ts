@@ -18,6 +18,9 @@ import { londonSlot, type MusicEvent, type TrackMeta } from './musicStats';
 
 export interface WrappedEvent extends MusicEvent {
   album?: string | null;
+  albumId?: string | null;
+  serviceId?: string | null;
+  accountId?: string | null;
 }
 
 export interface WrappedScore {
@@ -78,6 +81,41 @@ export interface Introduction {
   othersQueues: number;
 }
 
+/** A track that can be saved to a playlist or queued: the Sonos ids it was queued with. */
+export interface PlaylistTrack {
+  uri: string;
+  serviceId: string | null;
+  accountId: string | null;
+  trackName: string;
+  artist: string;
+  imageUrl: string | null;
+  /** Times queued this year (or, for year-in-12, in its month). */
+  count: number;
+}
+
+export type PlaylistId = 'office-top-100' | 'year-in-12' | 'discoveries';
+
+/** A generated playlist offered at the end of Wrapped. Empty playlists are left out. */
+export interface WrappedPlaylist {
+  id: PlaylistId;
+  /** office-top-100: up to 100 most-queued tracks; year-in-12: each month's most-queued track in month order (a track
+   *  appears once: a repeat month takes its next best); discoveries: the most-queued track of each introduced
+   *  artist (introductions as in OfficeWrapped, without the top-5 cap), up to 25, by othersQueues. */
+  tracks: PlaylistTrack[];
+}
+
+/** Queue actions in one London month; months with none in the data range are included as 0. */
+export interface MonthCount {
+  month: string; // YYYY-MM
+  queues: number;
+}
+
+/** The year's top 5 artists ranked month by month among all artists (1 = most queued that month). */
+export interface ArtistRace {
+  months: string[]; // YYYY-MM, every month from dataFrom to the cut-off
+  artists: { artist: string; imageUrl: string | null; ranks: (number | null)[]; counts: number[] }[];
+}
+
 export interface MonthTop {
   /** YYYY-MM, London time. Only months with at least one track queue. */
   month: string;
@@ -131,7 +169,7 @@ export interface OfficeWrapped {
   airtimeCoverage: number;
   firstSong: { trackName: string; artist: string; imageUrl: string | null; userId: string; timestamp: number } | null;
   topTracks: RankedTrack[]; // top 5
-  topArtists: RankedArtist[]; // top 5
+  topArtists: RankedArtist[]; // top 6
   topAlbums: RankedAlbum[]; // top 5
   /** Busiest weekday (0=Mon..6=Sun) and hour (0..23), London time. */
   busiest: { weekday: number; hour: number; queues: number } | null;
@@ -148,6 +186,10 @@ export interface OfficeWrapped {
   };
   quiz: QuizQuestion[]; // up to 3
   queuedle: QueuedleSummary | null;
+  /** Queues per month, for the chart over time. */
+  queuesByMonth: MonthCount[];
+  artistRace: ArtistRace | null;
+  playlists: WrappedPlaylist[];
 }
 
 export interface PersonWrapped {
@@ -160,7 +202,7 @@ export interface PersonWrapped {
   rank: number;
   of: number;
   topTracks: RankedTrack[]; // top 5
-  topArtists: RankedArtist[]; // top 5
+  topArtists: RankedArtist[]; // top 6
   mostRequeued: RankedTrack | null; // only when count >= 2
   introductions: Introduction[]; // artists this person introduced, top 5
   variety: number; // distinct artists / track queues, 0..1
@@ -168,6 +210,8 @@ export interface PersonWrapped {
   months: MonthTop[];
   twin: { userId: string; sharedArtists: string[] } | null;
   queuedle: { games: number; avg: number; best: number; bestDate: string; rank: number | null } | null;
+  /** This person's queues per month, aligned with office.queuesByMonth (same months). */
+  queuesByMonth: MonthCount[];
 }
 
 export interface WrappedResult {
@@ -187,6 +231,10 @@ export interface WrappedResult {
 // ── Implementation ───────────────────────────────────────────────────────────────────────────────────────────
 
 const TOP_N = 5;
+const TOP_ARTISTS = 6;
+const RACE_ARTISTS = 5;
+const TOP_100 = 100;
+const DISCOVERIES_MAX = 25;
 const QUIZ_MAX = 3;
 const QUIZ_MIN_PEOPLE = 3;
 const AWARD_MIN_QUEUES = 10;
@@ -206,6 +254,9 @@ interface Ev {
   /** Split credits of a track queue ([] for albums). */
   artists: string[];
   album: string | null;
+  albumId: string | null;
+  serviceId: string | null;
+  accountId: string | null;
   imageUrl: string | null;
   timestamp: number;
   weekday: number;
@@ -254,6 +305,7 @@ interface ItemAgg {
   trackName: string;
   artist: string;
   album: string | null;
+  albumId: string | null;
   imageUrl: string | null;
   count: number;
   firstAt: number;
@@ -273,6 +325,7 @@ function aggregateItems(events: Ev[]): ItemAgg[] {
         trackName: e.trackName,
         artist: e.artist,
         album: e.album,
+        albumId: e.albumId,
         imageUrl: e.imageUrl,
         count: 0,
         firstAt: e.timestamp,
@@ -430,18 +483,23 @@ function bestPerson(
   return sorted[0] ?? null;
 }
 
+/** Questions with different answers: greedy down the ranked tracks, skipping a track whose top queuer is already an answer. */
 function buildQuiz(items: ItemAgg[]): QuizQuestion[] {
-  return items
-    .filter((it) => it.byUser.size >= QUIZ_MIN_PEOPLE)
-    .slice(0, QUIZ_MAX)
-    .map((it) => {
-      const ranked = rankNames(it.byUser).map(([name]) => name);
-      return {
-        track: toRankedTrack(it),
-        answer: ranked[0],
-        choices: ranked.slice(0, 3).sort((a, b) => a.localeCompare(b)),
-      };
+  const out: QuizQuestion[] = [];
+  const answers = new Set<string>();
+  for (const it of items) {
+    if (out.length >= QUIZ_MAX) break;
+    if (it.byUser.size < QUIZ_MIN_PEOPLE) continue;
+    const ranked = rankNames(it.byUser).map(([name]) => name);
+    if (answers.has(ranked[0])) continue;
+    answers.add(ranked[0]);
+    out.push({
+      track: toRankedTrack(it),
+      answer: ranked[0],
+      choices: ranked.slice(0, 3).sort((a, b) => a.localeCompare(b)),
     });
+  }
+  return out;
 }
 
 function buildAwards(
@@ -545,6 +603,139 @@ function queuedleSummary(games: Game[], players: Map<string, PlayerStats>): Queu
   };
 }
 
+/** Every London month (YYYY-MM) from the month of fromMs to the month of toMs, inclusive. */
+function monthRange(fromMs: number, toMs: number): string[] {
+  const last = londonSlot(toMs).month;
+  let [y, m] = londonSlot(fromMs).month.split('-').map(Number);
+  const out: string[] = [];
+  for (let guard = 0; guard < 240; guard++) {
+    const key = `${y}-${String(m).padStart(2, '0')}`;
+    out.push(key);
+    if (key >= last) break;
+    m += 1;
+    if (m > 12) {
+      m = 1;
+      y += 1;
+    }
+  }
+  return out;
+}
+
+function countByMonth(events: Ev[], months: string[]): MonthCount[] {
+  const counts = new Map<string, number>();
+  for (const e of events) bump(counts, e.month);
+  return months.map((month) => ({ month, queues: counts.get(month) ?? 0 }));
+}
+
+/** The year's top artists, ranked each month among all artists by track queues (ties by name). */
+function buildArtistRace(trackEvents: Ev[], yearRank: ArtistAgg[], months: string[]): ArtistRace | null {
+  if (yearRank.length === 0 || months.length === 0) return null;
+  const perMonth = new Map<string, Map<string, number>>();
+  for (const e of trackEvents) {
+    const m = perMonth.get(e.month) ?? new Map<string, number>();
+    for (const a of e.artists) bump(m, a);
+    perMonth.set(e.month, m);
+  }
+  const rankings = months.map((month) => {
+    const counts = perMonth.get(month) ?? new Map<string, number>();
+    return { counts, order: rankNames(counts).map(([name]) => name) };
+  });
+  return {
+    months,
+    artists: yearRank.slice(0, RACE_ARTISTS).map((a) => ({
+      artist: a.artist,
+      imageUrl: a.imageUrl,
+      ranks: rankings.map((r) => {
+        const i = r.order.indexOf(a.artist);
+        return i < 0 ? null : i + 1;
+      }),
+      counts: rankings.map((r) => r.counts.get(a.artist) ?? 0),
+    })),
+  };
+}
+
+type PlayableItem = ItemAgg & { serviceId: string | null; accountId: string | null };
+
+/** Tracks that have a uri, ranked; serviceId and accountId come from the most recent event of each track. */
+function playableItems(events: Ev[]): PlayableItem[] {
+  const withUri = events.filter((e) => e.uri);
+  const latest = new Map<string, Ev>();
+  for (const e of withUri) {
+    const prev = latest.get(e.uri as string);
+    // Events are in time order: the latest wins, but one with no serviceId never replaces one that has it.
+    if (!prev || e.serviceId || !prev.serviceId) latest.set(e.uri as string, e);
+  }
+  return aggregateItems(withUri).map((it) => ({
+    ...it,
+    serviceId: latest.get(it.uri as string)?.serviceId ?? null,
+    accountId: latest.get(it.uri as string)?.accountId ?? null,
+  }));
+}
+
+const toPlaylistTrack = (it: PlayableItem, count = it.count): PlaylistTrack => ({
+  uri: it.uri as string,
+  serviceId: it.serviceId,
+  accountId: it.accountId,
+  trackName: it.trackName,
+  artist: it.artist,
+  imageUrl: it.imageUrl,
+  count,
+});
+
+function buildPlaylists(trackEvents: Ev[], months: string[], introductions: Introduction[]): WrappedPlaylist[] {
+  const all = playableItems(trackEvents);
+  const byUri = new Map(all.map((it) => [it.uri as string, it]));
+
+  // year-in-12: each month's most-queued track that is not already on the list.
+  const used = new Set<string>();
+  const yearIn12: PlaylistTrack[] = [];
+  for (const month of months) {
+    const best = playableItems(trackEvents.filter((e) => e.month === month)).find((it) => !used.has(it.uri as string));
+    if (!best) continue;
+    used.add(best.uri as string);
+    yearIn12.push(toPlaylistTrack(byUri.get(best.uri as string) ?? best, best.count));
+  }
+
+  // discoveries: the most-queued track of each introduced artist, never the same track twice.
+  const taken = new Set<string>();
+  const discoveries: PlaylistTrack[] = [];
+  for (const intro of introductions) {
+    if (discoveries.length >= DISCOVERIES_MAX) break;
+    const best = all.find((it) => !taken.has(it.uri as string) && splitArtists(it.artist).includes(intro.artist));
+    if (!best) continue;
+    taken.add(best.uri as string);
+    discoveries.push(toPlaylistTrack(best));
+  }
+
+  const lists: WrappedPlaylist[] = [
+    { id: 'office-top-100', tracks: all.slice(0, TOP_100).map((it) => toPlaylistTrack(it)) },
+    { id: 'year-in-12', tracks: yearIn12 },
+    { id: 'discoveries', tracks: discoveries },
+  ];
+  return lists.filter((p) => p.tracks.length > 0);
+}
+
+/** An album's artist when its own is empty: the most common first artist of in-year tracks on the same albumId, else album name. */
+function albumArtistFallback(trackEvents: Ev[]) {
+  const byId = new Map<string, Map<string, number>>();
+  const byName = new Map<string, Map<string, number>>();
+  const add = (m: Map<string, Map<string, number>>, k: string, artist: string) => {
+    const c = m.get(k) ?? new Map<string, number>();
+    bump(c, artist);
+    m.set(k, c);
+  };
+  for (const e of trackEvents) {
+    const artist = e.artists[0];
+    if (!artist) continue;
+    if (e.albumId) add(byId, e.albumId, artist);
+    if (e.album) add(byName, e.album, artist);
+  }
+  return (albumId: string | null, album: string | null): string => {
+    const counts = (albumId ? byId.get(albumId) : undefined) ?? (album ? byName.get(album) : undefined);
+    return counts ? (rankNames(counts)[0]?.[0] ?? '') : '';
+  };
+}
+
 const toMs = (value: string | number): number => (typeof value === 'number' ? value : Date.parse(value));
 
 export function computeWrapped(
@@ -578,6 +769,9 @@ export function computeWrapped(
         artist: e.artist,
         artists: isTrack ? splitArtists(e.artist) : [],
         album,
+        albumId: e.albumId || null,
+        serviceId: e.serviceId || null,
+        accountId: e.accountId || null,
         imageUrl: e.imageUrl ?? null,
         timestamp: e.timestamp,
         weekday,
@@ -627,6 +821,9 @@ export function computeWrapped(
   const players = summarisePlayers(games);
 
   const first = trackEvents[0];
+  const albumArtist = albumArtistFallback(trackEvents);
+  const months = events.length > 0 ? monthRange(events[0].timestamp, upTo - 1) : [];
+  const introAll = findIntroductions(trackEvents, introducedMin);
   const office: OfficeWrapped = {
     totalQueues: events.length,
     uniqueTracks: items.length,
@@ -644,10 +841,10 @@ export function computeWrapped(
         }
       : null,
     topTracks: items.slice(0, TOP_N).map(toRankedTrack),
-    topArtists: artistRank.slice(0, TOP_N).map(toRankedArtist),
+    topArtists: artistRank.slice(0, TOP_ARTISTS).map(toRankedArtist),
     topAlbums: albumItems.slice(0, TOP_N).map((a) => ({
       album: a.album ?? a.trackName,
-      artist: a.artist,
+      artist: a.artist || albumArtist(a.albumId, a.album),
       imageUrl: a.imageUrl,
       count: a.count,
     })),
@@ -657,6 +854,9 @@ export function computeWrapped(
     label: officeLabel(events, trackEvents.length, artistRank.length),
     awards: buildAwards(items, meta, byUser),
     quiz: buildQuiz(items),
+    queuesByMonth: countByMonth(events, months),
+    artistRace: buildArtistRace(trackEvents, artistRank, months),
+    playlists: buildPlaylists(trackEvents, months, introAll),
     queuedle: queuedleSummary(games, players),
   };
 
@@ -711,12 +911,13 @@ export function computeWrapped(
       rank: rankOf.get(userId) ?? 0,
       of: ranking.length,
       topTracks: ownItems.slice(0, TOP_N).map(toRankedTrack),
-      topArtists: ownArtists.slice(0, TOP_N).map(toRankedArtist),
+      topArtists: ownArtists.slice(0, TOP_ARTISTS).map(toRankedArtist),
       mostRequeued: requeued && requeued.count >= 2 ? toRankedTrack(requeued) : null,
       introductions: allIntroductions.filter((i) => i.firstBy === userId).slice(0, TOP_N),
       variety,
       label: personLabel(variety, own.length),
       months: monthTops(own),
+      queuesByMonth: countByMonth(byUser.get(userId) ?? [], months),
       twin,
       queuedle: stats
         ? {

@@ -13,12 +13,12 @@ export interface Person {
 export const PEOPLE: Person[] = [
   { name: ME, photo: true },
   { name: 'Tamsin Okoro-Vale', photo: true },
-  { name: 'Bram Heslop', photo: false },
+  { name: 'Bram Heslop', photo: true },
   { name: 'Idris Quennell', photo: true },
-  { name: 'Marisol Tennant', photo: false },
-  { name: 'Fenwick Aldous', photo: false },
+  { name: 'Marisol Tennant', photo: true },
+  { name: 'Fenwick Aldous', photo: true },
   { name: 'Odalys Brandt', photo: true },
-  { name: 'Kit Marchetti-Lowe', photo: false },
+  { name: 'Kit Marchetti-Lowe', photo: true },
   { name: 'Saoirse Vandemeer', photo: false },
   { name: 'Lazlo Pembridge', photo: false },
 ];

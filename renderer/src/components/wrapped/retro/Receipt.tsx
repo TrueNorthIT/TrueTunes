@@ -26,11 +26,14 @@ export function ReceiptLine({
   label,
   value,
   strong,
+  leader,
   index = 0,
 }: {
   label: ReactNode;
   value: ReactNode;
   strong?: boolean;
+  /** A dotted leader from the label to the value, as on a till slip. */
+  leader?: boolean;
   index?: number;
 }) {
   return (
@@ -39,6 +42,7 @@ export function ReceiptLine({
       style={{ '--i': index } as CSSProperties}
     >
       <span>{label}</span>
+      {leader && <span className={styles.receiptLeader} aria-hidden="true" />}
       <span>{value}</span>
     </p>
   );

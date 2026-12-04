@@ -6,21 +6,13 @@
   gap: 0.6em;
   width: 100%;
 }
+/* One item per line, cut with an ellipsis (the PNG cuts the same way). */
 .item {
-  display: flex;
-  flex-direction: column;
+  display: block;
   min-width: 0;
-  text-align: left;
-}
-.itemName {
+  overflow: hidden;
   font-weight: 900;
-  overflow-wrap: anywhere;
-}
-/* The artist line: the same print ink as the rest of the slip (14:1 on the paper, at every point of the print animation
-   the line only fades in; it ends at full opacity), at a lighter weight than the title instead of a lighter grey. */
-.itemSub {
-  padding-left: 1.4em;
-  color: var(--wrapped-paper-ink);
-  font-size: var(--fs-small);
-  font-weight: 700;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

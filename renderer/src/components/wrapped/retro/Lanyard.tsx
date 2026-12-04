@@ -25,11 +25,14 @@ export function Lanyard({
 export function IdBadge({
   band = 'Staff',
   initials,
+  photo,
   children,
   className,
 }: {
   band?: string;
   initials?: string;
+  /** A picture for the round slot (a shared avatar); it keeps its own initial when there is none, so `initials` is only the fallback for a caller with no avatar. */
+  photo?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
@@ -37,10 +40,14 @@ export function IdBadge({
     <div className={`${styles.badge} ${className ?? ''}`}>
       <div className={styles.badgeSlot} aria-hidden="true" />
       <div className={styles.badgeBand}>{band}</div>
-      {initials && (
-        <div className={styles.badgePhoto} aria-hidden="true">
-          {initials}
-        </div>
+      {photo ? (
+        <div className={`${styles.badgePhoto} ${styles.badgePhotoPic}`}>{photo}</div>
+      ) : (
+        initials && (
+          <div className={styles.badgePhoto} aria-hidden="true">
+            {initials}
+          </div>
+        )
       )}
       {children}
       <div className={styles.badgeCode} aria-hidden="true" />

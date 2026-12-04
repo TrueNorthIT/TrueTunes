@@ -1,12 +1,21 @@
 import type { ReactNode } from 'react';
 import type { SummaryModel } from './cardTypes';
-import { ordinal } from './export/receiptLayout';
+import { ITEM_SEP, ordinal } from './export/receiptLayout';
 import { CardShell } from './primitives/CardShell';
 import { useReducedMotion } from './primitives/useReducedMotion';
 import p from './primitives/primitives.module.css';
 import { Receipt, ReceiptBarcode, ReceiptLine, ReceiptNote, ReceiptRule, ReceiptTitle } from './retro';
 import { SHARE_NOTE, SUMMARY_TITLE } from './wrappedCopy';
 import styles from './summary.module.css';
+
+/** One item on one line, cut with an ellipsis rather than wrapped (the PNG does the same). */
+function ItemText({ text }: { text: string }) {
+  return (
+    <span className={styles.item} title={text}>
+      {text}
+    </span>
+  );
+}
 
 /**
  * The final card: the viewer's year as a printed till receipt, the same lines the downloaded PNG prints.
@@ -34,13 +43,14 @@ export function SummaryCard({
           {model.period && <ReceiptNote>{model.period}</ReceiptNote>}
           <ReceiptNote>CASHIER: {model.name.toUpperCase()}</ReceiptNote>
           <ReceiptRule />
-          <ReceiptLine index={next()} label="QUEUES" value={model.queues.toLocaleString('en-GB')} />
+          <ReceiptLine index={next()} leader label="QUEUES" value={model.queues.toLocaleString('en-GB')} />
           <ReceiptLine
             index={next()}
+            leader
             label="RANK"
             value={`${ordinal(model.rank)} of ${model.of.toLocaleString('en-GB')}`}
           />
-          {model.labelTitle && <ReceiptLine index={next()} label="LABEL" value={model.labelTitle} />}
+          {model.labelTitle && <ReceiptLine index={next()} leader label="LABEL" value={model.labelTitle} />}
           {tracks.length > 0 && (
             <>
               <ReceiptRule />
@@ -49,14 +59,7 @@ export function SummaryCard({
                 <ReceiptLine
                   key={`${t.title}-${t.artist}`}
                   index={next()}
-                  label={
-                    <span className={styles.item}>
-                      <span className={styles.itemName}>
-                        {i + 1}. {t.title}
-                      </span>
-                      <span className={styles.itemSub}>{t.artist}</span>
-                    </span>
-                  }
+                  label={<ItemText text={`${i + 1}. ${t.title}${ITEM_SEP}${t.artist}`} />}
                   value=""
                 />
               ))}
@@ -66,16 +69,7 @@ export function SummaryCard({
             <>
               <ReceiptLine index={next()} label="TOP ARTISTS" value="" strong />
               {artists.map((a, i) => (
-                <ReceiptLine
-                  key={a.name}
-                  index={next()}
-                  label={
-                    <span className={styles.itemName}>
-                      {i + 1}. {a.name}
-                    </span>
-                  }
-                  value=""
-                />
+                <ReceiptLine key={a.name} index={next()} label={<ItemText text={`${i + 1}. ${a.name}`} />} value="" />
               ))}
             </>
           )}

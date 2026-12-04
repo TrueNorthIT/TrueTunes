@@ -52,7 +52,8 @@ describe('buildAllCards', () => {
     const ids = buildAllCards({ office, me, year: 2026, dataFrom: result.dataFrom, minQueues: 10 }).map((c) => c.id);
     expect(ids[0]).toBe('office-title');
     expect(ids).toContain('me-title');
-    expect(ids[ids.length - 1]).toBe('me-summary');
+    // The take-home playlists follow the summary when the office has any.
+    expect(ids.slice(-2)).toEqual(['me-summary', 'take-home-playlists']);
     expect(ids.indexOf('office-title')).toBeLessThan(ids.indexOf('me-title'));
   });
 
@@ -75,6 +76,9 @@ describe('buildAllCards', () => {
       },
       quiz: [],
       queuedle: null,
+      queuesByMonth: [],
+      artistRace: null,
+      playlists: [],
     };
     const ids = buildOfficeCards(sparse, ctx).map((c) => c.id);
     expect(ids).toEqual(['office-totals', 'office-top-tracks', 'office-top-artists']);
@@ -153,7 +157,8 @@ describe('WrappedPanel', () => {
     renderPanel();
     for (let i = 0; i < 80; i++) fireEvent.keyDown(window, { key: 'ArrowRight' });
     expect(screen.getByRole('button', { name: 'Next card' })).toBeDisabled();
-    expect(screen.getByText('Your year on one card', { exact: false })).toBeInTheDocument();
+    // The take-home playlists come after the summary, so they are the last card.
+    expect(screen.getByRole('group', { name: /Take-home playlists/ })).toBeInTheDocument();
   });
 
   it('leaves to Home on Escape and on the close button', async () => {
@@ -165,8 +170,11 @@ describe('WrappedPanel', () => {
   it('shows the not-enough-queues card in the personal section when the viewer is under the threshold', () => {
     setHook({ me: null, minQueues: 25 });
     renderPanel();
+    // Step forward until the personal section's single card appears (the take-home playlists may follow it).
     const total = Number(/of (\d+)/.exec(live().textContent ?? '')?.[1]);
-    for (let i = 0; i < total - 1; i++) fireEvent.keyDown(window, { key: 'ArrowRight' });
+    for (let i = 0; i < total && !screen.queryByRole('group', { name: 'Not enough queues yet' }); i++) {
+      fireEvent.keyDown(window, { key: 'ArrowRight' });
+    }
     expect(screen.getByRole('group', { name: 'Not enough queues yet' })).toHaveTextContent('25');
   });
 

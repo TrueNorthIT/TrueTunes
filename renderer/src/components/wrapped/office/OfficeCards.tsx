@@ -1,9 +1,9 @@
 import type { CSSProperties } from 'react';
 import { PersonName } from '../../common/PersonName';
-import { UserAvatar } from '../../common/UserAvatar';
 import { ArtThumb } from '../primitives/ArtThumb';
 import { CardShell } from '../primitives/CardShell';
 import { CountUp } from '../primitives/CountUp';
+import { PersonAvatar } from '../primitives/PersonAvatar';
 import { pick } from '../primitives/copyUtils';
 import { Reveal } from '../primitives/Reveal';
 import { staggerStyle } from '../primitives/stagger';
@@ -28,6 +28,7 @@ import {
   LedCounter,
   Noticeboard,
   PostIt,
+  wallTilt,
   Receipt,
   ReceiptBarcode,
   ReceiptLine,
@@ -47,7 +48,7 @@ interface Motion {
 function Person({ name }: { name: string }) {
   return (
     <span className={p.chip}>
-      <UserAvatar name={name} className={p.avatar} />
+      <PersonAvatar name={name} className={p.avatar} />
       <PersonName name={name} />
     </span>
   );
@@ -193,8 +194,6 @@ export function TopTracksCard({
 
 // ── Top artists: the Post-it wall ────────────────────────────────────────────────────────────────────────────
 
-const TILTS = [-2.2, 1.8, 1.4, -1.6, 2.4];
-
 export function TopArtistsCard({
   artists,
   seed,
@@ -202,13 +201,13 @@ export function TopArtistsCard({
   reducedMotion = true,
 }: { artists: RankedArtist[]; seed: string } & Partial<Motion>) {
   return (
-    <CardShell kicker="Top 5" heading="The office's top artists" sub={pick(TOP_ARTISTS_LINES, seed)}>
+    <CardShell kicker="Top 6" heading="The office's top artists" sub={pick(TOP_ARTISTS_LINES, seed)}>
       <Noticeboard>
         {artists.map((a, i) => (
           <PostIt
             key={a.artist}
             tone={TONES[i % 3]}
-            tilt={TILTS[i % TILTS.length]}
+            tilt={wallTilt(i)}
             animate={active && !reducedMotion}
             index={i}
             className={styles.note}
@@ -353,7 +352,7 @@ export function IntroducedCard({ intros, seed }: { intros: Introduction[]; seed:
               <span className={p.text}>
                 <span className={p.name}>{i.artist}</span>
                 <span className={styles.starterMeta}>
-                  first queued by <PersonName name={i.firstBy} />
+                  first queued by <Person name={i.firstBy} />
                 </span>
               </span>
               <span className={styles.starterCount} aria-label={`${i.othersQueues} queues by everyone else`}>

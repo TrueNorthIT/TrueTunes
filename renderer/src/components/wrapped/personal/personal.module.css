@@ -145,7 +145,8 @@
   font-size: var(--fs-label);
   font-weight: 900;
   line-height: 1.2;
-  overflow-wrap: anywhere;
+  hyphens: auto; /* break long names at a syllable, not at any letter */
+  overflow-wrap: break-word;
 }
 .noteBody > :last-child {
   grid-area: count;
@@ -339,6 +340,19 @@
   align-items: center;
   gap: 0.9em;
   min-width: 0;
+}
+.badgeAvatar {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--r-round);
+  font-size: var(--fs-title);
+  color: var(--text);
+}
+.badgeAvatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .twinAvatar {
   flex: none;

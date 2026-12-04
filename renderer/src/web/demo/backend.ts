@@ -495,7 +495,7 @@ export function createDemoBackend(): SonosPreload {
         .map(metaOf);
     },
     fetchPlaylist: async (id) => clone(need(id)),
-    createPlaylist: async (n, isPublic) => {
+    createPlaylist: async (n, isPublic, seed) => {
       const now = Date.now();
       const d: PlaylistDoc = {
         id: `pl-demo-${++playlistSeq}`,
@@ -503,11 +503,11 @@ export function createDemoBackend(): SonosPreload {
         owner: name,
         isPublic,
         memberCount: 1,
-        trackCount: 0,
+        trackCount: seed?.length ?? 0,
         updatedAt: now,
         imageUrl: null,
         members: [name],
-        tracks: [],
+        tracks: (seed ?? []).map((t) => ({ ...t, addedBy: name, addedAt: now })),
         createdAt: now,
       };
       playlists.set(d.id, d);
