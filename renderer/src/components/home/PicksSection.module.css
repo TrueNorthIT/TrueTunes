@@ -1,7 +1,7 @@
 /* ── Sections ────────────────────────────────────────────────────────────── */
 /* Page rhythm: the SectionCard owns its surface, the page owns the gap between bands. */
 .section {
-  margin-bottom: 1.4em;
+  margin-bottom: var(--home-gap, 1.4em);
 }
 .msg {
   color: var(--text-3);
@@ -10,24 +10,19 @@
   padding: 4em 0;
 }
 /* Secondary: loud office actions should not be the loudest thing on the page. */
-.ghostBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45em;
-  border: none;
-  border-radius: var(--r-pill);
-  background: rgba(var(--tint), 0.12);
-  color: var(--text);
-  font-family: inherit;
-  font-size: var(--fs-label);
-  font-weight: 600;
-  padding: 0.55em 1.1em;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background var(--dur-fast) var(--ease-fast);
+.queueAll {
+  transition: transform var(--spring-fast-dur, 200ms) var(--spring-fast, ease-out);
 }
-.ghostBtn:hover {
-  background: rgba(var(--tint), 0.22);
+.queueAll:active {
+  transform: scale(0.96);
+}
+@media (prefers-reduced-motion: reduce) {
+  .queueAll {
+    transition: none;
+  }
+  .queueAll:active {
+    transform: none;
+  }
 }
 .faces {
   display: flex;
@@ -119,7 +114,7 @@
     grid-column: 1 / -1;
   }
 }
-:global(:root[data-shell='phone']) .ghostBtn {
+:global(:root[data-shell='phone']) .queueAll {
   min-height: var(--tap);
   padding: 0 1.3em;
 }

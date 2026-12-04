@@ -1,7 +1,20 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Children, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import styles from './Carousel.module.css';
 
+/**
+ * default: today's plain scroll row.
+ * multi-browse: items of one large size; the one cut off at either edge is masked down toward a small peek.
+ * hero: one large item fills the row, the next peeks beside it.
+ * uncontained: items keep one size and scroll freely; the row's edge simply cuts the last one.
+ */
+export type CarouselVariant = 'default' | 'multi-browse' | 'hero' | 'uncontained';
+
+/** Smallest a masked edge item shrinks to, in px (M3 small item: 40-56dp). */
+const SMALL_ITEM_MIN = 40;
+
 export interface CarouselProps {
+  /** Expressive layout (snap, masked edge items, springy settling). Omit for the plain row. */
+  variant?: CarouselVariant;
   /** Section heading (h2). Header is omitted when neither title nor actions is given, arrows then sit alone. */
   title?: ReactNode;
   /** Extra header controls (e.g. "+ New"), rendered just left of the arrows. */
@@ -24,13 +37,44 @@ export interface CarouselProps {
   children: ReactNode;
 }
 
-export function Carousel({ title, actions, gap = '14px', className, rowStyle, search, children }: CarouselProps) {
+export function Carousel({
+  title,
+  actions,
+  gap = '14px',
+  className,
+  rowStyle,
+  search,
+  variant = 'default',
+  children,
+}: CarouselProps) {
+  const expressive = variant !== 'default';
   const ref = useRef<HTMLDivElement>(null);
   const [state, setState] = useState({ overflow: false, atStart: true, atEnd: true });
+
+  // multi-browse: an item cut off by the row's edge is clipped to its visible part (never below the small size),
+  // so it reads as shrinking while its content stays put. The cut is written to --mask-left/right on the item.
+  const mask = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    const row = el.getBoundingClientRect();
+    Array.from(el.children).forEach((node) => {
+      const item = node as HTMLElement;
+      const r = item.getBoundingClientRect();
+      if (r.width <= 0) return;
+      const cutRight = Math.max(0, r.right - row.right);
+      const cutLeft = Math.max(0, row.left - r.left);
+      const hidden = cutRight + cutLeft;
+      const shown = Math.max(SMALL_ITEM_MIN, r.width - hidden);
+      const pct = (r.width - shown) / r.width;
+      item.style.setProperty('--mask-right', cutRight > 1 ? `${Math.round(pct * 100)}%` : '0%');
+      item.style.setProperty('--mask-left', cutLeft > 1 ? `${Math.round(pct * 100)}%` : '0%');
+    });
+  }, []);
 
   const update = useCallback(() => {
     const el = ref.current;
     if (!el) return;
+    if (variant === 'multi-browse') mask();
     const overflow = el.scrollWidth - el.clientWidth > 1;
     const next = {
       overflow,
@@ -38,7 +82,7 @@ export function Carousel({ title, actions, gap = '14px', className, rowStyle, se
       atEnd: el.scrollLeft + el.clientWidth >= el.scrollWidth - 1,
     };
     setState((s) => (s.overflow === next.overflow && s.atStart === next.atStart && s.atEnd === next.atEnd ? s : next));
-  }, []);
+  }, [variant, mask]);
 
   useEffect(() => {
     const el = ref.current;
@@ -53,7 +97,12 @@ export function Carousel({ title, actions, gap = '14px', className, rowStyle, se
 
   const scroll = (dir: -1 | 1) => {
     const el = ref.current;
-    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.9, behavior: 'smooth' });
+    if (!el) return;
+    // Expressive rows move by whole items so the snap lands on a keyline; the rest by most of a screen.
+    const first = expressive ? (el.firstElementChild as HTMLElement | null) : null;
+    const stride = first ? first.getBoundingClientRect().width + (parseFloat(getComputedStyle(el).columnGap) || 0) : 0;
+    const step = stride > 0 ? Math.max(1, Math.floor((el.clientWidth * 0.9) / stride)) * stride : el.clientWidth * 0.9;
+    el.scrollBy({ left: dir * step, behavior: 'smooth' });
   };
 
   return (
@@ -118,9 +167,27 @@ export function Carousel({ title, actions, gap = '14px', className, rowStyle, se
           )}
         </div>
       </div>
-      <div ref={ref} className={styles.row} style={{ gap, ...rowStyle }} onScroll={update}>
-        {children}
+      <div
+        ref={ref}
+        className={[styles.row, expressive ? styles.expressive : '', expressive ? styles[variantClass(variant)] : '']
+          .filter(Boolean)
+          .join(' ')}
+        data-variant={expressive ? variant : undefined}
+        style={{ gap, ...rowStyle }}
+        onScroll={update}
+      >
+        {expressive
+          ? Children.toArray(children).map((child, i) => (
+              <div key={i} className={styles.item}>
+                {child}
+              </div>
+            ))
+          : children}
       </div>
     </div>
   );
+}
+
+function variantClass(v: CarouselVariant): string {
+  return v === 'multi-browse' ? 'multiBrowse' : v;
 }

@@ -1,7 +1,7 @@
 /* ── Sections ────────────────────────────────────────────────────────────── */
 /* Page rhythm: the SectionCard owns its surface, the page owns the gap between bands. */
 .section {
-  margin-bottom: 1.4em;
+  margin-bottom: var(--home-gap, 1.4em);
 }
 /* ── For You tiles ───────────────────────────────────────────────────────── */
 .artTile {
@@ -35,13 +35,25 @@
   overflow: hidden;
   border: none;
   padding: 0;
-  border-radius: var(--r-tile);
+  border-radius: var(--shape-xl, 28px);
   background: var(--bg-1);
   font-family: inherit;
   text-align: left;
 }
 button.tileMain {
   cursor: pointer;
+  transition:
+    border-radius var(--spring-fast-dur, 200ms) var(--spring-fast, ease-out),
+    transform var(--spring-fast-dur, 200ms) var(--spring-fast, ease-out);
+}
+/* Shape morph: the corners tighten on hover and press (M3 expressive), and the tile gives a little under a press. */
+.artTile:hover .tileMain,
+.tileMain:focus-visible {
+  border-radius: var(--shape-lg, 16px);
+}
+button.tileMain:active {
+  border-radius: var(--shape-md, 12px);
+  transform: scale(0.97);
 }
 /* Tile captions sit on art that often carries its own text, so the scrim is deeper than on cards. */
 .tileMain::after {
@@ -92,10 +104,16 @@ button.tileMain {
   width: 11.5em;
   height: 11.5em;
   flex-shrink: 0;
-  border-radius: var(--r-tile);
+  border-radius: var(--shape-xl, 28px);
   background: var(--bg-1);
 }
 @media (prefers-reduced-motion: reduce) {
+  button.tileMain {
+    transition: none;
+  }
+  button.tileMain:active {
+    transform: none;
+  }
   .artFill {
     transition: none;
   }

@@ -1,27 +1,9 @@
 /* ── Sections ────────────────────────────────────────────────────────────── */
 /* Page rhythm: the SectionCard owns its surface, the page owns the gap between bands. */
 .section {
-  margin-bottom: 1.4em;
+  margin-bottom: var(--home-gap, 1.4em);
 }
-.jumpGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8.5em, 1fr));
-  gap: 1.2em 1em;
-}
-/* Jump back in: one swipe row, not a screen and a half of big squares. */
-:global(:root[data-shell='phone']) .jumpGrid {
-  grid-template-columns: none;
-  grid-auto-flow: column;
-  grid-auto-columns: 9em;
-  gap: 0 1em;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-  padding-bottom: 0.2em;
-}
-:global(:root[data-shell='phone']) .jumpGrid::-webkit-scrollbar {
-  display: none;
-}
-:global(:root[data-shell='phone']) .jumpGrid > * {
-  scroll-snap-align: start;
+/* Jump back in: one free-scrolling row of tiles, the last one cut off by the edge (M3 uncontained carousel). */
+.jumpItem {
+  width: 9em;
 }

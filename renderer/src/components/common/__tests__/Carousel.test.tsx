@@ -95,3 +95,62 @@ describe('Carousel', () => {
     });
   });
 });
+
+describe('Carousel variants', () => {
+  it('keeps the plain row (no item wrappers) by default', () => {
+    const { container } = render(
+      <Carousel title="x">
+        <div>a</div>
+      </Carousel>
+    );
+    expect(container.querySelector('[data-variant]')).toBeNull();
+  });
+
+  it.each(['multi-browse', 'hero', 'uncontained'] as const)('%s wraps each child as a snap item', (variant) => {
+    const { container } = render(
+      <Carousel title="x" variant={variant}>
+        <div>a</div>
+        <div>b</div>
+      </Carousel>
+    );
+    const row = container.querySelector(`[data-variant="${variant}"]`) as HTMLElement;
+    expect(row.children).toHaveLength(2);
+    expect(screen.getByText('b')).toBeTruthy();
+  });
+
+  it('multi-browse masks an item cut off by the right edge, and leaves whole ones alone', () => {
+    setOverflow(true);
+    const rect = (l: number, r: number) =>
+      ({ left: l, right: r, width: r - l, top: 0, bottom: 10, height: 10, x: l, y: 0, toJSON() {} }) as DOMRect;
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      if (this.getAttribute('data-variant')) return rect(0, 300);
+      return this.textContent === 'a' ? rect(0, 200) : rect(210, 410);
+    });
+    const { container } = render(
+      <Carousel title="x" variant="multi-browse">
+        <div>a</div>
+        <div>b</div>
+      </Carousel>
+    );
+    const items = (container.querySelector('[data-variant]') as HTMLElement).children;
+    expect((items[0] as HTMLElement).style.getPropertyValue('--mask-right')).toBe('0%');
+    // 110 of 200 px hidden: 55% masked
+    expect((items[1] as HTMLElement).style.getPropertyValue('--mask-right')).toBe('55%');
+  });
+
+  it('never shrinks a masked item below the small size', () => {
+    setOverflow(true);
+    const rect = (l: number, r: number) =>
+      ({ left: l, right: r, width: r - l, top: 0, bottom: 10, height: 10, x: l, y: 0, toJSON() {} }) as DOMRect;
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      return this.getAttribute('data-variant') ? rect(0, 300) : rect(295, 495);
+    });
+    const { container } = render(
+      <Carousel variant="multi-browse">
+        <div>a</div>
+      </Carousel>
+    );
+    const item = (container.querySelector('[data-variant]') as HTMLElement).children[0] as HTMLElement;
+    expect(item.style.getPropertyValue('--mask-right')).toBe('80%'); // 40 of 200 px stay
+  });
+});

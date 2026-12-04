@@ -164,3 +164,41 @@
 :global(:root[data-shell='phone']) .controls {
   flex-shrink: 0;
 }
+
+/* ── Expressive variants ─────────────────────────────────────────────────── */
+.expressive {
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth; /* arrow presses and snap settling glide; reduced motion turns it off below */
+  scroll-padding-inline: 4px;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.item {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  min-width: 0;
+}
+/* Multi-browse: the item is clipped, not resized, so its content keeps the large size while its edge shrinks. */
+.multiBrowse .item {
+  clip-path: inset(0 var(--mask-right, 0%) 0 var(--mask-left, 0%) round var(--shape-xl, 28px));
+  transition: clip-path var(--spring-fx-fast-dur) var(--spring-fx-fast);
+}
+/* Hero: one large item fills the row, a small peek of the next shows beside it. */
+.hero .item {
+  flex-basis: calc(100% - 56px);
+}
+.hero .item > * {
+  width: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .expressive {
+    scroll-behavior: auto;
+  }
+  .multiBrowse .item {
+    transition: none;
+  }
+}
+/* Uncontained: free scroll, only a light pull toward an item's start. */
+.uncontained {
+  scroll-snap-type: x proximity;
+}

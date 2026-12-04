@@ -1,9 +1,9 @@
-import { Plus } from 'lucide-react';
 import { getName, getItemArt, isAlbum, isContainer, isPlaylist, isProgram, isTrack } from '../../lib/itemHelpers';
 import { useOpenItem } from '../../hooks/useOpenItem';
 import { useShelvesOnScreen } from '../../hooks/useShelvesOnScreen';
 import { useImage } from '../../hooks/useImage';
 import { useQueueActions } from '../../hooks/useQueueActions';
+import { AddButton } from '../common/AddButton';
 import { Artwork } from '../common/Artwork';
 import { Carousel } from '../common/Carousel';
 import { SectionCard } from '../common/SectionCard';
@@ -39,9 +39,7 @@ function ArtTile({
         <div className={styles.tileMain}>{inner}</div>
       )}
       {onAdd && (
-        <button type="button" className={styles.tileAdd} onClick={onAdd} aria-label={`Add ${name} to queue`}>
-          <Plus size={16} />
-        </button>
+        <AddButton variant="corner" className={styles.tileAdd} label={`Add ${name} to queue`} onClick={onAdd} />
       )}
     </div>
   );
@@ -54,7 +52,7 @@ export function ForYouSection({ ytm, ytmLoading }: { ytm: YtmSections | undefine
   const forYou = useShelvesOnScreen(ytm?.forYou);
   return (
     <SectionCard className={styles.section}>
-      <Carousel title="For you" gap="16px">
+      <Carousel title="For you" gap="12px" variant="multi-browse">
         {ytmLoading
           ? Array.from({ length: 6 }).map((_, i) => <div key={i} className={styles.tileSkel} />)
           : forYou.map((item, i) => (

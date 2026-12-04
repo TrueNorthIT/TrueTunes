@@ -3,6 +3,7 @@ import { useDailyGame, useMyScore } from '../../hooks/useDailyGame';
 import { useDisplayName } from '../../hooks/useDisplayName';
 import { championLabel, useChampion } from '../../lib/champion';
 import { isWrappedSeason } from '../../lib/wrappedSeason';
+import { PillButton } from '../common/PillButton';
 import { WrappedBanner } from '../common/WrappedBanner';
 import styles from './HomeHeader.module.css';
 
@@ -44,9 +45,9 @@ export function HomeHeader({ currentUserId }: { currentUserId: string | null | u
                 </span>
               )}
             </span>
-            <button type="button" className={styles.pillBtn} onClick={() => void navigate('/queuedle')}>
+            <PillButton variant="primary" className={styles.action} onClick={() => void navigate('/queuedle')}>
               {score ? 'View results' : 'Play'}
-            </button>
+            </PillButton>
           </div>
         )}
       </header>

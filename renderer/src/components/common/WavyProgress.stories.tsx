@@ -16,7 +16,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The Now playing card's progress: the played part is a slowly travelling sine wave, the rest a round thumb, then a thinner flat track, after Android's media-player squiggle. Paused, it eases to a straight line and stops; under reduced motion it is a still, flat line.",
+          "The Now playing card's progress: the played part is a slowly travelling sine wave, the rest a round thumb, then a thinner flat track, after Material 3 Expressive's wavy indicator (3dp amplitude, 40dp wavelength, one wavelength a second). Paused, it eases to a straight line and stops; under reduced motion it is a still, flat line.",
       },
     },
   },

@@ -12,6 +12,7 @@ import { useToast } from '../common/Toast';
 import { PersonName } from '../common/PersonName';
 import { UserAvatar } from '../common/UserAvatar';
 import { PickInfoTip } from '../common/PickInfoTip';
+import { PillButton } from '../common/PillButton';
 import { ArtCard } from '../common/ArtCard';
 import { FanBubbles } from '../common/FanBubbles';
 import { SectionCard, SeeAll } from '../common/SectionCard';
@@ -163,9 +164,14 @@ export function PicksSection({
       actions={
         <>
           {picks.length > 0 && (
-            <button type="button" className={styles.ghostBtn} onClick={queueAll} title="Add every pick to the queue">
-              <ListPlus size={14} /> Queue all
-            </button>
+            <PillButton
+              variant="ghost"
+              className={styles.queueAll}
+              onClick={queueAll}
+              title="Add every pick to the queue"
+            >
+              <ListPlus size={14} aria-hidden="true" /> Queue all
+            </PillButton>
           )}
           <SeeAll onClick={() => void navigate('/discover')} />
         </>

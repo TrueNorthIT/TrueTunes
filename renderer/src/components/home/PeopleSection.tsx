@@ -83,6 +83,7 @@ export function PeopleSection({
         {people.map((p) => (
           <PersonCard
             key={p.user}
+            expressive
             name={p.user}
             imageUrl={imageByUser.get(p.user)}
             caption={`${p.count} ${p.noun}${p.count === 1 ? '' : 's'} this week`}
@@ -93,6 +94,7 @@ export function PeopleSection({
                 <ImageTile
                   key={d.key}
                   size="sm"
+                  expressive
                   title={d.title}
                   sub={d.sub}
                   meta={d.when}

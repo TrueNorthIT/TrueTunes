@@ -3,75 +3,81 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1.1em;
+  gap: var(--home-gap, 1.4em);
   flex-wrap: wrap;
-  margin-bottom: 1.4em;
+  margin-bottom: var(--home-gap, 1.4em);
 }
+/* Emphasized headline (M3 Expressive: the same size, a heavier weight), arriving on a spring. */
 .greeting {
   font-size: var(--fs-headline);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.15;
+  font-weight: var(--fw-emphasis);
+  letter-spacing: -0.02em;
+  line-height: 1.12;
   color: var(--text);
+  animation:
+    greetingIn var(--spring-slow-dur) var(--spring-slow) both,
+    fadeIn var(--spring-fx-slow-dur) var(--spring-fx-slow) both;
 }
+@keyframes greetingIn {
+  from {
+    transform: translateY(0.45em);
+  }
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+/* Queuedle: an expressive container. The state is the headline of the tile; the champion line is the footnote. */
 .queuedle {
   display: flex;
   align-items: center;
-  gap: 1em;
-  padding: 0.6em 0.6em 0.6em 1.2em;
-  border-radius: var(--r-art-card);
+  gap: 1.4em;
+  padding: 0.9em 0.9em 0.9em 1.6em;
+  border-radius: var(--shape-xl);
   background: var(--surface);
+  animation: fadeIn var(--spring-fx-slow-dur) var(--spring-fx-slow) both;
 }
 .queuedleText {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
+  min-width: 0;
 }
 .queuedleLabel {
   font-size: var(--fs-small);
-  font-weight: 600;
+  font-weight: var(--fw-title);
   color: var(--text-3);
 }
 .queuedleState {
-  font-size: var(--fs-body);
-  font-weight: 500;
+  font-size: var(--fs-title-card);
+  font-weight: var(--fw-emphasis);
+  letter-spacing: -0.01em;
+  line-height: 1.2;
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
 .queuedleChamp {
+  margin-top: 2px;
   font-size: var(--fs-small);
   color: var(--text-3);
   font-variant-numeric: tabular-nums;
 }
-.pillBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45em;
-  border: none;
-  border-radius: var(--r-pill);
-  background: var(--text);
-  color: var(--bg);
-  font-family: inherit;
-  font-size: var(--fs-label);
-  font-weight: 600;
-  padding: 0.55em 1.1em;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: opacity var(--dur-fast) var(--ease-fast);
-}
-.pillBtn:hover {
-  opacity: 0.78;
-}
-@container (max-width: 1100px) {
-  .hero {
-    margin-bottom: 1.4em;
-  }
+/* Sized up from the base pill so it reads as the tile's one action. */
+.action {
+  flex: none;
+  padding: 0.75em 1.5em;
 }
 :global(:root[data-shell='phone']) .queuedle {
   flex: 1 1 100%;
   justify-content: space-between;
 }
-:global(:root[data-shell='phone']) .pillBtn {
-  min-height: var(--tap);
-  padding: 0 1.3em;
+:global(:root[data-shell='phone']) .action {
+  padding: 0 1.5em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .greeting,
+  .queuedle {
+    animation: none;
+  }
 }

@@ -47,6 +47,7 @@ export function NowPlayingBand({
     title: np.displayTrack,
     artist: np.displayArtist,
   });
+  const trackKey = np.currentObjectId ?? np.displayTrack;
   const profile = (user: string) => navigate(`/profile/${encodeURIComponent(user)}`);
 
   // First paragraph of the Genius description; hidden (no skeleton) until there is one.
@@ -84,7 +85,10 @@ export function NowPlayingBand({
           onMouseEnter={np.prefetchAlbum}
           aria-label={`Open album ${np.albumName ?? np.displayTrack}`}
         >
-          <Artwork src={art} placeholderClassName={styles.jumpArtPh} />
+          {/* Keyed by track: a new track remounts this and the art settles in on a spring (CSS, no JS per frame). */}
+          <span key={trackKey} className={styles.artSwap}>
+            <Artwork src={art} placeholderClassName={styles.jumpArtPh} />
+          </span>
         </button>
         <div className={styles.nowInfo}>
           <span className={styles.nowLabel}>Now playing</span>
@@ -96,7 +100,9 @@ export function NowPlayingBand({
               onMouseEnter={np.prefetchAlbum}
               aria-label={`${np.displayTrack}, open album`}
             >
-              {np.displayTrack}
+              <span key={trackKey} className={styles.titleSwap}>
+                {np.displayTrack}
+              </span>
             </button>
           </h2>
           <div className={styles.nowMeta}>

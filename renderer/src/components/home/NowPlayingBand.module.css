@@ -41,7 +41,7 @@
   align-items: stretch;
   min-width: 0;
   padding: 1.4em;
-  border-radius: var(--r-card);
+  border-radius: var(--shape-xl);
   background:
     radial-gradient(120% 150% at 0% 0%, rgba(var(--wash, 150, 158, 255), 0.3), transparent 65%), var(--surface-hi);
 }
@@ -52,14 +52,45 @@
   align-self: center;
   padding: 0;
   border: none;
-  border-radius: var(--r-art-card);
+  border-radius: var(--shape-lg-plus);
   overflow: hidden;
   background: var(--bg-1);
   cursor: pointer;
   box-shadow: var(--hero-shadow);
+  /* Spatial spring on shape and size (it may overshoot a little), effects spring on the shadow. */
   transition:
-    transform var(--dur-fast) var(--ease-fast),
-    box-shadow var(--dur-fast) var(--ease-fast);
+    transform var(--spring-fast-dur) var(--spring-fast),
+    border-radius var(--spring-fast-dur) var(--spring-fast),
+    box-shadow var(--spring-fx-dur) var(--spring-fx);
+}
+.artSwap {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation:
+    trackSettle var(--spring-slow-dur) var(--spring-slow) both,
+    trackFade var(--spring-fx-dur) var(--spring-fx) both;
+}
+.titleSwap {
+  display: inline-block;
+  animation:
+    titleSettle var(--spring-slow-dur) var(--spring-slow) both,
+    trackFade var(--spring-fx-dur) var(--spring-fx) both;
+}
+@keyframes trackSettle {
+  from {
+    transform: scale(0.94);
+  }
+}
+@keyframes titleSettle {
+  from {
+    transform: translateY(0.5em);
+  }
+}
+@keyframes trackFade {
+  from {
+    opacity: 0;
+  }
 }
 .nowArt img {
   width: 100%;
@@ -70,7 +101,12 @@
 .nowArt:hover,
 .nowArt:focus-visible {
   transform: scale(1.02);
+  border-radius: var(--shape-xl-plus);
   box-shadow: var(--hero-lift-shadow);
+}
+.nowArt:active {
+  transform: scale(0.97);
+  border-radius: var(--shape-2xl);
 }
 .nowInfo {
   display: flex;
@@ -82,12 +118,12 @@
 }
 .nowLabel {
   font-size: var(--fs-small);
-  font-weight: 600;
+  font-weight: var(--fw-title);
   color: var(--text-3);
 }
 .nowTitle {
   font-size: var(--fs-title-feature);
-  font-weight: 600;
+  font-weight: var(--fw-emphasis);
   letter-spacing: -0.02em;
   line-height: 1.15;
   color: var(--text);
@@ -106,7 +142,12 @@
   min-width: 0;
   white-space: nowrap;
   font-size: var(--fs-body);
-  color: var(--text-2);
+  color: var(--text-3);
+}
+/* Hierarchy: the artist is the strong line, the album sits quieter beside it. */
+.nowMeta .metaArtist {
+  color: var(--text);
+  font-weight: var(--fw-title);
 }
 .metaArtist {
   flex: 0 1 auto;
@@ -183,7 +224,7 @@
   flex-direction: column;
   min-width: 0;
   padding: 1.2em 1.4em 0;
-  border-radius: var(--r-card);
+  border-radius: var(--shape-xl);
   background: var(--surface);
   cursor: pointer;
   overflow: hidden;
@@ -264,8 +305,8 @@
   color: var(--text);
   transform-origin: left center;
   transition:
-    transform 0.3s,
-    opacity 0.3s;
+    transform var(--spring-slow-dur) var(--spring-slow),
+    opacity var(--spring-fx-slow-dur) var(--spring-fx-slow);
 }
 .lyricActive {
   transform: scale(1.2);
@@ -316,8 +357,13 @@
   .lyricsBox {
     transition: none;
   }
+  .artSwap,
+  .titleSwap {
+    animation: none;
+  }
   .nowArt:hover,
-  .nowArt:focus-visible {
+  .nowArt:focus-visible,
+  .nowArt:active {
     transform: none;
   }
 }
@@ -364,7 +410,7 @@
   grid-row: 1 / span 3;
   width: 7.5em;
   height: 7.5em;
-  border-radius: var(--r-tile);
+  border-radius: var(--shape-lg);
 }
 :global(:root[data-shell='phone']) .nowInfo {
   display: contents;

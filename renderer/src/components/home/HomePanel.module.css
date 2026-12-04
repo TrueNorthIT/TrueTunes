@@ -10,6 +10,8 @@
  * skeleton come from global.css; the cards, rows and tiles come from components/common.
  */
 .page {
+  /* One rhythm for the page: the gap between bands. The section files use it for their bottom margin. */
+  --home-gap: 1.4em;
   max-width: 2400px;
   margin: 0 auto;
   container-type: inline-size;
@@ -24,9 +26,9 @@
 .split {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: 1.4em;
+  gap: var(--home-gap);
   align-items: start;
-  margin-bottom: 1.4em; /* same gap as every other band */
+  margin-bottom: var(--home-gap);
 }
 .split > section {
   margin-bottom: 0;
