@@ -138,6 +138,7 @@ export function PicksSection({
 
   return (
     <SectionCard
+      expressive
       featured
       wash={wash}
       className={styles.section}

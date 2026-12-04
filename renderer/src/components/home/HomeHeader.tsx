@@ -45,7 +45,7 @@ export function HomeHeader({ currentUserId }: { currentUserId: string | null | u
                 </span>
               )}
             </span>
-            <PillButton variant="primary" className={styles.action} onClick={() => void navigate('/queuedle')}>
+            <PillButton variant="primary" morph className={styles.action} onClick={() => void navigate('/queuedle')}>
               {score ? 'View results' : 'Play'}
             </PillButton>
           </div>

@@ -14,17 +14,31 @@ interface Props {
   featured?: boolean;
   /** `r, g, b` of the artwork's dominant colour, for the featured wash. Falls back to the tint. */
   wash?: string | null;
+  /** M3 Expressive card for Home: --shape-xl corners, emphasized title, a spring entrance (not under reduced motion). */
+  expressive?: boolean;
   /** Layout (margins, grid placement) from the page; the card owns only its own surface. */
   className?: string;
   children: ReactNode;
 }
 
 /** The soft, borderless tonal card every page section sits on. Sized in em: put it inside a .page-scale root. */
-export function SectionCard({ title, sub, headContent, actions, featured, wash, className, children }: Props) {
+export function SectionCard({
+  title,
+  sub,
+  headContent,
+  actions,
+  featured,
+  wash,
+  expressive,
+  className,
+  children,
+}: Props) {
   const titleId = useId();
   return (
     <section
-      className={[styles.card, featured ? styles.featured : '', className].filter(Boolean).join(' ')}
+      className={[styles.card, featured ? styles.featured : '', expressive ? styles.expressive : '', className]
+        .filter(Boolean)
+        .join(' ')}
       style={wash ? ({ '--wash': wash } as CSSProperties) : undefined}
       aria-labelledby={title != null ? titleId : undefined}
     >

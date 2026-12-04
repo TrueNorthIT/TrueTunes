@@ -78,7 +78,7 @@ export function PeopleSection({
 
   if (people.length === 0) return null;
   return (
-    <SectionCard className={styles.section} title="What people are queuing">
+    <SectionCard expressive className={styles.section} title="What people are queuing">
       <div className={styles.peopleGrid}>
         {people.map((p) => (
           <PersonCard

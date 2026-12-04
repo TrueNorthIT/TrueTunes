@@ -51,7 +51,7 @@ export function ForYouSection({ ytm, ytmLoading }: { ytm: YtmSections | undefine
   const { addToQueue: onAddToQueue } = useQueueActions();
   const forYou = useShelvesOnScreen(ytm?.forYou);
   return (
-    <SectionCard className={styles.section}>
+    <SectionCard expressive className={styles.section}>
       <Carousel title="For you" gap="12px" variant="multi-browse">
         {ytmLoading
           ? Array.from({ length: 6 }).map((_, i) => <div key={i} className={styles.tileSkel} />)

@@ -15,7 +15,7 @@ export interface JumpItem {
 export function JumpBackInSection({ jump }: { jump: JumpItem[] }) {
   const nav = useContext(NavContext);
   return (
-    <SectionCard className={styles.section} title="Jump back in">
+    <SectionCard expressive className={styles.section} title="Jump back in">
       <Carousel variant="uncontained" gap="16px">
         {jump.map((j) => (
           <div key={`${j.kind}-${j.item.label}`} className={styles.jumpItem}>

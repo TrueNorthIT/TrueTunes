@@ -30,6 +30,7 @@ export function TrendingSection({ trending }: { trending: StatsTrack[] }) {
   const { addToQueue: onAddToQueue } = useQueueActions();
   return (
     <SectionCard
+      expressive
       className={styles.section}
       title="Trending in the office · this week"
       actions={<SeeAll onClick={() => void navigate('/leaderboard')} />}

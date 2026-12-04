@@ -16,3 +16,5 @@ export const Primary: Story = { args: { variant: 'primary', children: 'Play next
 export const Danger: Story = { args: { variant: 'danger', children: 'Delete playlist' } };
 export const Disabled: Story = { args: { disabled: true } };
 export const Submit: Story = { args: { variant: 'primary', type: 'submit', children: 'Create' } };
+/** Press and hold: the corners shrink toward 8px and spring back. */
+export const Morph: Story = { args: { variant: 'primary', morph: true, children: 'Queue all' } };
