@@ -14,7 +14,9 @@ export function useCountUp(value: number, active: boolean, reducedMotion: boolea
     const start = performance.now();
     let last = -1;
     const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / durationMs);
+      // A frame's timestamp can be a little earlier than `start` (it is the frame's start, not now), so clamp below too:
+      // a negative t eases to a negative count ("-2 queues") on the first frame.
+      const t = Math.min(1, Math.max(0, (now - start) / durationMs));
       const next = Math.round(value * (1 - Math.pow(1 - t, 3)));
       if (next !== last) {
         last = next; // only a changed integer re-renders
