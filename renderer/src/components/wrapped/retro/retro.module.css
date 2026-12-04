@@ -252,14 +252,14 @@
   display: inline-flex;
   flex-wrap: wrap;
   max-width: 100%;
-  gap: 0.12em; /* em, not px: 2px renders as about 1px and the rounded tiles merge */
+  gap: 0.25em; /* em, not px, and wide enough that the rounded tiles read as separate flaps */
   vertical-align: middle;
   font-family: var(--wrapped-mono);
   font-weight: 700;
   font-size: var(--fs-body);
 }
 .flapLg {
-  gap: 0.1em;
+  gap: 0.15em;
   font-size: var(--fs-display);
 }
 .flapChar {
@@ -453,7 +453,7 @@
 /* The glow is an offset-free blur, so it spreads evenly and cannot move the shape. */
 .ledLit {
   fill: var(--wrapped-led);
-  filter: drop-shadow(0 0 0.08em var(--wrapped-led));
+  filter: drop-shadow(0 0 0.04em var(--wrapped-led));
 }
 /* ---------- Lanyard and ID badge ---------- */
 .lanyard {

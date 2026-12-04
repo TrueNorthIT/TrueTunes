@@ -79,7 +79,7 @@
   --wrapped-neon-rose: #ff2e93; /* after hours: lanyard, receipt edge, badges */
   --wrapped-neon-mint: #39ff88; /* after hours: badge edge, jokes, "right" */
   --wrapped-led: #ffb000; /* vending-machine digits, lit */
-  --wrapped-led-ghost: #4a2a00; /* vending-machine digits, unlit */
+  --wrapped-led-ghost: #241200; /* vending-machine digits, unlit: barely above the glass, so a lit 1 never reads as an 8 */
   --wrapped-led-back: #1a0c00; /* the display's glass */
   --wrapped-steel: #a8b3b4; /* vending machine and clip metal */
   --wrapped-steel-dark: #66787a; /* its edge */
