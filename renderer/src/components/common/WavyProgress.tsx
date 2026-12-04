@@ -4,13 +4,16 @@ import { envelopeStrips, wavePath } from '../../lib/wavePath';
 import styles from './WavyProgress.module.css';
 
 // Geometry in em, so the wave scales with the card's type. The stroke matches the flat bar it replaces.
-// A short wavelength, a tall amplitude and a thin stroke read as a crisp wave; a long, shallow, thick one reads as a worm.
-const WAVELENGTH = 1.2;
-const AMPLITUDE = 0.24;
-const STROKE = 0.2;
-const HEIGHT = 2 * AMPLITUDE + STROKE;
+// Android 13's media-player squiggle: a modest amplitude on a fairly long wavelength, a round thumb, and a unplayed
+// track thinner than the wave. (The "crisper" short, tall wave of e91c230 read as a zig-zag; this is the original feel.)
+const WAVELENGTH = 2.2;
+const AMPLITUDE = 0.2;
+const STROKE = 0.26;
+const REST_STROKE = 0.14;
+const THUMB = 0.72;
+const HEIGHT = Math.max(2 * AMPLITUDE + STROKE, THUMB);
 // Enough waves for the widest card (about 100em of bar), plus one to slide into while the wave travels.
-const CYCLES = 86;
+const CYCLES = 48;
 // Built once: the wave never changes shape, only where it is clipped and how far it has slid.
 const wave = (cycles: number) => wavePath({ wavelength: WAVELENGTH, amplitude: AMPLITUDE, cycles, midY: HEIGHT / 2 });
 const PATH = wave(CYCLES);
@@ -44,6 +47,8 @@ const GEOMETRY = {
   '--wave-len': `${WAVELENGTH}em`,
   '--wave-h': `${HEIGHT}em`,
   '--wave-stroke': `${STROKE}em`,
+  '--rest-stroke': `${REST_STROKE}em`,
+  '--thumb': `${THUMB}em`,
 } as React.CSSProperties;
 
 interface Props {
@@ -56,8 +61,8 @@ interface Props {
 }
 
 /**
- * Material-style wavy progress: the played part is a sine wave sliding slowly to the right, the rest the flat track,
- * with a small gap between. No React work per frame: the wave slides on a CSS animation (compositor), the played
+ * Material-style wavy progress: the played part is a sine wave sliding slowly to the right, then a round thumb, then a
+ * thinner flat track. No React work per frame: the wave slides on a CSS animation (compositor), the played
  * length is a clip that follows `progressPct`, and the flattening is a CSS transition. Flat and still under
  * reduced motion.
  */
@@ -74,6 +79,7 @@ export function WavyProgress({ progressPct, paused = false, label = 'Track progr
       style={{ ...GEOMETRY, '--wavy-p': pct / 100 } as React.CSSProperties}
     >
       <div className={styles.rest} />
+      <div className={styles.thumb} />
       <div className={styles.played}>
         {RAMP.map((s) => (
           <div

@@ -1,11 +1,12 @@
 /* Geometry (--wave-len, --wave-h, --wave-stroke) and the played fraction (--wavy-p, 0 to 1) come in from
    WavyProgress.tsx; the path is drawn from the same numbers. */
 .wavy {
-  --wave-gap: 0.35em;
+  --wave-gap: calc(var(--thumb) / 2 + 0.18em); /* the thumb's radius and a little air */
   position: relative;
   flex: 1; /* fills the row between the times */
   min-width: 0;
   height: var(--wave-h);
+  container-type: inline-size; /* so the thumb can travel by transform in cqw units */
   contain: layout paint;
 }
 
@@ -14,12 +15,26 @@
 .rest {
   position: absolute;
   inset: 0;
-  top: calc((var(--wave-h) - var(--wave-stroke)) / 2);
-  height: var(--wave-stroke);
+  top: calc((var(--wave-h) - var(--rest-stroke)) / 2);
+  height: var(--rest-stroke);
   border-radius: var(--r-pill);
   background: var(--track);
   clip-path: inset(0 0 0 calc(var(--wavy-p) * 100% + min(var(--wave-gap), var(--wavy-p) * 100em)) round var(--r-pill));
   transition: clip-path 0.4s linear;
+}
+
+/* The round thumb at the played edge. It travels by transform (cqw = the bar's width), clamped so it stays whole at
+   both ends, and eases between the once-a-second updates like the clips do. */
+.thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--thumb);
+  height: var(--thumb);
+  border-radius: 50%;
+  background: var(--title-rest);
+  transform: translateX(clamp(0px, calc(var(--wavy-p) * 100cqw - var(--thumb) / 2), calc(100cqw - var(--thumb))));
+  transition: transform 0.4s linear;
 }
 
 /* The played part: the whole wave, clipped to the played length. The round end softens the cut. */
@@ -51,7 +66,7 @@
   position: absolute;
   top: 0;
   left: calc(-1 * (var(--wave-len) + var(--strip-x)));
-  animation: wavyTravel 1.5s linear infinite; /* keeps the speed the longer wave had */
+  animation: wavyTravel 2.6s linear infinite; /* about 0.85em a second */
   will-change: transform;
 }
 .wave {
@@ -94,6 +109,7 @@
 }
 .reduceMotion .path,
 .reduceMotion .rest,
+.reduceMotion .thumb,
 .reduceMotion .played {
   transition: none;
 }
@@ -106,6 +122,7 @@
   }
   .path,
   .rest,
+  .thumb,
   .played {
     transition: none;
   }
