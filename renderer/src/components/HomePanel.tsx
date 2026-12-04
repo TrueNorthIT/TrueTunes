@@ -136,15 +136,28 @@ export function HomePanel({ isAuthed, ytm, ytmLoading, playback, queueItems = []
               queueItems={queueItems}
             />
 
+            {/* Wide: Trending beside a column of Jump back in over For you, then People across. Narrow: one column in the
+                original order (Trending, Jump back in, People, For you). The order lives in HomePanel.module.css. */}
             <div className={styles.split}>
-              {trending.length > 0 && <TrendingSection trending={trending} />}
+              {trending.length > 0 && (
+                <div className={styles.trend}>
+                  <TrendingSection trending={trending} />
+                </div>
+              )}
               <div className={styles.side}>
-                {jump.length > 0 && <JumpBackInSection jump={jump} />}
-                <ForYouSection ytm={ytm} ytmLoading={ytmLoading} />
+                {jump.length > 0 && (
+                  <div className={styles.jump}>
+                    <JumpBackInSection jump={jump} />
+                  </div>
+                )}
+                <div className={styles.forYou}>
+                  <ForYouSection ytm={ytm} ytmLoading={ytmLoading} />
+                </div>
+              </div>
+              <div className={styles.people}>
+                <PeopleSection isAuthed={isAuthed} inOffice={inOffice} imageByUser={imageByUser} />
               </div>
             </div>
-
-            <PeopleSection isAuthed={isAuthed} inOffice={inOffice} imageByUser={imageByUser} />
           </div>
         </NavContext.Provider>
       )}

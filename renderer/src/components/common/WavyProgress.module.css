@@ -66,7 +66,7 @@
   position: absolute;
   top: 0;
   left: calc(-1 * (var(--wave-len) + var(--strip-x)));
-  animation: wavyTravel 1s linear infinite; /* one wavelength a second, as the M3 spec's waveSpeed */
+  animation: wavyTravel 2.6s linear infinite; /* the calmer squiggle pace the team chose over the M3 spec (1s) */
   will-change: transform;
 }
 .wave {
