@@ -3,7 +3,7 @@ import { fitLine, initials, wrapLines } from '../textFit';
 import { WRAPPED_FILENAME, isAbort, makeWrappedFile, saveMethods } from '../saveWrapped';
 import { exportSummary, type ExportDeps } from '../exportSummary';
 import { drawSummary, isSafeImageSrc, type Palette } from '../renderSummaryPng';
-import { barcodeBars, ordinal, receiptRows, zigzag } from '../receiptLayout';
+import { fileCover, fitItem, fitSize, ordinal, shareLabel, speckles } from '../fileLayout';
 import type { SummaryModel } from '../../cardTypes';
 
 const model: SummaryModel = {
@@ -96,7 +96,7 @@ describe('text fitting', () => {
   it('takes initials', () => expect(initials('golden hour band')).toBe('GH'));
 });
 
-describe('receipt', () => {
+describe('file cover', () => {
   it('numbers ranks as ordinals', () => {
     expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 103].map(ordinal)).toEqual([
       '1st',
@@ -112,52 +112,116 @@ describe('receipt', () => {
     ]);
   });
 
-  it('prints the same barcode for the same name and a different one for another', () => {
-    expect(barcodeBars('Alex Example')).toEqual(barcodeBars('Alex Example'));
-    expect(barcodeBars('Alex Example')).not.toEqual(barcodeBars('Sam Example'));
-    expect(barcodeBars('x').every((b) => b >= 1 && b <= 4)).toBe(true);
+  it('wears the stamp the same way for the same label and differently for another', () => {
+    expect(speckles('THE LOYALIST')).toEqual(speckles('THE LOYALIST'));
+    expect(speckles('THE LOYALIST')).not.toEqual(speckles('THE NIGHT OWL'));
+    expect(speckles('x').every((s) => s.x >= 0 && s.x <= 1 && s.y >= 0 && s.y <= 1)).toBe(true);
   });
 
-  it('itemises the model', () => {
-    const rows = receiptRows(model);
-    expect(rows[0]).toEqual({ kind: 'title', text: 'TRUETUNES WRAPPED 2026' });
-    expect(rows).toContainEqual({ kind: 'centre', text: 'CASHIER: ALEX EXAMPLE' });
-    expect(rows).toContainEqual({ kind: 'kv', label: 'QUEUES', value: '1,234' });
-    expect(rows).toContainEqual({ kind: 'kv', label: 'RANK', value: '3rd of 40' });
-    expect(rows).toContainEqual({ kind: 'kv', label: 'LABEL', value: 'The Night Owl' });
-    expect(rows).toContainEqual({ kind: 'item', text: '1. Golden Hour — Example Artist' });
-    expect(rows).toContainEqual({ kind: 'footer', text: 'No refunds' });
+  it('formats the share only when there is one', () => {
+    expect(shareLabel(14.6)).toBe('15%');
+    expect(shareLabel(null)).toBeNull();
+    expect(shareLabel(undefined)).toBeNull();
+    expect(shareLabel(Number.NaN)).toBeNull();
   });
 
-  it('zig-zags between the edge and the tooth depth', () => {
-    const pts = zigzag(100, 10, 6);
-    expect(pts[0]).toEqual({ x: 0, y: 0 });
-    expect(pts[1].y).toBe(6);
-    expect(pts[pts.length - 1].x).toBe(100);
+  it('files the model', () => {
+    const c = fileCover({ ...model, share: 15 });
+    expect(c.tab).toBe('PERSONNEL FILE · ALEX EXAMPLE');
+    expect(c.period).toBe('April to November 2026');
+    expect(c.figures).toEqual([
+      { value: '1,234', label: 'Songs queued' },
+      { value: '15%', label: 'Office share' },
+      { value: '3rd of 40', label: 'League position' },
+    ]);
+    expect(c.stamp).toBe('THE NIGHT OWL');
+    expect(c.tracks).toEqual([{ prefix: '1. ', title: 'Golden Hour', artist: 'Example Artist' }]);
+    expect(c.artists).toEqual(['1. Example Artist']);
+    expect(c.filed).toBe('Filed: December 2026 · Retention: forever');
+  });
+
+  it('leaves out the share figure and the stamp when the model has none', () => {
+    const c = fileCover({ ...model, labelTitle: null });
+    expect(c.figures.map((f) => f.label)).toEqual(['Songs queued', 'League position']);
+    expect(c.stamp).toBeNull();
+  });
+
+  it('cuts a long track title before its artist', () => {
+    const m = (t: string) => t.length * 10;
+    expect(fitItem(m, '1. ', 'Blue', 'Band', 300)).toBe('1. Blue — Band');
+    const cut = fitItem(m, '1. ', 'A very long title that keeps going', 'Band', 200);
+    expect(cut.endsWith('… — Band')).toBe(true);
+    expect(m(cut)).toBeLessThanOrEqual(200);
+    expect(fitItem(m, '1. ', 'T', 'An artist with a very long name indeed', 200).endsWith('…')).toBe(true);
+  });
+
+  it('shrinks a long name before cutting it', () => {
+    const at = (t: string, px: number) => t.length * px * 0.5;
+    expect(fitSize(at, 'Short', 700, [84, 72])).toEqual({ px: 84, text: 'Short' });
+    const mid = fitSize(at, 'x'.repeat(20), 700, [84, 72, 62, 54]);
+    expect(mid.px).toBe(62);
+    const cut = fitSize(at, 'x'.repeat(80), 700, [84, 72, 62, 54]);
+    expect(cut.px).toBe(54);
+    expect(cut.text.endsWith('…')).toBe(true);
+    expect(at(cut.text, cut.px)).toBeLessThanOrEqual(700);
   });
 });
 
 describe('drawSummary', () => {
-  it('draws the receipt onto a context without throwing', () => {
-    const texts: string[] = [];
-    const ctx = new Proxy(
-      {},
-      {
-        get: (_t, k) =>
-          k === 'measureText'
-            ? (t: string) => ({ width: t.length * 10 })
-            : k === 'fillText'
-              ? (t: string) => texts.push(t)
-              : () => undefined,
-        set: () => true,
-      }
-    ) as unknown as CanvasRenderingContext2D;
-    const p: Palette = { desk: 'a', deskTile: 'b', paper: 'c', ink: 'd', ink2: 'e' };
-    drawSummary(ctx, { ...model, name: 'A very long example name '.repeat(8) }, p);
-    expect(texts).toContain('TRUETUNES WRAPPED 2026');
+  const run = (m: SummaryModel & { share?: number | null }) => {
+    const texts: { t: string; font: string }[] = [];
+    const state = { font: '' };
+    const ctx = new Proxy(state, {
+      get: (target, k) =>
+        k === 'measureText'
+          ? (t: string) => ({ width: t.length * 12 })
+          : k === 'fillText'
+            ? (t: string) => texts.push({ t, font: target.font })
+            : k === 'font'
+              ? target.font
+              : () => ({ addColorStop: () => undefined }),
+      set: (target, k, v) => {
+        if (k === 'font') target.font = String(v);
+        return true;
+      },
+    }) as unknown as CanvasRenderingContext2D;
+    const p: Palette = {
+      wall: 'a',
+      wallDark: 'b',
+      manila: 'c',
+      manilaDark: 'd',
+      paper: 'e',
+      ink: 'f',
+      mute: 'g',
+      stamp: 'h',
+    };
+    drawSummary(ctx, m, p);
+    return texts;
+  };
+
+  it('draws the file cover onto a context without throwing', () => {
+    const texts = run({ ...model, share: 15 }).map((x) => x.t);
+    expect(texts).toContain('PERSONNEL FILE · ALEX EXAMPLE');
+    expect(texts).toContain('Alex Example');
     expect(texts).toContain('April to November 2026');
     expect(texts).toContain('1,234');
+    expect(texts).toContain('15%');
     expect(texts).toContain('3rd of 40');
-    expect(texts.every((t) => t.length * 10 <= 780)).toBe(true);
+    expect(texts).toContain('1. Golden Hour — Example Artist');
+    expect(texts).toContain('Filed: December 2026 · Retention: forever');
+  });
+
+  it('is deterministic and keeps every line within the slip and at least 24px', () => {
+    const long = {
+      ...model,
+      name: 'A very long example name '.repeat(8),
+      topTracks: [
+        { title: 'An extremely long example track title '.repeat(4), artist: 'Example Artist', imageUrl: null },
+      ],
+    };
+    const a = run(long);
+    expect(run(long)).toEqual(a);
+    expect(a.every((x) => x.t.length * 12 <= 900)).toBe(true);
+    expect(a.every((x) => Number(/(\d+)px/.exec(x.font)?.[1]) >= 24)).toBe(true);
   });
 });

@@ -2,9 +2,6 @@ import type { ReactElement } from 'react';
 import { act, render as rtlRender, type RenderOptions, screen, fireEvent } from '@testing-library/react';
 import { QueryWrapper } from '../../../../test/queryWrapper';
 import { describe, expect, it, vi } from 'vitest';
-import { SummaryCard } from '../../SummaryCard';
-import { PersonTitleCard } from '../PersonalCards';
-import { summaryModel } from '../../WrappedPanel';
 import { wrapped } from '../../../../test/fixtures/azure';
 import type { WrappedContext } from '../../cardTypes';
 import { ordinal, percentLabel } from '../../primitives/format';
@@ -82,6 +79,7 @@ describe('buildPersonalCards', () => {
     render(<>{cards[0].render({ active: true, reducedMotion: true })}</>);
     expect(screen.getByText('Not enough queues yet')).toBeInTheDocument();
     expect(screen.getByText(/10 queues/)).toBeInTheDocument();
+    expect(screen.getByText('File pending')).toBeInTheDocument();
   });
 
   it('says something sensible when the threshold is unknown', () => {
@@ -99,7 +97,8 @@ describe('buildPersonalCards', () => {
     const me = { ...full, queues: 412, rank: 3, of: 41, share: 0.043 };
     const spec = buildPersonalCards(me, data.office, ctx)[0];
     render(<>{spec.render({ active: true, reducedMotion: true })}</>);
-    expect(screen.getByText('3rd of 41')).toBeInTheDocument();
+    expect(screen.getByText('of 41')).toBeInTheDocument();
+    expect(screen.getByText(/^3rd/)).toBeInTheDocument();
     expect(screen.getByText('4%')).toBeInTheDocument();
     expect(screen.getAllByText('412').length).toBeGreaterThan(0);
   });
@@ -116,7 +115,7 @@ describe('buildPersonalCards', () => {
     expect(screen.getByText('under 1%')).toBeInTheDocument();
   });
 
-  it('starts the label card revealed under reduced motion, and face-down otherwise until tapped', () => {
+  it('starts the assessment stamped under reduced motion, and unstamped otherwise until tapped', () => {
     const spec = buildPersonalCards(full, data.office, ctx).find((c) => c.id === 'me-label');
     if (!spec) throw new Error('label card missing');
     const { unmount } = render(<>{spec.render({ active: false, reducedMotion: true })}</>);
@@ -129,8 +128,8 @@ describe('buildPersonalCards', () => {
   });
 });
 
-describe('after-hours props', () => {
-  it('opens the label memo by itself after a couple of seconds, with the HR stamp', () => {
+describe('personnel file cards', () => {
+  it('stamps the assessment by itself after a couple of seconds', () => {
     vi.useFakeTimers();
     const spec = buildPersonalCards(full, data.office, ctx).find((c) => c.id === 'me-label');
     if (!spec) throw new Error('label card missing');
@@ -140,42 +139,8 @@ describe('after-hours props', () => {
       vi.advanceTimersByTime(3000);
     });
     expect(screen.getByText('The Explorer')).toBeInTheDocument();
-    expect(screen.getByText(/hr approved/i)).toBeInTheDocument();
+    expect(screen.getByText(/assessor's comment/i)).toBeInTheDocument();
     vi.useRealTimers();
-  });
-
-  it('shows the lanyard badge with the person name and their avatar (initial when there is no picture)', () => {
-    const { container } = render(
-      <PersonTitleCard
-        name="Priya Shah"
-        year={2026}
-        seed="s"
-        active
-        reducedMotion
-        kicker="Now it gets personal"
-        heading="Your 2026"
-        sub="Right."
-      />
-    );
-    expect(screen.getByRole('heading', { name: 'Your 2026' })).toBeInTheDocument();
-    expect(screen.getByText('Priya Shah')).toBeInTheDocument();
-    expect(container.querySelector('[style*="--initial"]')).not.toBeNull();
-  });
-
-  it('prints the summary as a till receipt', () => {
-    const model = summaryModel(
-      { ...full, userId: 'Priya Shah', queues: 412, rank: 3, of: 41 },
-      2026,
-      'April to November 2026'
-    );
-    render(<SummaryCard model={model} download={<button type="button">Download</button>} />);
-    const r = screen.getByTestId('wrapped-summary');
-    expect(r).toHaveTextContent('TRUETUNES WRAPPED 2026');
-    expect(r).toHaveTextContent('CASHIER: PRIYA SHAH');
-    expect(r).toHaveTextContent('3rd of 41');
-    expect(r).toHaveTextContent('TOP TRACKS');
-    expect(r).toHaveTextContent('Printed on recycled tunes');
-    expect(screen.getByRole('button', { name: 'Download' })).toBeInTheDocument();
   });
 
   it('puts the probation notice on the not-enough card', () => {

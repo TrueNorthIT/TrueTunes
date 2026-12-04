@@ -1,30 +1,12 @@
+import { useEffect, useState, type CSSProperties } from 'react';
 import { PersonAvatar } from '../primitives/PersonAvatar';
 import type { CardProps } from '../cardTypes';
 import { ArtThumb } from '../primitives/ArtThumb';
-import { Burst } from '../primitives/Burst';
 import { CardShell } from '../primitives/CardShell';
-import { CountUp } from '../primitives/CountUp';
 import { monthName, ordinal, percentLabel } from '../primitives/format';
-import primitives from '../primitives/primitives.module.css';
-import { staggerStyle } from '../primitives/stagger';
+import { Field, FieldGrid, FileStamp, IndexCard, IndexTray, RecordCard } from '../file';
+import { bestDateLabel } from './personalFormat';
 import {
-  BoardRow,
-  DepartureBoard,
-  IdBadge,
-  Laminated,
-  Lanyard,
-  LedCounter,
-  MemoEnvelope,
-  Noticeboard,
-  Plate,
-  PostIt,
-  wallTilt,
-  Stamp,
-} from '../retro';
-import { bestDateLabel, rankLabel } from './personalFormat';
-import {
-  BADGE_ROLE,
-  badgeSub,
   introducedSub,
   labelBlurb,
   labelInfo,
@@ -45,70 +27,24 @@ interface SeedProps extends CardProps {
   seed: string;
 }
 
-/** The queue count beside a row: "24×", read out as "24 queues". */
-function QueueCount({ n }: { n: number }) {
-  return (
-    <span className={styles.queueCount}>
-      {n}
-      <span aria-hidden="true">×</span>
-      <span className={primitives.srOnly}> queues</span>
-    </span>
-  );
-}
-
-/** "Priya Shah" as "PS". */
-const initialsOf = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => [...w][0])
-    .join('')
-    .toUpperCase();
-
-/** The "Your 2026" card: a lanyard ID badge swings in with the viewer's name on it. */
-export function PersonTitleCard({
-  name,
-  year,
-  seed,
-  active,
-  reducedMotion,
-  kicker,
-  heading,
-  sub,
-}: SeedProps & { name: string; year: number; kicker: string; heading: string; sub: string }) {
-  return (
-    <CardShell centered kicker={kicker} heading={heading} sub={sub}>
-      <Lanyard active={active} reducedMotion={reducedMotion}>
-        <IdBadge
-          band="After hours"
-          initials={initialsOf(name)}
-          photo={<PersonAvatar name={name} className={styles.badgeAvatar} />}
-        >
-          <p className={styles.badgeName}>{name}</p>
-          <p className={styles.badgeRole}>{BADGE_ROLE}</p>
-          <p className={styles.badgeYear}>
-            Level {year} <span aria-hidden="true">·</span> {badgeSub(seed)}
-          </p>
-        </IdBadge>
-      </Lanyard>
-    </CardShell>
-  );
-}
+const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
+/** Small deterministic tilts for the stacked index cards. */
+const tiltOf = (i: number) => [-0.8, 0.6, -0.4, 0.9, -0.6][i % 5];
 
 export function NotEnoughCard({ seed, minQueues }: { seed: string; minQueues: number | null }) {
   const { heading, sub } = notEnoughCopy(seed, minQueues);
   return (
     <CardShell centered kicker="Your year" heading={heading} sub={sub}>
-      <div className={`${styles.notice} ${primitives.pop}`}>
-        <p className={styles.noticeHead}>Notice of probation period</p>
-        <p className={styles.noticeText}>
-          Employee has not yet queued enough songs to be confirmed in post. Review: pending, pending, still pending.
-        </p>
-        <Stamp tone="red" className={styles.noticeStamp}>
-          Probation period
-        </Stamp>
-      </div>
+      <RecordCard code="File pending" decor={['copy']} title="Probationary period">
+        <FieldGrid columns={1}>
+          <Field
+            label="Queues needed to be confirmed in post"
+            value={minQueues != null ? minQueues : 'A few more'}
+            size="xl"
+          />
+          <Field label="Review" value="Pending, pending, still pending." size="md" index={1} />
+        </FieldGrid>
+      </RecordCard>
     </CardShell>
   );
 }
@@ -120,39 +56,27 @@ export function TotalsCard({
   active,
   reducedMotion,
 }: SeedProps & { me: PersonWrapped; period: string | null }) {
+  const periodText = period ? (/^(since|up to)/.test(period) ? `Counted ${period}.` : `Covers ${period}.`) : null;
   return (
     <CardShell centered kicker="Your numbers" heading="You queued" sub={totalsSub(seed, me.rank, me.of)}>
-      <div className={styles.stage}>
-        <Burst fire={active && me.rank === 1 && me.of > 1} seed={seed} />
-        <div className={styles.review}>
-          <p className={styles.reviewHead}>Annual performance review</p>
-          <LedCounter label="Songs queued" value={me.queues} active={active} reducedMotion={reducedMotion} />
-          <p className={styles.reviewNote}>
-            songs{period ? (/^(since|up to)/.test(period) ? `, counted ${period}` : `. Covers ${period}.`) : ''}
-          </p>
-          <div className={`${styles.reviewRow} ${primitives.stagger}`} style={staggerStyle(0)}>
-            <span className={styles.reviewValue}>{percentLabel(me.share)}</span>
-            <span className={styles.reviewLabel}>of everything the office queued</span>
-          </div>
-          <div className={`${styles.league} ${primitives.stagger}`} style={staggerStyle(1)}>
-            <p className={styles.leagueHead}>League table</p>
-            {me.rank > 1 && (
-              <p className={styles.leagueGap} aria-hidden="true">
-                …
-              </p>
-            )}
-            <p className={styles.leagueYou}>
-              <span className={styles.reviewValue}>{rankLabel(me.rank, me.of)}</span>
-              <span className={styles.reviewLabel}>on the leaderboard</span>
-            </p>
-            {me.rank < me.of && (
-              <p className={styles.leagueGap} aria-hidden="true">
-                …
-              </p>
-            )}
-          </div>
-        </div>
-      </div>
+      <RecordCard code="Annual record" decor={['clip', 'copy']} animate={active && !reducedMotion}>
+        <FieldGrid columns={3}>
+          <Field label="Songs queued" value={me.queues} size="xl" />
+          <Field label="Share of the office" value={percentLabel(me.share)} size="xl" index={1} />
+          <Field
+            label="League position"
+            value={
+              <>
+                {ordinal(me.rank)}
+                <span className={styles.of}> of {me.of}</span>
+              </>
+            }
+            size="xl"
+            index={2}
+          />
+        </FieldGrid>
+        {periodText && <p className={styles.note}>{periodText}</p>}
+      </RecordCard>
     </CardShell>
   );
 }
@@ -160,55 +84,59 @@ export function TotalsCard({
 export function TopTracksCard({ me, seed, active, reducedMotion }: SeedProps & { me: PersonWrapped }) {
   const first = me.topTracks[0];
   return (
-    <CardShell kicker="Your top tracks" heading="On repeat" sub={topTracksSub(seed, first.count, first.trackName)}>
-      <DepartureBoard title="Desk drawer mixtape" now="Now boarding">
+    <CardShell
+      centered
+      kicker="Your top tracks"
+      heading="On repeat"
+      sub={topTracksSub(seed, first.count, first.trackName)}
+    >
+      <IndexTray label="Your most requested tracks">
         {me.topTracks.map((t, i) => (
-          <BoardRow
+          <IndexCard
             key={`${t.trackName}:${t.artist}`}
             rank={i + 1}
             art={<ArtThumb imageUrl={t.imageUrl} />}
-            text={t.trackName}
-            meta={
-              <span className={styles.boardArtist} title={t.artist}>
-                {t.artist}
-              </span>
-            }
-            gate={<QueueCount n={t.count} />}
-            active={active}
-            reducedMotion={reducedMotion}
+            title={t.trackName}
+            sub={t.artist}
+            figure={t.count}
+            figureLabel={plural(t.count, 'time requested', 'times requested')}
+            tilt={tiltOf(i)}
+            index={i}
+            animate={active && !reducedMotion}
           />
         ))}
-      </DepartureBoard>
+      </IndexTray>
     </CardShell>
   );
 }
 
-const NOTE_TONES = ['yellow', 'pink', 'green'] as const;
-
 export function TopArtistsCard({ me, seed, active, reducedMotion }: SeedProps & { me: PersonWrapped }) {
   const first = me.topArtists[0];
+  const animate = active && !reducedMotion;
   return (
-    <CardShell kicker="Your top artists" heading="Your people" sub={topArtistsSub(seed, first.count, first.artist)}>
-      <Noticeboard>
+    <CardShell
+      centered
+      kicker="Your top artists"
+      heading="Your people"
+      sub={topArtistsSub(seed, first.count, first.artist)}
+    >
+      <ol className={styles.directory} aria-label="Your most queued artists">
         {me.topArtists.map((a, i) => (
-          <PostIt
+          <li
             key={a.artist}
-            tone={NOTE_TONES[i % 3]}
-            tilt={wallTilt(i)}
-            animate={active && !reducedMotion}
-            index={i}
+            className={`${styles.dirCard} ${animate ? styles.deal : ''}`}
+            style={{ '--i': i } as CSSProperties}
           >
-            <span className={styles.noteBody}>
-              <span className={styles.noteRank}>{i + 1}.</span>
-              <ArtThumb imageUrl={a.imageUrl} round />
-              <span className={styles.noteName} title={a.artist}>
-                {a.artist}
-              </span>
-              <QueueCount n={a.count} />
+            <span className={styles.dirRank}>{i + 1}</span>
+            <ArtThumb imageUrl={a.imageUrl} round />
+            <span className={styles.dirName} title={a.artist}>
+              {a.artist}
             </span>
-          </PostIt>
+            <span className={styles.dirFigure}>{a.count}</span>
+            <span className={styles.dirLabel}>{plural(a.count, 'queue', 'queues')}</span>
+          </li>
         ))}
-      </Noticeboard>
+      </ol>
     </CardShell>
   );
 }
@@ -216,52 +144,56 @@ export function TopArtistsCard({ me, seed, active, reducedMotion }: SeedProps & 
 export function RequeuedCard({ track, seed, active, reducedMotion }: SeedProps & { track: RankedTrack }) {
   return (
     <CardShell centered kicker="Most re-queued" heading="You could not let go" sub={requeuedSub(seed, track.count)}>
-      <div className={`${styles.stage} ${styles.hero}`}>
-        <Burst fire={active} seed={seed} count={18} />
-        <Plate sticker="Do not wash">
-          <div className={`${styles.mug} ${primitives.pop}`}>
-            <ArtThumb imageUrl={track.imageUrl} big />
+      <RecordCard code="Repeated request" decor={['ring', 'staple']} animate={active && !reducedMotion}>
+        <div className={styles.requeueRow}>
+          <ArtThumb imageUrl={track.imageUrl} />
+          <div className={styles.requeueText}>
+            <p className={styles.requeueTitle} title={track.trackName}>
+              {track.trackName}
+            </p>
+            <p className={styles.requeueArtist} title={track.artist}>
+              {track.artist}
+            </p>
           </div>
-          <span className={styles.heroTitle}>{track.trackName}</span>
-          <span className={styles.heroMeta}>{track.artist}</span>
-        </Plate>
-        <p className={styles.heroCount}>
-          <CountUp value={track.count} active={active} reducedMotion={reducedMotion} />
-          <span aria-hidden="true">×</span>
-          <span className={primitives.srOnly}> times</span>
-        </p>
-        <p className={styles.mugNote}>Unwashed since the first queue.</p>
-      </div>
+        </div>
+        <FieldGrid columns={1}>
+          <Field label="Times requested" value={track.count} size="xl" />
+        </FieldGrid>
+        <p className={styles.note}>Unwashed since the first queue.</p>
+      </RecordCard>
     </CardShell>
   );
 }
 
-export function IntroducedCard({ items, seed }: SeedProps & { items: Introduction[] }) {
+export function IntroducedCard({ items, seed, active, reducedMotion }: SeedProps & { items: Introduction[] }) {
   return (
-    <CardShell kicker="Artists you introduced" heading="You got there first" sub={introducedSub(seed)}>
-      <ul className={styles.slips}>
-        {items.map((a, i) => (
-          <li key={a.artist} className={`${styles.slip} ${primitives.stagger}`} style={staggerStyle(i)}>
-            <span className={styles.slipHead}>Referral bonus</span>
-            <span className={styles.slipRow}>
+    <CardShell centered kicker="Artists you introduced" heading="You got there first" sub={introducedSub(seed)}>
+      <RecordCard code="Referrals" decor={['punch', 'reviewed']} animate={active && !reducedMotion}>
+        <ul className={styles.ledger} aria-label="Artists you introduced to the office">
+          {items.map((a) => (
+            <li key={a.artist} className={styles.ledgerRow}>
               <ArtThumb imageUrl={a.imageUrl} round />
-              <span className={styles.slipBody}>
-                <span className={styles.slipName} title={a.artist}>
-                  {a.artist}
-                </span>
-                <span className={styles.slipMeta}>
-                  {a.othersQueues === 1 ? '1 queue' : `${a.othersQueues} queues`} from everyone else since
+              <span className={styles.ledgerName} title={a.artist}>
+                {a.artist}
+              </span>
+              <span className={styles.ledgerFigure}>
+                <span className={styles.ledgerNumber}>{a.othersQueues}</span>
+                <span className={styles.ledgerLabel}>
+                  {plural(a.othersQueues, 'queue', 'queues')} from everyone else since
                 </span>
               </span>
-            </span>
-          </li>
-        ))}
-      </ul>
+            </li>
+          ))}
+        </ul>
+      </RecordCard>
     </CardShell>
   );
 }
 
-/** A sealed internal memo: tap it (or wait a couple of seconds) and it opens with an HR APPROVED stamp. Starts open under reduced motion. */
+/**
+ * The performance assessment: tap the page (or wait a couple of seconds) and the red stamp lands with your type.
+ * It starts stamped under reduced motion.
+ */
 export function LabelCard({
   label,
   variety,
@@ -271,75 +203,97 @@ export function LabelCard({
 }: SeedProps & { label: PersonLabelId; variety: number }) {
   const info = labelInfo(label);
   const pct = Math.round(variety * 100);
+  const [tapped, setTapped] = useState(false);
+  const stamped = tapped || reducedMotion;
+  useEffect(() => {
+    if (!active || stamped) return;
+    const t = setTimeout(() => setTapped(true), 2500);
+    return () => clearTimeout(t);
+  }, [active, stamped]);
   return (
     <CardShell centered kicker="Your queuer type" heading={labelTeaser(label, seed)}>
-      <div className={styles.stage} aria-live="polite">
-        <MemoEnvelope
-          prompt="Tap to reveal"
-          addressee="To: you. Private and confidential"
-          header="Internal memo"
-          meta="Re: your queuer type"
-          stamp="HR approved"
-          active={active}
-          autoOpenMs={2600}
-          reducedMotion={reducedMotion}
-        >
-          <span className={styles.labelEmoji} aria-hidden="true">
-            {info.emoji}
-          </span>
-          <p className={styles.labelTitle}>{info.title}</p>
-          <p className={styles.labelBlurb}>{labelBlurb(label, seed)}</p>
-          <p className={styles.labelNote}>{pct}% of your queues were a different artist.</p>
-        </MemoEnvelope>
-      </div>
+      <RecordCard code="Performance assessment" decor={['confidential', 'staple']}>
+        <div aria-live="polite" className={styles.verdict}>
+          {stamped ? (
+            <>
+              <FileStamp animate={!reducedMotion} className={styles.stampNow}>
+                {info.title}
+              </FileStamp>
+              <FieldGrid columns={1}>
+                <Field label="Queues that were a different artist" value={`${pct}%`} size="xl" />
+                <Field label="Assessor's comment" value={labelBlurb(label, seed)} size="md" index={1} />
+              </FieldGrid>
+            </>
+          ) : (
+            <button type="button" className={styles.stampHere} onClick={() => setTapped(true)}>
+              Tap to reveal
+              <span className={styles.stampHereSub}>Assessment awaiting stamp</span>
+            </button>
+          )}
+        </div>
+      </RecordCard>
     </CardShell>
   );
 }
 
-export function MonthsCard({ months, seed }: SeedProps & { months: MonthTop[] }) {
+export function MonthsCard({ months, seed, active, reducedMotion }: SeedProps & { months: MonthTop[] }) {
   return (
-    <CardShell kicker="Month by month" heading="Your year in artists" sub={monthsSub(seed)}>
-      <div className={styles.timesheet}>
-        <p className={styles.timesheetHead}>Timesheet: top artist by month</p>
+    <CardShell centered kicker="Month by month" heading="Your year in artists" sub={monthsSub(seed)}>
+      <RecordCard code="Timesheet: top artist by month" decor={['ring', 'clip']} animate={active && !reducedMotion}>
         <ol className={styles.monthGrid}>
-          {months.map((m, i) => (
-            <li key={m.month} className={`${styles.monthCell} ${primitives.stagger}`} style={staggerStyle(i)}>
+          {months.map((m) => (
+            <li key={m.month} className={styles.monthCell}>
               <span className={styles.monthName}>{monthName(m.month)}</span>
               <span className={styles.monthArtist} title={m.topArtist ?? undefined}>
                 {m.topArtist}
               </span>
+              <span className={styles.monthQueues}>
+                {m.queues} {plural(m.queues, 'queue', 'queues')}
+              </span>
             </li>
           ))}
         </ol>
-        <p className={styles.timesheetSign}>Approved by: nobody checked</p>
-      </div>
+      </RecordCard>
     </CardShell>
   );
 }
 
-export function TwinCard({ twin, seed }: SeedProps & { twin: NonNullable<PersonWrapped['twin']> }) {
+export function TwinCard({
+  twin,
+  me,
+  seed,
+  active,
+  reducedMotion,
+}: SeedProps & { twin: NonNullable<PersonWrapped['twin']>; me: string }) {
   return (
     <CardShell
+      centered
       kicker="Your queue twin"
       heading="Your work spouse"
       sub={twinSub(seed, twin.userId, twin.sharedArtists.length)}
     >
-      <div className={primitives.pop}>
-        <Plate sticker="Hello, my name is">
-          <div className={styles.twin}>
-            <PersonAvatar name={twin.userId} className={styles.twinAvatar} />
-            <span className={styles.twinName}>{twin.userId}</span>
+      <RecordCard code="Colleague file" decor={['staple', 'reviewed']} animate={active && !reducedMotion}>
+        <div className={styles.pair}>
+          <div className={styles.person}>
+            <PersonAvatar name={me} className={styles.avatar} />
+            <span className={styles.personName}>{me}</span>
+            <span className={styles.personRole}>You</span>
           </div>
-        </Plate>
-      </div>
-      <p className={primitives.note}>You both queue:</p>
-      <ul className={styles.chipRow}>
-        {twin.sharedArtists.map((a, i) => (
-          <li key={a} className={`${styles.artistChip} ${primitives.stagger}`} style={staggerStyle(i)} title={a}>
-            {a}
-          </li>
-        ))}
-      </ul>
+          <div className={styles.person}>
+            <PersonAvatar name={twin.userId} className={styles.avatar} />
+            <span className={styles.personName}>{twin.userId}</span>
+            <span className={styles.personRole}>Work spouse</span>
+          </div>
+        </div>
+        <p className={styles.listLabel}>Artists you both queue</p>
+        <ul className={styles.shared}>
+          {twin.sharedArtists.map((a) => (
+            <li key={a} title={a}>
+              {a}
+            </li>
+          ))}
+        </ul>
+      </RecordCard>
     </CardShell>
   );
 }
@@ -352,32 +306,18 @@ export function QueuedleCard({
 }: SeedProps & { q: NonNullable<PersonWrapped['queuedle']> }) {
   return (
     <CardShell centered kicker="Your Queuedle year" heading="Guess who played it" sub={queuedleSub(seed, q.rank)}>
-      <Laminated active={active} reducedMotion={reducedMotion}>
-        <div className={styles.certificate}>
-          <p className={styles.certHead}>Sports day certificate</p>
-          <p className={styles.certText}>For services to guessing who queued it</p>
-          <div className={styles.certGrid}>
-            <div className={`${styles.certStat} ${primitives.stagger}`} style={staggerStyle(0)}>
-              <CountUp className={styles.certValue} value={q.games} active={active} reducedMotion={reducedMotion} />
-              <span className={styles.certLabel}>games played</span>
-            </div>
-            <div className={`${styles.certStat} ${primitives.stagger}`} style={staggerStyle(1)}>
-              <span className={styles.certValue}>{Math.round(q.avg)}</span>
-              <span className={styles.certLabel}>average score</span>
-            </div>
-            <div className={`${styles.certStat} ${primitives.stagger}`} style={staggerStyle(2)}>
-              <span className={styles.certValue}>{q.best}</span>
-              <span className={styles.certLabel}>best, on {bestDateLabel(q.bestDate)}</span>
-            </div>
-            {q.rank != null && (
-              <div className={`${styles.certStat} ${primitives.stagger}`} style={staggerStyle(3)}>
-                <span className={styles.certValue}>{ordinal(q.rank)}</span>
-                <span className={styles.certLabel}>on the Queuedle table</span>
-              </div>
-            )}
-          </div>
-        </div>
-      </Laminated>
+      <RecordCard
+        code="Training record: guessing who queued it"
+        decor={['punch', 'copy']}
+        animate={active && !reducedMotion}
+      >
+        <FieldGrid columns={2}>
+          <Field label="Games played" value={q.games} size="xl" />
+          <Field label="Average score" value={Math.round(q.avg)} size="xl" index={1} />
+          <Field label={`Best score, on ${bestDateLabel(q.bestDate)}`} value={q.best} size="xl" index={2} />
+          {q.rank != null && <Field label="Queuedle table position" value={ordinal(q.rank)} size="xl" index={3} />}
+        </FieldGrid>
+      </RecordCard>
     </CardShell>
   );
 }

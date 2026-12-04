@@ -15,6 +15,7 @@ import {
   TotalsCard,
   TwinCard,
 } from './PersonalCards';
+import styles from './personal.module.css';
 
 /**
  * The "Your 2026" cards, in order. A card with no data is left out, not returned empty.
@@ -81,16 +82,22 @@ export function buildPersonalCards(
     me.queuesByMonth.some((m) => m.queues > 0)
   )
     add('me-queues-by-month', 'Your queues per month against the office', (p) =>
-      createElement(MyQueuesByMonthCard, {
-        ...p,
-        office: officeMonths,
-        mine: me.queuesByMonth,
-        seed: s('me-queues-by-month'),
-      })
+      createElement(
+        'div',
+        { className: styles.fileChart },
+        createElement(MyQueuesByMonthCard, {
+          ...p,
+          office: officeMonths,
+          mine: me.queuesByMonth,
+          seed: s('me-queues-by-month'),
+        })
+      )
     );
   const twin = me.twin;
   if (twin && twin.sharedArtists.length > 0)
-    add('me-twin', 'Your queue twin', (p) => createElement(TwinCard, { ...p, twin, seed: s('me-twin') }));
+    add('me-twin', 'Your queue twin', (p) =>
+      createElement(TwinCard, { ...p, twin, me: me.userId, seed: s('me-twin') })
+    );
   const q = me.queuedle;
   if (q && q.games > 0)
     add('me-queuedle', 'Your Queuedle year', (p) => createElement(QueuedleCard, { ...p, q, seed: s('me-queuedle') }));
