@@ -7,11 +7,16 @@ import { useQueueActions } from '../hooks/useQueueActions';
 import type { SonosItem } from '../types/sonos';
 
 // ── Hoisted refs so vi.mock factories (which are hoisted too) can reference them
-const { mockQueueVersionRef, mockQueueIdRef, mockAutoplay } = vi.hoisted(() => ({
+const { mockQueueVersionRef, mockQueueIdRef, mockAutoplay, mockStartEmptyQueue } = vi.hoisted(() => ({
   mockQueueVersionRef: { current: null as string | null },
   mockQueueIdRef: { current: null as string | null },
   mockAutoplay: { fillerUri: null as string | null },
+  mockStartEmptyQueue: vi.fn(),
 }));
+
+// Most tests here are about the queue API add, so by default Sonos says the queue isn't empty
+// (lib/__tests__/emptyQueueStart.test.ts covers the empty-queue start itself).
+vi.mock('../lib/emptyQueueStart', () => ({ startEmptyQueue: mockStartEmptyQueue }));
 
 // ── Hook mocks ────────────────────────────────────────────────────────────────
 
@@ -140,6 +145,7 @@ beforeEach(() => {
   mockQueueVersionRef.current = null;
   mockQueueIdRef.current = 'q1';
   vi.clearAllMocks();
+  mockStartEmptyQueue.mockResolvedValue('notEmpty');
 
   // Default: queue list resolves with an etag; everything else resolves empty.
   mockFetch.mockImplementation(async (req: { operationId: string }) => {
@@ -571,5 +577,53 @@ describe('handleAddToQueue — stations', () => {
     });
     expect(screen.getByText('Open the station to add its songs')).toBeInTheDocument();
     expect(mockFetch.mock.calls.some((c) => c[0].operationId === 'addQueueResource')).toBe(false);
+  });
+});
+
+describe('handleAddToQueue — empty queue', () => {
+  it('starts the room with loadContent instead of adding to a detached queue', async () => {
+    mockStartEmptyQueue.mockResolvedValue('started');
+    await mountAndSettle();
+    await act(async () => {
+      await capturedAddToQueue!(makeAlbumItem());
+    });
+    expect(mockStartEmptyQueue).toHaveBeenCalledWith(
+      { id: { objectId: 'alb1', serviceId: 'gm', accountId: 'acc1' }, type: 'ALBUM' },
+      undefined
+    );
+    expect(mockFetch.mock.calls.some((c) => c[0].operationId === 'addQueueResource')).toBe(false);
+    expect(screen.queryByText(/Add failed/)).toBeNull();
+    expect(window.sonos.publishQueued).toHaveBeenCalledWith(expect.objectContaining({ eventType: 'album' }));
+  });
+
+  it('falls back to the queue API when the load is refused', async () => {
+    mockStartEmptyQueue.mockResolvedValue('failed');
+    mockQueueWith([]);
+    await mountAndSettle();
+    await act(async () => {
+      await capturedAddToQueue!(makeTrackItem());
+    });
+    expect(mockFetch.mock.calls.filter((c) => c[0].operationId === 'addQueueResource')).toHaveLength(1);
+  });
+
+  it('only tries it on an empty queue', async () => {
+    mockQueueWith(['q-a']);
+    await mountAndSettle();
+    await waitFor(() => expect(capturedQueueItems).toHaveLength(1));
+    await act(async () => {
+      await capturedAddToQueue!(makeTrackItem());
+    });
+    expect(mockStartEmptyQueue).not.toHaveBeenCalled();
+  });
+
+  it('never starts the room for the DJ', async () => {
+    mockStartEmptyQueue.mockResolvedValue('started');
+    mockQueueWith([]);
+    await mountAndSettle();
+    await act(async () => {
+      await capturedAddToQueue!(makeTrackItem(), -1, { attribute: false, djFiller: true });
+    });
+    expect(mockStartEmptyQueue).not.toHaveBeenCalled();
+    expect(mockFetch.mock.calls.filter((c) => c[0].operationId === 'addQueueResource')).toHaveLength(1);
   });
 });
