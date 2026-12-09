@@ -45,6 +45,7 @@ for (const [what, path] of [
   ['a Sonos API call', '/sonos/api/groups/v1/households/x/groups'],
   ['Sonos’s own session endpoint (never forwarded)', '/sonos/api/auth/session'],
   ['a Functions call', '/fn/stats?period=week'],
+  ['a Genius lookup', '/genius/api/search?q=test'],
   [
     'an image on a listed host',
     `/img?url=${encodeURIComponent('https://www.gstatic.com/images/branding/product/1x/youtube_music_48dp.png')}`,

@@ -268,13 +268,13 @@
       "evidence": "`npx vitest run --config renderer/vitest.config.ts --project unit renderer/src/web`: 308 pass (13 files) (app.test.ts \"fetchImage\": play.sonos.com through /sonos, everything else through /img). The owner signed in on production on 12 Nov 2026 in a desktop-width browser and sent a screenshot: now playing with its \"Queued by\" chip, the 22-track queue with times and queuer avatars, live lyrics, Picks, the Queuedle card, his profile and the Poll button all loaded."
     },
     {
-      "id": "web-genius-off",
+      "id": "web-genius",
       "area": "sonos",
-      "description": "Genius is left out of the web app for this release: every Genius call answers 'no result'.",
+      "description": "Genius in the web app, through the gateway's /genius: /genius/api is api.genius.com with the gateway's token (song descriptions, artist bios, album years), /genius/web is Genius's unofficial genius.com/api (an artist's albums, an album's page). Every lookup answers 'no result' on any failure, as on the desktop.",
       "bridge": ["geniusDescription", "geniusArtist", "geniusAlbumYear", "geniusArtistAlbums", "geniusAlbumAbout"],
-      "how_verified": "unit test; artist and album pages render without the Genius sections",
+      "how_verified": "server unit tests (gatewayGenius.test.ts); bridge unit tests (bridge/__tests__/genius.test.ts); signed in on production, an artist page shows its Genius bio",
       "passes": false,
-      "evidence": ""
+      "evidence": "Unit tests only so far. Not yet run on production: it needs the genius-access-token secret in truetunes-kv first. From a cloud container genius.com/api answered Cloudflare's challenge (403, cf-mitigated: challenge) while api.genius.com answered normally, so the two /genius/web lookups may stay empty from Azure."
     },
     {
       "id": "web-app-misc",

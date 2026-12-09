@@ -73,18 +73,6 @@ describe('fetchImage', () => {
   });
 });
 
-describe('Genius is not available on the web', () => {
-  it('answers each lookup with its no-result value and never calls out', async () => {
-    const h = makeBridge();
-    expect(await h.bridge.geniusDescription('t', 'a')).toBeNull();
-    expect(await h.bridge.geniusArtist('a', 'hint')).toBeNull();
-    expect(await h.bridge.geniusAlbumYear('al', 'a')).toBeNull();
-    expect(await h.bridge.geniusArtistAlbums('a')).toEqual([]);
-    expect(await h.bridge.geniusAlbumAbout('al', 'a')).toBeNull();
-    expect(h.fake.calls).toHaveLength(0);
-  });
-});
-
 describe('app info', () => {
   it('getVersion is the baked-in version', async () => {
     expect(await makeBridge().bridge.getVersion()).toBe('1.2.3');
