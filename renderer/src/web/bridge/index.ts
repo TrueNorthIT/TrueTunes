@@ -1,5 +1,5 @@
 // The browser's `window.sonos`: everything the desktop's main process does for the renderer, reached through the
-// gateway (Sonos HTTP and the WebSocket relay, our Functions under /fn, artwork under /img) with the user's Entra
+// gateway (Sonos HTTP and the WebSocket relay, our Functions under /fn, artwork under /img, Genius under /genius) with the user's Entra
 // ID token. The desktop code in src/ is the source of truth; each module here names the file it mirrors.
 
 import type { WebBridge, WebBridgeEnv } from './types';
@@ -16,6 +16,7 @@ import { createAttribution } from './attribution';
 import { createAttributionSocket } from './attributionSocket';
 import { createPresence } from './presence';
 import { createImages } from './images';
+import { createGenius } from './genius';
 
 const QUEUE_WIDTH_KEY = 'tt.queueDockedWidth';
 const LAST_SEEN_VERSION_KEY = 'tt.lastSeenVersion';
@@ -241,12 +242,8 @@ export function createWebBridge(env: WebBridgeEnv): WebBridge {
     // Artwork
     fetchImage: createImages(gateway),
 
-    // Genius is not available on the web in this release: each lookup answers "no result" without a request.
-    geniusDescription: () => Promise.resolve(null),
-    geniusArtist: () => Promise.resolve(null),
-    geniusAlbumYear: () => Promise.resolve(null),
-    geniusArtistAlbums: () => Promise.resolve([]),
-    geniusAlbumAbout: () => Promise.resolve(null),
+    // Genius through the gateway's /genius, which holds the token.
+    ...createGenius(gateway),
 
     // App
     getVersion: () => Promise.resolve(env.version),

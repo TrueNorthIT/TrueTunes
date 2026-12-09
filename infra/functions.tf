@@ -15,6 +15,10 @@ locals {
     for name, secret in local.key_vault_secrets :
     name => "@Microsoft.KeyVault(SecretUri=${azurerm_key_vault.main.vault_uri}secrets/${secret})"
   }
+  functions_secret_settings = {
+    for name, reference in local.secret_settings_as_references :
+    name => reference if !contains(local.gateway_only_secrets, name)
+  }
 
   app_settings = merge(
     {
@@ -35,7 +39,7 @@ locals {
       GITHUB_APP_ID              = "5728231"
       GITHUB_APP_INSTALLATION_ID = "181238578"
     },
-    local.secret_settings_as_references,
+    local.functions_secret_settings,
   )
 }
 
