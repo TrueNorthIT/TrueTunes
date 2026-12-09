@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{n as t,t as n}from"./WrappedBanner-B0qOSyG_.js";var r,i,a,o;function s(){return(s=e((()=>{t(),{fn:r}=__STORYBOOK_MODULE_TEST__,i={title:`Common/WrappedBanner`,component:n,args:{year:2026,onOpen:r()}},a={},o=[`Default`]})))()}s();export{a as Default,o as __namedExportsOrder,i as default};
