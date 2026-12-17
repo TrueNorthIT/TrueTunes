@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";var t,n;function r(){return(r=e((()=>{t={live:3e4,minute:6e4,twoMinutes:12e4,default:3e5,halfHour:18e5,forever:1/0},n=36e5})))()}export{t as n,r,n as t};
