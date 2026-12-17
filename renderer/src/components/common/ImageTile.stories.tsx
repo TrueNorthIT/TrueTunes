@@ -33,3 +33,8 @@ export const LongTitle: Story = {
   },
 };
 export const TitleOnly: Story = { args: { sub: null } };
+/** M3 expressive shape: large corners that tighten on hover and press. */
+export const Expressive: Story = { args: { expressive: true, onAdd: fn() } };
+export const ExpressiveArtist: Story = {
+  args: { expressive: true, title: 'Maya Rowan', sub: '412 queued', imageUrl: portrait, circular: true },
+};

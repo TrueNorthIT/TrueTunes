@@ -1,0 +1,67 @@
+/* M3 connected button group: 2px between items, inner corners shape-sm, pressed inner shape-xs, outer and selected full. */
+.group {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.item {
+  --outer: var(--shape-full);
+  --inner: var(--shape-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  min-height: 2.5em;
+  padding: 0 1.1em;
+  border: none;
+  border-radius: var(--inner);
+  background: rgba(var(--tint), 0.12);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--fs-label);
+  font-weight: var(--fw-title);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-radius var(--spring-fast-dur) var(--spring-fast),
+    background var(--spring-fx-fast-dur) var(--spring-fx-fast),
+    color var(--spring-fx-fast-dur) var(--spring-fx-fast);
+}
+.item:hover:not(:disabled) {
+  background: rgba(var(--tint), 0.22);
+}
+.item:active:not(:disabled) {
+  --inner: var(--shape-xs);
+}
+.item:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.first {
+  border-radius: var(--outer) var(--inner) var(--inner) var(--outer);
+}
+.last {
+  border-radius: var(--inner) var(--outer) var(--outer) var(--inner);
+}
+.only {
+  border-radius: var(--outer);
+}
+
+/* The selected item is a full pill, inverted like the primary button (one tint, no new colour). */
+.selected,
+.selected:hover:not(:disabled) {
+  border-radius: var(--shape-full);
+  background: var(--text);
+  color: var(--bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item {
+    transition: none;
+  }
+}
+
+/* Phone shell: a full tap target high. */
+:global(:root[data-shell='phone']) .item {
+  min-height: var(--tap);
+}

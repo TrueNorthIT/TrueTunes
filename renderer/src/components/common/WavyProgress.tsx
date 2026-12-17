@@ -4,10 +4,10 @@ import { envelopeStrips, wavePath } from '../../lib/wavePath';
 import styles from './WavyProgress.module.css';
 
 // Geometry in em, so the wave scales with the card's type. The stroke matches the flat bar it replaces.
-// Android 13's media-player squiggle: a modest amplitude on a fairly long wavelength, a round thumb, and a unplayed
-// track thinner than the wave. (The "crisper" short, tall wave of e91c230 read as a zig-zag; this is the original feel.)
-const WAVELENGTH = 2.2;
-const AMPLITUDE = 0.2;
+// M3 Expressive wavy indicator: amplitude 3dp, wavelength 40dp (at 16px an em: 0.1875em and 2.5em), a round thumb, and
+// an unplayed track thinner than the wave. (The "crisper" short, tall wave of e91c230 read as a zig-zag.)
+const WAVELENGTH = 2.5;
+const AMPLITUDE = 0.1875;
 const STROKE = 0.26;
 const REST_STROKE = 0.14;
 const THUMB = 0.72;

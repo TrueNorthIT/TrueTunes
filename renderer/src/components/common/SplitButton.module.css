@@ -1,0 +1,127 @@
+/* M3 split button: main action + menu trigger 2px apart; outer corners full, seam corners shape-xs (shape-md on
+   hover and press); the open trigger is a full pill. */
+.root {
+  position: relative;
+  display: inline-block;
+}
+.split {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.part {
+  --seam: var(--shape-xs);
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5em;
+  border: none;
+  font-family: inherit;
+  font-size: var(--fs-label);
+  font-weight: var(--fw-title);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-radius var(--spring-fast-dur) var(--spring-fast),
+    background var(--spring-fx-fast-dur) var(--spring-fx-fast);
+}
+.part:hover:not(:disabled),
+.part:active:not(:disabled) {
+  --seam: var(--shape-md);
+}
+.part:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.main {
+  gap: 0.45em;
+  padding: 0 1.1em 0 1.3em;
+  border-radius: var(--shape-full) var(--seam) var(--seam) var(--shape-full);
+}
+.chevron {
+  justify-content: center;
+  padding: 0 0.9em 0 0.8em;
+  border-radius: var(--seam) var(--shape-full) var(--shape-full) var(--seam);
+}
+.chevron svg {
+  transition: transform var(--spring-fast-dur) var(--spring-fast);
+}
+.open {
+  border-radius: var(--shape-full);
+}
+.open svg {
+  transform: rotate(180deg);
+}
+
+.ghost .part {
+  background: rgba(var(--tint), 0.12);
+  color: var(--text);
+}
+.ghost .part:hover:not(:disabled),
+.ghost .open {
+  background: rgba(var(--tint), 0.22);
+}
+.primary .part {
+  background: var(--text);
+  color: var(--bg);
+}
+.primary .part:hover:not(:disabled) {
+  opacity: 0.78;
+}
+
+.menu {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 4px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 100%;
+  padding: 0.3em;
+  background: var(--material-bg);
+  backdrop-filter: var(--material-filter);
+  border: 1px solid var(--separator);
+  border-radius: var(--shape-lg);
+  box-shadow: var(--float-shadow);
+  animation: menuIn var(--spring-fx-dur) var(--spring-fx);
+}
+@keyframes menuIn {
+  from {
+    opacity: 0;
+  }
+}
+.item {
+  padding: 0.55em 0.8em;
+  border: none;
+  border-radius: var(--shape-md);
+  background: none;
+  font: inherit;
+  font-size: var(--fs-label);
+  color: var(--text);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.item:hover:not(:disabled),
+.item:focus-visible {
+  background: var(--row-hover);
+}
+.item:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .part,
+  .chevron svg {
+    transition: none;
+  }
+  .menu {
+    animation: none;
+  }
+}
+
+/* Phone shell: a full tap target high. */
+:global(:root[data-shell='phone']) .part,
+:global(:root[data-shell='phone']) .item {
+  min-height: var(--tap);
+}

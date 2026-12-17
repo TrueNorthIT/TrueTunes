@@ -43,8 +43,20 @@
   background: rgba(var(--danger), 0.28);
 }
 
+/* M3 press morph: pill corners shrink toward --shape-sm on press and spring back (fast spatial spring). */
+.morph {
+  transition:
+    border-radius var(--spring-fast-dur) var(--spring-fast),
+    opacity var(--dur-fast) var(--ease-fast),
+    background var(--dur-fast) var(--ease-fast);
+}
+.morph:active:not(:disabled) {
+  border-radius: var(--shape-sm);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .pill {
+  .pill,
+  .morph {
     transition: none;
   }
 }

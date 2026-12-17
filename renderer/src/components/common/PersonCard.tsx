@@ -18,10 +18,12 @@ interface Props {
   action?: ReactNode;
   /** Whatever sits under the header: tiles, rows. */
   children?: ReactNode;
+  /** M3 expressive shape: larger card corners and a header whose corners tighten on hover and press. Default off. */
+  expressive?: boolean;
 }
 
 /** A person: avatar, name and a count, with their photo's dominant colour washed across the header. */
-export function PersonCard({ name, imageUrl, caption, onOpen, openLabel, action, children }: Props) {
+export function PersonCard({ name, imageUrl, caption, onOpen, openLabel, action, children, expressive }: Props) {
   const label = openLabel ?? `Open ${name}'s profile`;
   const art = useImage(imageUrl ?? null);
   const color = useDominantColor(art);
@@ -29,7 +31,7 @@ export function PersonCard({ name, imageUrl, caption, onOpen, openLabel, action,
     ? { background: `linear-gradient(100deg, rgba(${color}, 0.3), rgba(${color}, 0) 75%)` }
     : undefined;
   return (
-    <div className={styles.card}>
+    <div className={expressive ? `${styles.card} ${styles.expressive}` : styles.card}>
       <button type="button" className={styles.head} style={wash} onClick={onOpen} title={label}>
         <UserAvatar name={name} imageUrl={imageUrl} className={styles.avatar} />
         <span className={styles.who}>

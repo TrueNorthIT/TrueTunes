@@ -12,6 +12,26 @@
     radial-gradient(120% 110% at 15% 0%, rgba(var(--wash, 150, 158, 255), 0.26), transparent 62%), var(--surface-hi);
 }
 
+/* Expressive (Home): a larger corner, an emphasized title and a spring entrance. */
+.expressive {
+  border-radius: var(--shape-xl);
+  animation: cardIn var(--spring-slow-dur) var(--spring-slow) both;
+}
+.expressive .title {
+  font-weight: var(--fw-emphasis);
+}
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .expressive {
+    animation: none;
+  }
+}
+
 .head {
   display: flex;
   align-items: center;

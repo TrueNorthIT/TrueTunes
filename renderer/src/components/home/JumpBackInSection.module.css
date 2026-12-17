@@ -1,0 +1,9 @@
+/* ── Sections ────────────────────────────────────────────────────────────── */
+/* Page rhythm: the SectionCard owns its surface, the page owns the gap between bands. */
+.section {
+  margin-bottom: var(--home-gap, 1.4em);
+}
+/* Jump back in: one free-scrolling row of tiles, the last one cut off by the edge (M3 uncontained carousel). */
+.jumpItem {
+  width: 9em;
+}

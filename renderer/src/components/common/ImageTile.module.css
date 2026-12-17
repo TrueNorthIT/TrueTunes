@@ -137,3 +137,46 @@
   top: 0;
   right: 0;
 }
+
+/* Expressive: corners from the shape scale that tighten on hover and press (spring), a press scale; circles stay round. */
+.expressive .art {
+  border-radius: var(--shape-xl, 28px);
+  transition:
+    box-shadow var(--dur-fast) var(--ease-fast),
+    border-radius var(--spring-fast-dur, 200ms) var(--spring-fast, ease-out);
+}
+.expressive.sm .art {
+  border-radius: var(--shape-lg, 16px);
+}
+.expressive .main:hover .art,
+.expressive .main:focus-visible .art {
+  border-radius: var(--shape-lg, 16px);
+}
+.expressive.sm .main:hover .art,
+.expressive.sm .main:focus-visible .art {
+  border-radius: var(--shape-md, 12px);
+}
+.expressive .main:active .art {
+  border-radius: var(--shape-md, 12px);
+}
+.expressive .main {
+  transition: transform var(--spring-fast-dur, 200ms) var(--spring-fast, ease-out);
+}
+.expressive .main:active {
+  transform: scale(0.96);
+}
+.expressive .art.round,
+.expressive .main:hover .art.round,
+.expressive .main:focus-visible .art.round,
+.expressive .main:active .art.round {
+  border-radius: var(--r-round);
+}
+@media (prefers-reduced-motion: reduce) {
+  .expressive .art,
+  .expressive .main {
+    transition: none;
+  }
+  .expressive .main:active {
+    transform: none;
+  }
+}

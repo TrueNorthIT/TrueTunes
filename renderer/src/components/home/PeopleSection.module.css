@@ -1,0 +1,19 @@
+/* ── Sections ────────────────────────────────────────────────────────────── */
+/* Page rhythm: the SectionCard owns its surface, the page owns the gap between bands. */
+.section {
+  margin-bottom: var(--home-gap, 1.4em);
+}
+/* ── People: recent albums per person ────────────────────────────────────── */
+.peopleGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22em), 1fr));
+  gap: 1.1em;
+  align-items: stretch;
+}
+.albumRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8em;
+  flex: 1;
+  align-items: start;
+}

@@ -32,6 +32,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+/** Home card: 28px corner, emphasized title, spring entrance (none under reduced motion). */
+export const Expressive: Story = { args: { expressive: true, sub: 'A line on what this section shows.' } };
 export const WithSub: Story = { args: { sub: 'A line on what this section shows.' } };
 export const WithSeeAll: Story = { args: { actions: <SeeAll onClick={fn()} /> } };
 export const WithButtonAction: Story = { args: { actions: <PillButton>New playlist</PillButton> } };

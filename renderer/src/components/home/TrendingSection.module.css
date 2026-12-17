@@ -1,0 +1,42 @@
+/* ── Sections ────────────────────────────────────────────────────────────── */
+/* Page rhythm: the SectionCard owns its surface, the page owns the gap between bands. */
+.section {
+  margin-bottom: var(--home-gap, 1.4em);
+}
+
+/* Expressive segmented list: rows are separate segments, large outer corners and small inner ones. */
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.list > li {
+  border-radius: var(--shape-xs, 4px);
+  background: rgba(var(--tint), 0.04);
+  transition: border-radius var(--spring-fast-dur, 200ms) var(--spring-fast, ease-out);
+}
+.list > li:first-child {
+  border-top-left-radius: var(--shape-lg, 16px);
+  border-top-right-radius: var(--shape-lg, 16px);
+}
+.list > li:last-child {
+  border-bottom-left-radius: var(--shape-lg, 16px);
+  border-bottom-right-radius: var(--shape-lg, 16px);
+}
+/* Hover or focus rounds a segment off, like a pressed connected button. */
+.list > li:hover,
+.list > li:focus-within {
+  border-radius: var(--shape-md, 12px);
+}
+/* The rank is the loudest figure in the row. */
+.list > li > :first-child {
+  font-weight: var(--fw-emphasis, 800);
+}
+@media (prefers-reduced-motion: reduce) {
+  .list > li {
+    transition: none;
+  }
+}
