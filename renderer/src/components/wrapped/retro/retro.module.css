@@ -1,0 +1,577 @@
+/* The retro office kit for Wrapped (DESIGN.md "Wrapped exception"). Tokens only. Only transform and opacity move;
+   the Anim classes are added by the components only when the card is active and motion is allowed. */
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Receipt ---------- */
+.receipt {
+  position: relative;
+  width: min(100%, 24em);
+  margin-bottom: 0.9em;
+  padding: 1em 1.1em 0.7em;
+  background: var(--wrapped-paper);
+  color: var(--wrapped-paper-ink);
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  line-height: 1.4;
+  box-shadow: var(--wrapped-lift);
+}
+:global([data-section='me']) .receipt {
+  box-shadow: var(--wrapped-neon-rose-glow);
+}
+/* The torn edge: a zig-zag of paper hung under the slip. */
+.receipt::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 1px); /* overlap the strip by a pixel so no seam shows where they meet */
+  height: 9px;
+  background: var(--wrapped-paper);
+  /* One wedge per whole-pixel tile, as a mask on solid paper: tiled triangle gradients at fractional sizes left
+     hairline seams between the teeth. */
+  -webkit-mask: conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) 0 0 / 18px 9px repeat-x;
+  mask: conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) 0 0 / 18px 9px repeat-x;
+}
+.receiptTitle {
+  margin: 0;
+  text-align: center;
+  font-size: var(--fs-body);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.receiptLine {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8em;
+  margin: 0;
+}
+.receiptLine > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.receiptLine > :last-child {
+  flex: none;
+  max-width: 60%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+/* Dots from the label to the value: a bottom border on a span that takes the slack, nudged up to sit on the text baseline. */
+.receiptLine > .receiptLeader {
+  flex: 1 1 1em;
+  align-self: baseline;
+  min-width: 1em;
+  height: 0.75em;
+  border-bottom: 2px dotted var(--wrapped-tea-2);
+  overflow: hidden;
+}
+.receiptStrong {
+  font-size: var(--fs-body);
+  font-weight: 900;
+}
+.receiptRule {
+  margin: 0.4em 0;
+  border: 0;
+  border-top: 2px dashed var(--wrapped-tea-2);
+}
+.receiptNote {
+  margin: 0.3em 0 0;
+  text-align: center;
+}
+.receiptBarcode {
+  height: 1.6em;
+  margin: 0.5em 0.4em 0.2em;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--wrapped-paper-ink) 0 2px,
+    transparent 2px 4px,
+    var(--wrapped-paper-ink) 4px 5px,
+    transparent 5px 8px,
+    var(--wrapped-paper-ink) 8px 11px,
+    transparent 11px 12px
+  );
+}
+/* The printer feeds the paper out in two smooth pushes with a short settle between them: eased on the compositor (transform and opacity), no stepped frames. */
+.receiptAnim {
+  animation: receiptSlide 1.3s cubic-bezier(0.3, 0.1, 0.25, 1) backwards;
+}
+.lineAnim {
+  animation: lineIn 0.4s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+  animation-delay: calc(0.2s + var(--i, 0) * 0.14s);
+}
+@keyframes receiptSlide {
+  0% {
+    opacity: 0;
+    transform: translateY(-6em);
+  }
+  12% {
+    opacity: 1;
+  }
+  45% {
+    transform: translateY(-2.4em);
+  }
+  55% {
+    transform: translateY(-2.1em);
+  }
+  88% {
+    transform: translateY(0.12em);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes lineIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-0.5em);
+  }
+}
+
+/* ---------- Post-it ---------- */
+.postit {
+  position: relative;
+  padding: 0.6em 0.8em 0.8em;
+  background: var(--wrapped-postit);
+  color: var(--wrapped-tea);
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  line-height: 1.25;
+  box-shadow: var(--wrapped-lift-sm);
+  transform: rotate(var(--tilt, -2deg));
+}
+.postit::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0.55em;
+  background: rgba(var(--wrapped-shadow), 0.07);
+}
+.postitPink {
+  background: var(--wrapped-postit-rose);
+}
+.postitGreen {
+  background: var(--wrapped-postit-mint);
+}
+.postitAnim {
+  animation: pop 0.45s var(--ease) backwards;
+  animation-delay: calc(var(--i, 0) * 0.12s);
+}
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: translateY(1em) rotate(var(--tilt, -2deg)) scale(0.96);
+  }
+}
+
+/* ---------- Stamp ---------- */
+.stamp {
+  display: inline-block;
+  padding: 0.3em 0.6em;
+  border: 4px solid currentColor;
+  border-radius: var(--r-xs);
+  background: color-mix(in sRGB, var(--wrapped-paper) 60%, transparent);
+  color: var(--wrapped-stamp-ok);
+  font-family: var(--wrapped-sign);
+  font-size: var(--fs-title-card);
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  text-transform: uppercase;
+  transform: rotate(-12deg);
+}
+.stampRed {
+  color: var(--wrapped-stamp-alert);
+}
+.stampAnim {
+  animation: stampIn 0.35s var(--ease) backwards;
+}
+@keyframes stampIn {
+  0% {
+    opacity: 0;
+    transform: rotate(-26deg) scale(2.4);
+  }
+  60% {
+    opacity: 1;
+    transform: rotate(-10deg) scale(0.92);
+  }
+}
+
+/* ---------- Laminated frame ---------- */
+.laminated {
+  position: relative;
+  width: min(100%, 32em);
+  padding: 1em;
+  border: 5px solid var(--wrapped-paper);
+  border-radius: var(--r-card);
+  background:
+    linear-gradient(135deg, color-mix(in sRGB, var(--wrapped-paper) 75%, transparent), transparent),
+    var(--wrapped-glass);
+  box-shadow:
+    0 0 0 3px var(--wrapped-steel),
+    0 14px 26px rgba(var(--wrapped-shadow), 0.4);
+  overflow: hidden;
+  color: var(--wrapped-paper-ink);
+}
+.laminatedPaper {
+  position: relative;
+  padding: 1em 0.9em;
+  border: 3px double var(--wrapped-petrol);
+  background: var(--wrapped-paper);
+  text-align: center;
+}
+.pin {
+  position: absolute;
+  top: 0.4em;
+  left: 50%;
+  z-index: 2;
+  width: 0.9em;
+  height: 0.9em;
+  margin-left: -0.45em;
+  border-radius: var(--r-round);
+  background: radial-gradient(circle at 35% 30%, var(--wrapped-postit-rose), var(--wrapped-pin));
+  box-shadow: var(--wrapped-lift-sm);
+}
+.sheen {
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 0;
+  width: 30%;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    color-mix(in sRGB, var(--wrapped-paper) 60%, transparent),
+    transparent
+  );
+  transform: translateX(-120%) skewX(-12deg);
+  pointer-events: none;
+}
+.laminatedAnim {
+  animation: frameIn 0.8s var(--ease) backwards;
+}
+.laminatedAnim .sheen {
+  animation: sheen 1.1s ease-in-out 0.9s both;
+}
+@keyframes frameIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-3em) rotate(-5deg) scale(0.88);
+  }
+}
+@keyframes sheen {
+  100% {
+    transform: translateX(480%) skewX(-12deg);
+  }
+}
+
+/* ---------- Split flap and departures board ---------- */
+.flap {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  gap: 0.25em; /* em, not px, and wide enough that the rounded tiles read as separate flaps */
+  vertical-align: middle;
+  font-family: var(--wrapped-mono);
+  font-weight: 700;
+  font-size: var(--fs-body);
+}
+.flapLg {
+  gap: 0.15em;
+  font-size: var(--fs-display);
+}
+.flapChar {
+  display: inline-block;
+  overflow: hidden; /* while rolling, only the glyph in the window shows */
+  flex: none; /* a tile never shrinks below its glyph, so tiles cannot overlap; a long word wraps instead */
+  width: 0.74em;
+  height: 1.28em;
+  border-radius: var(--r-xs);
+  background: linear-gradient(var(--wrapped-board) 0 49%, var(--wrapped-ink) 49% 51%, var(--wrapped-board) 51%);
+  color: var(--wrapped-flap-text);
+  line-height: 1.28em;
+  text-align: center;
+}
+.flapLg .flapChar {
+  color: var(--wrapped-mustard);
+}
+.flapRun {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  gap: inherit;
+}
+.flapGap {
+  display: inline-block;
+  flex: none;
+  width: 0.4em;
+}
+/* A tile rolls a short strip of glyphs past its window and clacks onto the right one. It is one CSS transform per tile (--n glyphs, --k its place in the word),
+   so React renders the word once and the compositor does the rest. Resting state is the last glyph; the animation only supplies the way there. */
+.flapWin {
+  display: block;
+  height: 1.28em;
+  overflow: hidden; /* a plain rectangle, not the rounded tile, so the clip stays a cheap scissor while a tile rolls */
+}
+.flapRoll {
+  display: block;
+  transform: translateY(calc((1 - var(--n, 1)) * 1.28em));
+  animation: flapRoll 0.62s cubic-bezier(0.35, 0.05, 0.2, 1) calc(0.08s + var(--k, 0) * 0.07s) backwards;
+}
+.flapRoll > span {
+  display: block;
+  height: 1.28em;
+}
+@keyframes flapRoll {
+  0% {
+    transform: translateY(0);
+  }
+  88% {
+    transform: translateY(calc((1 - var(--n, 1)) * 1.28em - 0.1em));
+  }
+}
+.board {
+  width: min(100%, 36em);
+  border: 4px solid var(--wrapped-tea);
+  border-radius: var(--r-xs);
+  background: var(--wrapped-board);
+  box-shadow:
+    0 6px 0 var(--wrapped-tea-2),
+    var(--wrapped-lift);
+  overflow: hidden;
+  color: var(--wrapped-flap-text);
+}
+.boardHead {
+  display: flex;
+  flex-direction: column;
+  background: var(--wrapped-petrol);
+  color: var(--wrapped-paper);
+  font-family: var(--wrapped-sign);
+  font-size: var(--fs-body);
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.boardTitle {
+  margin: 0;
+  padding: 0.4em 0.7em;
+  font: inherit;
+}
+.boardNow {
+  margin: 0;
+  padding: 0.4em 0.7em;
+  background: var(--wrapped-ink);
+  color: var(--wrapped-flap-text);
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  letter-spacing: 0.04em;
+}
+.boardRows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.boardRow {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: 0.2em 0.7em;
+  align-items: center;
+  padding: 0.5em 0.7em;
+  border-top: 1px solid var(--wrapped-tea-2);
+}
+.boardRank {
+  width: 1.1em;
+  color: var(--wrapped-mustard);
+  font-family: var(--wrapped-sign);
+  font-size: var(--fs-title-card);
+  font-weight: 900;
+  text-align: center;
+}
+.boardArt {
+  display: grid;
+  place-items: center;
+  width: 2.6em;
+  height: 2.6em;
+  overflow: hidden;
+  border-radius: var(--r-xs);
+  background: var(--wrapped-petrol-deep);
+}
+.boardArt img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.boardText {
+  min-width: 0;
+  overflow: hidden;
+}
+.boardMeta {
+  grid-column: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5em;
+  color: var(--wrapped-flap-text);
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+.gate {
+  padding: 0 0.4em;
+  border-radius: var(--r-xs);
+  background: var(--wrapped-mustard);
+  color: var(--wrapped-tea);
+  font-weight: 900;
+}
+
+/* ---------- Vending-machine LED ---------- */
+.vend {
+  position: relative;
+  width: 100%;
+  padding: 0.5em 0.7em 0.7em;
+  border: 3px solid var(--wrapped-steel-dark);
+  border-radius: var(--r-row);
+  background: linear-gradient(var(--wrapped-paper), var(--wrapped-steel));
+  box-shadow: 0 5px 0 var(--wrapped-steel-dark);
+  text-align: center;
+  color: var(--wrapped-ink);
+}
+.vendLabel {
+  margin: 0 0 0.3em;
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+/* The panel is the size container: the digits are sized from its width and the number of cells (--span, in em),
+   so any digit count fits, capped at a comfortable maximum. */
+.led {
+  container-type: inline-size;
+  padding: 0.2em 0.5em;
+  border: 3px inset var(--wrapped-steel-dark);
+  border-radius: var(--r-xs);
+  background: var(--wrapped-led-back);
+}
+.ledRun {
+  display: flex;
+  justify-content: center;
+  font-family: var(--wrapped-mono);
+  /* stylelint-disable-next-line scale-unlimited/declaration-strict-value -- sized from the panel, not the type scale */
+  font-size: min(4.5rem, calc(100cqi / var(--span, 6)));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  line-height: 1;
+}
+/* Lit digit and ghost share one geometry: the same seven segments in the same viewBox, so they always coincide. */
+.ledCell {
+  display: block;
+  flex: none;
+  width: 0.625em;
+  height: 1em;
+  margin-inline: 0.04em;
+  overflow: visible;
+}
+.ledSep {
+  display: block;
+  flex: none;
+  width: 0.3em;
+  height: 1em;
+}
+.ledGhost {
+  fill: var(--wrapped-led-ghost);
+}
+/* The glow is an offset-free blur, so it spreads evenly and cannot move the shape. */
+.ledLit {
+  fill: var(--wrapped-led);
+  filter: drop-shadow(0 0 0.04em var(--wrapped-led));
+}
+/* ---------- Plate, noticeboard ---------- */
+.plate {
+  position: relative;
+  margin: 1.3em 0 0.5em;
+  padding: 0.8em 1.4em;
+  border: 3px solid var(--wrapped-petrol-deep);
+  border-radius: var(--r-xs);
+  background: var(--wrapped-petrol);
+  color: var(--wrapped-paper);
+  box-shadow: var(--wrapped-plate-shadow);
+  text-align: center;
+}
+.sticker {
+  position: absolute;
+  top: -1em;
+  right: -0.6em;
+  padding: 0.3em 0.6em;
+  border-radius: var(--r-xs);
+  background: var(--wrapped-stamp-alert);
+  color: var(--wrapped-paper);
+  font-family: var(--wrapped-sign);
+  font-size: var(--fs-small);
+  font-weight: 900;
+  line-height: 1.15;
+  text-align: center;
+  text-transform: uppercase;
+  transform: rotate(6deg);
+  box-shadow: var(--wrapped-lift-sm);
+}
+.noticeboard {
+  /* Three across (two on phones); a short last row centres, so the wall stays symmetrical for any count. */
+  --wall-cols: 3;
+  --wall-gap: 0.7rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--wall-gap);
+  width: min(100%, 34em);
+  padding: 0.9em;
+  border: 4px solid var(--wrapped-tea);
+  border-radius: var(--r-xs);
+  background:
+    radial-gradient(circle, rgba(var(--wrapped-shadow), 0.25) 1px, transparent 1.5px) 0 0 / 0.7em 0.7em,
+    var(--wrapped-magnolia-deep);
+}
+
+.noticeboard > * {
+  flex: 0 0 calc((100% - (var(--wall-cols) - 1) * var(--wall-gap)) / var(--wall-cols));
+  min-width: 0;
+  box-sizing: border-box;
+  padding-inline: 0.55em;
+}
+@media (width <= 600px) {
+  .noticeboard {
+    --wall-cols: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .receiptAnim,
+  .lineAnim,
+  .postitAnim,
+  .stampAnim,
+  .laminatedAnim,
+  .laminatedAnim .sheen,
+  .lanyardAnim,
+  .envelopeWobble,
+  .memoIn,
+  .flapRoll {
+    animation: none;
+  }
+  .envelope,
+  .envelopeFlap,
+  .seal {
+    transition: none;
+  }
+}

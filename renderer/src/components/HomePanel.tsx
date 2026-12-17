@@ -67,6 +67,8 @@ import { useTrackContextMenu } from './common/ContextMenu';
 import { albumQueryOptions } from '../hooks/useAlbumBrowse';
 import { artistImageQueryOptions, artistQueryOptions } from '../hooks/useArtistBrowse';
 import { Carousel } from './common/Carousel';
+import { WrappedBanner } from './common/WrappedBanner';
+import { isWrappedSeason } from '../lib/wrappedSeason';
 import { PickInfoTip } from './common/PickInfoTip';
 import { ArtCard } from './common/ArtCard';
 import { FanBubbles } from './common/FanBubbles';
@@ -873,6 +875,7 @@ export function HomePanel({ isAuthed, ytm, ytmLoading, playback, queueItems = []
                 </div>
               )}
             </header>
+            {isWrappedSeason() && <WrappedBanner year={2026} onOpen={() => void navigate('/wrapped')} />}
 
             {playback?.isVisible && playback.trackName && (
               <NowPlayingBand playback={playback} imageByUser={imageByUser} />

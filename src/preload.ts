@@ -72,6 +72,7 @@ export interface SonosAPI {
   }) => Promise<unknown>;
   fetchGameLeaderboard: (date?: string) => Promise<unknown>;
   fetchMusicStats: () => Promise<unknown>;
+  fetchWrapped: (year: number) => Promise<unknown>;
   reportTrackMeta: (tracks: Array<{ uri: string; durationMs?: number; explicit?: boolean }>) => Promise<unknown>;
   fetchGameDates: (userName: string) => Promise<unknown>;
   fetchMyScore: (gameId: string, userName: string) => Promise<unknown>;
@@ -95,7 +96,7 @@ export interface SonosAPI {
   trackEvent: (name: string, properties?: Record<string, string>) => Promise<void>;
   fetchPlaylists: (filter: { owner?: string; member?: string }) => Promise<unknown>;
   fetchPlaylist: (id: string) => Promise<unknown>;
-  createPlaylist: (name: string, isPublic: boolean) => Promise<unknown>;
+  createPlaylist: (name: string, isPublic: boolean, tracks?: unknown[]) => Promise<unknown>;
   updatePlaylist: (playlistId: string, patch: { name?: string; isPublic?: boolean }) => Promise<unknown>;
   deletePlaylist: (playlistId: string) => Promise<unknown>;
   addTrackToPlaylist: (playlistId: string, track: unknown) => Promise<unknown>;
@@ -247,6 +248,7 @@ contextBridge.exposeInMainWorld('sonos', {
   submitGameScore: (input) => ipcRenderer.invoke('game:submit', input),
   fetchGameLeaderboard: (date?: string) => ipcRenderer.invoke('game:leaderboard', date),
   fetchMusicStats: () => ipcRenderer.invoke('music:stats'),
+  fetchWrapped: (year: number) => ipcRenderer.invoke('wrapped:fetch', year),
   reportTrackMeta: (tracks) => ipcRenderer.invoke('music:track-meta', tracks),
   fetchGameDates: (userName: string) => ipcRenderer.invoke('game:dates', userName),
   fetchMyScore: (gameId: string, userName: string) => ipcRenderer.invoke('game:my-score', gameId, userName),
@@ -295,7 +297,7 @@ contextBridge.exposeInMainWorld('sonos', {
   installUpdate: () => ipcRenderer.invoke('update:install'),
   fetchPlaylists: (filter) => ipcRenderer.invoke('playlist:list', filter),
   fetchPlaylist: (id) => ipcRenderer.invoke('playlist:get', id),
-  createPlaylist: (name, isPublic) => ipcRenderer.invoke('playlist:create', name, isPublic),
+  createPlaylist: (name, isPublic, tracks) => ipcRenderer.invoke('playlist:create', name, isPublic, tracks),
   updatePlaylist: (playlistId, patch) => ipcRenderer.invoke('playlist:update', playlistId, patch),
   deletePlaylist: (playlistId) => ipcRenderer.invoke('playlist:delete', playlistId),
   addTrackToPlaylist: (playlistId, track) => ipcRenderer.invoke('playlist:addTrack', playlistId, track),
