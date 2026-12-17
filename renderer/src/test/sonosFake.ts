@@ -14,6 +14,7 @@ export const sonosDefaults: SonosPreload = {
   fetchGameDates: pending,
   fetchMyScore: pending,
   fetchMusicStats: pending,
+  fetchWrapped: pending,
   reportTrackMeta: () => Promise.resolve({ saved: 0 }),
   fetchGameStats: pending,
   fetchPolls: () => Promise.resolve({ polls: [] }),

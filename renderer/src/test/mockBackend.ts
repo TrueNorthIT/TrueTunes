@@ -129,6 +129,7 @@ export function createMockBackend(): Partial<SonosPreload> {
     fetchStats: (period, userId, count) => Promise.resolve(az.stats(period, userId, count)),
     fetchRecentlyPlayed: (userId) => Promise.resolve(az.recentlyPlayed(userId)),
     fetchMusicStats: () => Promise.resolve(az.musicStats()),
+    fetchWrapped: () => Promise.resolve(az.wrapped()),
     fetchDailyGame: (date) => Promise.resolve(az.game(date ?? az.GAME_IDS[0])),
     fetchGameLeaderboard: (date) => Promise.resolve(az.gameLeaderboard(date ?? az.GAME_IDS[0])),
     fetchGameDates: () => Promise.resolve(az.gameDates()),
@@ -140,6 +141,23 @@ export function createMockBackend(): Partial<SonosPreload> {
       return doc ? Promise.resolve(doc) : Promise.reject(new Error('playlist not found'));
     },
     ensureFavourites: () => Promise.resolve(az.playlistDoc(`fav-${ME}`)!),
+    // Creating a playlist only answers with the document it would make: nothing is stored or sent.
+    createPlaylist: (name, isPublic, tracks) => {
+      const now = Date.parse('2026-10-26T12:00:00Z');
+      return Promise.resolve({
+        id: 'pl-mock-new',
+        name,
+        owner: ME,
+        isPublic,
+        memberCount: 1,
+        trackCount: tracks?.length ?? 0,
+        updatedAt: now,
+        imageUrl: null,
+        members: [ME],
+        tracks: (tracks ?? []).map((t) => ({ ...t, addedBy: ME, addedAt: now })),
+        createdAt: now,
+      });
+    },
 
     // ── Genius ──
     geniusArtist: (name) => Promise.resolve(az.geniusArtist(name)),

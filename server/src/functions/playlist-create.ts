@@ -1,12 +1,13 @@
 import { app, HttpRequest, HttpResponseInit, InvocationContext } from '@azure/functions';
 import { callerName } from '../lib/caller';
 import { getPlaylistContainer } from '../lib/getContainer';
+import { seedTracks, type SeedTrack } from '../shared/playlistSeed';
 
 export async function playlistCreateHandler(
   request: HttpRequest,
   context: InvocationContext
 ): Promise<HttpResponseInit> {
-  let body: { name?: string; isPublic?: boolean; owner?: string };
+  let body: { name?: string; isPublic?: boolean; owner?: string; tracks?: SeedTrack[] };
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -24,16 +25,20 @@ export async function playlistCreateHandler(
   if (!trimmedName) return { status: 400, jsonBody: { error: 'name cannot be empty' } };
   if (trimmedName.length > 200) return { status: 400, jsonBody: { error: 'name too long (max 200 chars)' } };
 
-  const id = crypto.randomUUID();
+  // Optional starting tracks (Wrapped's take-home playlists): one write instead of one per track.
   const now = Date.now();
+  const seeded = seedTracks(body.tracks, owner, now);
+  if ('error' in seeded) return { status: 400, jsonBody: { error: seeded.error } };
+  const tracks = seeded.tracks;
 
+  const id = crypto.randomUUID();
   const doc = {
     id,
     name: trimmedName,
     owner,
     isPublic,
     members: [owner],
-    tracks: [],
+    tracks,
     createdAt: now,
     updatedAt: now,
   };

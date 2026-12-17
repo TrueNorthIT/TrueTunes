@@ -1,0 +1,375 @@
+/* The personnel-file kit: manila folders, record cards, index cards, a rubber stamp, the cabinet room.
+   Tokens only (--wrapped-file-*). Information is large and ink-black; form furniture (codes, tabs, labels) is small and
+   light. Motion is transform and opacity on eased curves; everything shows its final state under reduced motion. */
+
+/* ---------- the room ---------- */
+.cabinet {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, transparent 60%, color-mix(in sRGB, var(--wrapped-file-ink) 18%, transparent)),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 119px,
+      color-mix(in sRGB, var(--wrapped-file-ink) 18%, transparent) 119px 121px
+    ),
+    linear-gradient(180deg, var(--wrapped-file-cabinet), var(--wrapped-file-cabinet-deep));
+  animation: fade 0.5s var(--ease) backwards;
+}
+@keyframes fade {
+  0% {
+    opacity: 0;
+  }
+}
+
+/* ---------- folder and drawer ---------- */
+.scene {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(38em, 100%);
+}
+.slot {
+  position: relative;
+  width: 100%;
+  padding-top: 2.4em;
+  overflow: hidden;
+}
+
+.rise > .folder {
+  animation: rise 1.4s var(--ease) 0.5s backwards;
+}
+@keyframes rise {
+  0% {
+    transform: translateY(105%);
+  }
+}
+.drawer {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 104%;
+  height: clamp(5em, 14vh, 7em);
+  border: 2px solid var(--wrapped-file-ink);
+  background: linear-gradient(180deg, var(--wrapped-file-drawer), var(--wrapped-file-cabinet-deep));
+  box-shadow: 0 10px 0 color-mix(in sRGB, var(--wrapped-file-ink) 25%, transparent);
+}
+.drawer::before {
+  content: '';
+  position: absolute;
+  top: 0.7em;
+  left: 50%;
+  width: 7em;
+  height: 0.5em;
+  margin-left: -3.5em;
+  border: 2px solid var(--wrapped-file-ink);
+  border-radius: var(--r-xs);
+  background: var(--wrapped-file-brass);
+}
+.pull {
+  animation: pull 0.9s var(--ease) backwards;
+}
+@keyframes pull {
+  0% {
+    transform: translateY(2em);
+    opacity: 0;
+  }
+}
+.holder {
+  margin-top: 1.1em;
+  padding: 0.3em 1em;
+  border: 2px solid var(--wrapped-file-ink);
+  background: var(--wrapped-file-brass);
+  color: var(--wrapped-file-ink);
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.folder {
+  position: relative;
+  width: 100%;
+  color: var(--wrapped-file-ink);
+  text-align: left;
+}
+.tab {
+  position: absolute;
+  top: -2.2em;
+  left: 0;
+  max-width: 70%;
+  padding: 0.5em 1.6em 0.4em 0.9em;
+  overflow: hidden;
+  border: 2px solid var(--wrapped-file-ink);
+  border-bottom: 0;
+  background: var(--wrapped-file-manila);
+  clip-path: polygon(0 100%, 0 0, calc(100% - 1em) 0, 100% 100%);
+  color: var(--wrapped-file-mute);
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.folderBody {
+  position: relative;
+  min-height: 9em;
+  padding: 1.1em 1.3em;
+  border: 2px solid var(--wrapped-file-ink);
+  background: linear-gradient(180deg, var(--wrapped-file-manila), var(--wrapped-file-manila-deep));
+  box-shadow: var(--wrapped-file-lift);
+}
+
+/* ---------- record card and fields ---------- */
+.record {
+  position: relative;
+  width: 100%;
+  padding: 1em 1.2em;
+  border: 2px solid var(--wrapped-file-ink);
+  background: var(--wrapped-file-card);
+  box-shadow: var(--wrapped-file-lift);
+  color: var(--wrapped-file-ink);
+  text-align: left;
+}
+.recordBody,
+.folderContent {
+  position: relative;
+}
+.code {
+  margin: 0 0 0.3em;
+  color: var(--wrapped-file-mute);
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.recordTitle {
+  margin: 0;
+  font-family: var(--wrapped-file-serif);
+  font-size: var(--fs-title);
+  font-weight: 700;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.recordSub {
+  margin: 0.2em 0 0.6em;
+  color: var(--wrapped-file-mute);
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-label);
+}
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(min-content, 1fr));
+  gap: 0.6em;
+  margin: 0.5em 0;
+}
+.field {
+  min-width: 0;
+  padding: 0.4em 0.7em 0.5em;
+  border: 2px solid var(--wrapped-file-ink);
+  background: var(--wrapped-file-card);
+}
+.label {
+  margin: 0;
+  color: var(--wrapped-file-mute);
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.value {
+  margin: 0.15em 0 0;
+  overflow-wrap: anywhere;
+  color: var(--wrapped-file-ink);
+  font-family: var(--wrapped-file-serif);
+  font-size: var(--fs-title);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.xl .value {
+  font-size: var(--fs-display-sm);
+  white-space: nowrap;
+}
+.md .value {
+  font-size: var(--fs-body);
+  font-family: var(--wrapped-mono);
+}
+.animate .field {
+  animation: fieldIn 0.8s var(--ease) calc(0.25s + var(--i, 0) * 0.35s) backwards;
+}
+@keyframes fieldIn {
+  0% {
+    opacity: 0;
+    transform: translateY(0.5em);
+  }
+}
+@container (max-width: 560px) {
+  .fieldGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fieldGrid .field {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.6em;
+  }
+  .fieldGrid .value {
+    flex: none;
+    max-width: 65%;
+    text-align: right;
+  }
+  /* Text fields (a comment, a name) read as a sentence: label above, value below and left-aligned. Figures stay
+     side by side. */
+  .fieldGrid .md {
+    display: block;
+  }
+  .fieldGrid .md .value {
+    max-width: none;
+    text-align: left;
+  }
+}
+
+/* ---------- index cards ---------- */
+.tray {
+  display: flex;
+  flex-direction: column;
+  gap: 2.4em;
+  width: min(var(--wrapped-shell-w, 36em), 100%);
+  margin: 0;
+  padding: 0.5em 0 0;
+  list-style: none;
+}
+.icard {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  padding: 0.7em 0.9em;
+  border: 2px solid var(--wrapped-file-ink);
+  background: var(--wrapped-file-card);
+  box-shadow: var(--wrapped-file-lift-sm);
+  color: var(--wrapped-file-ink);
+  text-align: left;
+  transform: rotate(var(--r, 0deg));
+}
+.deal {
+  animation: deal 0.9s var(--ease) calc(0.3s + var(--i, 0) * 0.3s) backwards;
+}
+@keyframes deal {
+  0% {
+    opacity: 0;
+    transform: translateY(-2em) rotate(0deg);
+  }
+}
+.rankTab {
+  position: absolute;
+  top: -1.7em;
+  right: -2px;
+  padding: 0.1em 0.8em;
+  border: 2px solid var(--wrapped-file-ink);
+  border-bottom: 0;
+  background: var(--wrapped-file-manila);
+  color: var(--wrapped-file-mute);
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+.icardArt {
+  display: block;
+  flex: none;
+  width: 3.5em;
+  height: 3.5em;
+  overflow: hidden;
+  border: 2px solid var(--wrapped-file-ink);
+}
+.icardText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.icardTitle {
+  overflow: hidden;
+  font-family: var(--wrapped-file-serif);
+  font-size: var(--fs-title-feature);
+  font-weight: 700;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.icardSub {
+  overflow: hidden;
+  color: var(--wrapped-file-mute);
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.icardFigure {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  min-width: 4.5em;
+}
+.icardNumber {
+  font-family: var(--wrapped-file-serif);
+  font-size: var(--fs-title-feature);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.icardNumberLabel {
+  color: var(--wrapped-file-mute);
+  font-family: var(--wrapped-mono);
+  font-size: var(--fs-small);
+}
+
+/* ---------- stamp ---------- */
+.stamp {
+  display: inline-block;
+  padding: 0.25em 0.8em;
+  border: 4px solid var(--wrapped-file-stamp);
+  outline: 2px solid var(--wrapped-file-stamp);
+  outline-offset: 3px;
+  color: var(--wrapped-file-stamp);
+  font-family: var(--wrapped-file-serif);
+  font-size: var(--fs-title);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.1;
+  text-align: center;
+  text-transform: uppercase;
+  transform: rotate(var(--rot, -6deg));
+}
+.stampAnim {
+  animation: slam 0.7s var(--ease) 1s backwards;
+}
+@keyframes slam {
+  0% {
+    opacity: 0;
+    transform: rotate(calc(var(--rot, -6deg) - 10deg)) scale(2.4);
+  }
+  50% {
+    opacity: 1;
+    transform: rotate(var(--rot, -6deg)) scale(0.92);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cabinet,
+  .rise > .folder,
+  .pull,
+  .animate .field,
+  .deal,
+  .stampAnim {
+    animation: none;
+  }
+}

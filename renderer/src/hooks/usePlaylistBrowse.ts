@@ -4,6 +4,7 @@ import { decodeDefaults } from '../lib/itemHelpers';
 import type { AlbumTrack } from './useAlbumBrowse';
 import type { PlaylistResponse } from '../types/PlaylistResponse';
 import { STALE, GC_HOUR } from '../lib/queryDefaults';
+import { collectTrackPages, TRACK_PAGE_SIZE } from '../lib/pagedTracks';
 
 function cleanArtistId(id: string): string {
   return id.replace(/^srn:content:audio:artist:/, '').replace(/#.*$/, '');
@@ -51,9 +52,19 @@ export function playlistQueryOptions(
   return queryOptions({
     queryKey: playlistBrowseKeys.detail(playlistId),
     queryFn: async () => {
-      const r = await api.browse.playlist(playlistId!, { serviceId, accountId, defaults, muse2: true });
+      const params = { serviceId, accountId, defaults, muse2: true, count: TRACK_PAGE_SIZE };
+      const r = await api.browse.playlist(playlistId!, params);
       if (r.error) throw new Error(r.error);
-      return parsePlaylistTracks(r.data);
+      type Raw = NonNullable<PlaylistResponse['tracks']>['items'][number];
+      const tracksOf = (data: unknown) => (data as { tracks?: { items?: Raw[]; total?: number } } | null)?.tracks;
+      const first = tracksOf(r.data);
+      const items = await collectTrackPages<Raw>({ items: first?.items ?? [], total: first?.total }, async (offset) => {
+        const page = await api.browse.playlist(playlistId!, { ...params, offset });
+        if (page.error || !page.data) return null;
+        const t = tracksOf(page.data);
+        return { items: t?.items ?? [], total: t?.total };
+      });
+      return parsePlaylistTracks({ tracks: { items } });
     },
     staleTime: STALE.forever,
     gcTime: GC_HOUR,
