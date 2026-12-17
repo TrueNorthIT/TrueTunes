@@ -57,6 +57,61 @@
   --series-8: #e66767;
   --ramp-lo: #104281;
   --ramp-hi: #86b6ef;
+  /* Wrapped only (DESIGN.md "Wrapped exception"): the retro British office. Paper, Post-its and folders are not for the rest of the app. */
+  --wrapped-mustard: #d9a21b; /* mustard: tags, the departures-board digits, the progress ticket's torn fill */
+  --wrapped-tea: #3b2a1e; /* tea brown: body text on magnolia and paper (11:1 on magnolia) */
+  --wrapped-tea-2: #5a4636; /* lighter tea: secondary text and rules on magnolia (7:1) */
+  --wrapped-petrol: #0f5f66; /* institutional teal: sign plates and headers (white text 7:1) */
+  --wrapped-petrol-deep: #0b474d; /* the plate's edge and drop */
+  --wrapped-petrol-pale: #bff0ea; /* small labels on a teal plate */
+  --wrapped-magnolia: #f3ead3; /* office wall and ceiling tile */
+  --wrapped-magnolia-deep: #e6d9b8; /* tile seams, memo cards */
+  --wrapped-paper: #fbf7ea; /* till receipt, memo and badge stock */
+  --wrapped-paper-ink: #2b231c; /* print on paper (14:1) */
+  --wrapped-postit: #ffe86b; /* Post-it yellow */
+  --wrapped-postit-rose: #ffc9e2; /* the pink Post-it */
+  --wrapped-postit-mint: #c9f0d2; /* the green Post-it */
+  --wrapped-ink: #14101c; /* near-black violet ink: the vending-machine and banner dark */
+  --wrapped-led: #ffb000; /* vending-machine digits, lit */
+  --wrapped-led-ghost: #241200; /* vending-machine digits, unlit: barely above the glass, so a lit 1 never reads as an 8 */
+  --wrapped-led-back: #1a0c00; /* the display's glass */
+  --wrapped-steel: #a8b3b4; /* vending machine and clip metal */
+  --wrapped-steel-dark: #66787a; /* its edge */
+  --wrapped-board: #1a1613; /* split-flap board and flaps */
+  --wrapped-flap-text: #f6ecd2; /* flap characters on the board (14:1) */
+  --wrapped-stamp-ok: #0a7a36; /* the HR APPROVED stamp */
+  --wrapped-stamp-alert: #8a2b22; /* a struck-out word, a red tag (7:1 on paper) */
+  --wrapped-pin: #b3261e; /* drawing pin and red tag fill */
+  --wrapped-glass: #c8e6eb; /* laminate over a frame */
+  --wrapped-shadow: 59, 42, 30; /* triplet: warm shadow under paper (use as rgba(var(--wrapped-shadow), a)) */
+  --wrapped-lift: 0 10px 18px rgba(var(--wrapped-shadow), 0.3); /* paper resting on the wall */
+  --wrapped-lift-sm: 0 5px 8px rgba(var(--wrapped-shadow), 0.28); /* a Post-it */
+  --wrapped-plate-shadow:
+    0 4px 0 var(--wrapped-petrol-deep), 0 10px 18px rgba(var(--wrapped-shadow), 0.25); /* sign plate */
+  --wrapped-led-glow: 0 0 10px rgba(255, 176, 0, 0.7); /* lit vending digits */
+  --wrapped-mono: 'Courier New', Consolas, 'Liberation Mono', monospace; /* receipts, flaps, labels */
+  --wrapped-sign: 'Arial Narrow', 'Helvetica Neue', Arial, system-ui, sans-serif; /* sign-painter headlines */
+  /* The personal section is a personnel file (DESIGN.md "Wrapped exception"): a filing cabinet room, manila folders, record cards. */
+  --wrapped-file-cabinet: #3f4f47; /* the cabinet room's wall (light text 7:1) */
+  --wrapped-file-cabinet-deep: #33413a; /* its seams and the darker end of the room */
+  --wrapped-file-drawer: #637a6d; /* a drawer front */
+  --wrapped-file-brass: #cfc7ae; /* handle, label holder and secondary text on the cabinet (5.6:1) */
+  --wrapped-file-manila: #dcbf80; /* a manila folder */
+  --wrapped-file-manila-deep: #c8a65a; /* the folder's lower edge */
+  --wrapped-file-card: #f4efe1; /* record card: cream paper (ink 15:1) */
+  --wrapped-file-card-2: #e9e2cd; /* its shaded half and ruled lines */
+  --wrapped-file-ink: #1d1c1a; /* typewriter black: the data */
+  --wrapped-file-mute: #4a4640; /* form furniture: labels and codes (8:1 on card, 5.3:1 on manila) */
+  --wrapped-file-stamp: #9a1f1b; /* rubber-stamp red: the type stamp only (7:1 on card) */
+  --wrapped-file-lift: 8px 8px 0 rgba(0, 0, 0, 0.25); /* a sheet or folder resting on the desk */
+  --wrapped-file-lift-sm: 0 5px 0 rgba(0, 0, 0, 0.28); /* an index card */
+  --wrapped-file-serif: Georgia, 'Times New Roman', Times, serif; /* deadpan headings and big figures */
+  /* Wrapped text roles: the player sets these per section on its root; every card reads them. Defaults are the office. */
+  --wrapped-fg: var(--wrapped-tea); /* text on the wall */
+  --wrapped-fg-2: var(--wrapped-tea-2); /* secondary text on the wall */
+  --wrapped-row: rgba(255, 255, 255, 0.55); /* a list row or stat tile on the wall */
+  --wrapped-line: rgba(var(--wrapped-shadow), 0.35); /* hairlines on the wall */
+  --wrapped-accent: var(--wrapped-petrol); /* the section accent: office teal, personnel-file manila */
 
   /* Shadow vocabulary (DESIGN.md). Floating is --float-shadow in depth.css. */
   /* Art rest: tiles soft drop shadow, plus a 1px inner keyline drawn by each art box's ::after. */
@@ -134,6 +189,15 @@
   --nav-h: 64px; /* 12px top gap + 44px pill + 8px clearance */
   --player-h: 112px; /* 64px bar + 24px bottom margin + 24px clearance */
   --card-size: clamp(140px, 16vw, 320px);
+  --gutter: 28px; /* page gutter, left and right; 16px in the phone shell */
+  --tap: 44px; /* smallest touch target in the phone shell */
+  --dock-h: 0px; /* the phone shell's mini player and tab bar; nothing on the desktop */
+  /* The notch, the home indicator and a landscape phone's sides. Read these, never env() itself, so a test or a
+     story can set them on :root (Chromium has no insets to emulate). */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
 
   /* Motion: one pair for state changes that need a little room, one for hover and focus feedback. */
   --dur: 0.25s;
@@ -185,6 +249,48 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+/* The web app uses the dynamic viewport, so nothing hides behind a phone browser's bars, and turns off the
+   long-press callout: a long press opens the app's own menu (common/ContextMenu). */
+:root[data-platform='web'] body,
+:root[data-platform='web'] #root {
+  height: 100dvh;
+}
+:root[data-platform='web'] {
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The phone shell (components/phone/PhoneShell.tsx sets data-shell): a 16px gutter, no floating nav to clear at
+   the top, and the dock (mini player and tab bar) to clear at the bottom. Pages read the same three tokens as
+   on the desktop. --phone-top is the safe area plus the demo's strip (web/DemoBadge.module.css). */
+:root[data-shell='phone'] {
+  --gutter: 16px;
+  --dock-h: 110px; /* 6px gap + 52px mini player + 2px + 50px tab bar */
+  /* What sits under the tab labels: the home indicator is a thin bar about 8px up, so only the inset less 13px
+     needs clearing (21px on an iPhone 14); never under 10px where there is no inset. Tabs reach into it. */
+  --dock-pad: max(10px, calc(var(--safe-bottom) - 13px));
+  /* The system's soft edge under the status bar, in the installed iOS app only (see the @supports below). */
+  --safe-top-extra: 0px;
+  --status-h: calc(var(--safe-top) + var(--demo-inset, 0px)); /* the frosted strip, and nothing more */
+  --phone-top: calc(var(--status-h) + var(--safe-top-extra));
+  --nav-h: var(--phone-top);
+  --player-h: calc(var(--dock-h) + var(--dock-pad));
+}
+/* Installed to the home screen on iOS, the system softens content down to about 60px under a 47px status bar
+   and is sharp by 80px: Storyshelf (same design system) settled on the inset plus 24px, measured on an iPhone 14.
+   A fixed amount from one phone; Dynamic Island models will differ. Safari's own bars and other browsers: 0. */
+@media (display-mode: standalone) {
+  @supports (-webkit-touch-callout: none) {
+    :root[data-shell='phone'] {
+      --safe-top-extra: 24px;
+    }
+  }
+}
+/* Safari zooms the page when a field under 16px takes focus, so on the phone every field is at least that. */
+:root[data-shell='phone'] :is(input, textarea, select) {
+  font-size: max(16px, 1em);
 }
 
 /* ── Mini player window: strip all chrome, let the component paint itself ── */

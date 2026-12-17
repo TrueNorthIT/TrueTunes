@@ -31,6 +31,16 @@ export interface AttributionEvent {
 
 // ─── Sonos fetch types ────────────────────────────────────────────────────────
 
+/** A sound for loadAudioClip: `text` is spoken (TTS), otherwise `url` (https) is played. */
+export interface AudioClipRequest {
+  url?: string;
+  text?: string;
+  /** The Azure voice for `text`: `en-GB-…Neural`. Left out, the gateway uses its default (`en-GB-SoniaNeural`). */
+  voice?: string;
+  volume?: number;
+  playerIds?: string[];
+}
+
 export interface FetchRequest {
   operationId: string;
   pathParams?: Record<string, string>;

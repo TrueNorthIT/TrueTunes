@@ -3,8 +3,22 @@
 import { randomUUID } from 'crypto';
 import WebSocket from 'ws';
 import * as telemetry from './telemetry';
-import { config, state, log, broadcastToRenderers, saveConfig, BASE_URL, WS_URL, SPOOF_UA } from './state';
+import {
+  config,
+  state,
+  log,
+  broadcastToRenderers,
+  saveConfig,
+  sonosVia,
+  SONOS_GATEWAY_URL,
+  BASE_URL,
+  WS_URL,
+  SPOOF_UA,
+} from './state';
+import { entraIdToken } from './ipc/entra';
+import { gatewaySocketUrl, GATEWAY_WS_PROTOCOL } from './sonos-transport';
 import { discoverServiceCredentials } from './sonos-api';
+import { renewSession } from './sonos-session';
 
 // main.ts owns the taskbar thumbnail buttons; it passes this in so this module needn't import main.
 let updateThumbar: (isPlaying: boolean) => void = () => {};
@@ -194,17 +208,20 @@ function findTicket(obj: unknown, depth = 0): string | null {
   return null;
 }
 
-/** Fetch /api/mfe directly from the main process using the captured session cookie. */
-async function fetchMfeData(): Promise<unknown> {
-  if (!state.sessionToken) throw new Error('No session token');
+/** Fetch /api/mfe directly from the main process using the session cookie. */
+async function fetchMfeData(renewed = false): Promise<unknown> {
+  const sentToken = state.sessionToken;
+  if (!sentToken) throw new Error('No session token');
   const res = await fetch(`${BASE_URL}/api/mfe`, {
     headers: {
-      Cookie: `__Secure-next-auth.session-token=${state.sessionToken}`,
+      Cookie: `__Secure-next-auth.session-token=${sentToken}`,
       'User-Agent': SPOOF_UA,
       Accept: '*/*',
       Referer: `${BASE_URL}/en-us/web-app`,
     },
   });
+  // Sonos rejected the token: ask for a fresh one and try once more.
+  if (res.status === 401 && (await renewSession(sentToken, renewed))) return fetchMfeData(true);
   if (!res.ok) throw new Error(`MFE fetch ${res.status}`);
   return res.json();
 }
@@ -321,29 +338,44 @@ export async function connectWebSocket(): Promise<void> {
   // Guard against double-connect
   if (ws && ws.readyState <= WebSocket.OPEN) return;
 
-  // Fetch a fresh ticket from /api/mfe
-  let ticket: string | null;
-  try {
-    ticket = findTicket(await fetchMfeData());
-  } catch (err) {
-    console.error('[ws] Ticket fetch failed:', err instanceof Error ? err.message : err);
-    telemetry.exception(err, { phase: 'ws_ticket_fetch' });
-    scheduleReconnect();
-    return;
+  if (sonosVia() === 'gateway') {
+    // The gateway fetches the ticket and opens the Sonos socket itself; we only show the Entra ID token.
+    const bearer = await entraIdToken();
+    if (!bearer) {
+      console.error('[ws] No Entra token for the gateway');
+      telemetry.event('ws_ticket_missing', { sonosVia: 'gateway' });
+      scheduleReconnect();
+      return;
+    }
+    log('[ws] Connecting via gateway');
+    ws = new WebSocket(gatewaySocketUrl(SONOS_GATEWAY_URL), [GATEWAY_WS_PROTOCOL], {
+      headers: { Authorization: `Bearer ${bearer}` },
+    });
+  } else {
+    // Fetch a fresh ticket from /api/mfe
+    let ticket: string | null;
+    try {
+      ticket = findTicket(await fetchMfeData());
+    } catch (err) {
+      console.error('[ws] Ticket fetch failed:', err instanceof Error ? err.message : err);
+      telemetry.exception(err, { phase: 'ws_ticket_fetch' });
+      scheduleReconnect();
+      return;
+    }
+
+    if (!ticket) {
+      console.error('[ws] No ticket found in MFE response');
+      telemetry.event('ws_ticket_missing');
+      scheduleReconnect();
+      return;
+    }
+
+    log('[ws] Connecting, ticket:', ticket.slice(0, 8) + '…');
+
+    ws = new WebSocket(`${WS_URL}?ticket=${ticket}`, ['v1.api.smartspeaker.audio'], {
+      headers: { Origin: BASE_URL, 'User-Agent': SPOOF_UA },
+    });
   }
-
-  if (!ticket) {
-    console.error('[ws] No ticket found in MFE response');
-    telemetry.event('ws_ticket_missing');
-    scheduleReconnect();
-    return;
-  }
-
-  log('[ws] Connecting, ticket:', ticket.slice(0, 8) + '…');
-
-  ws = new WebSocket(`${WS_URL}?ticket=${ticket}`, ['v1.api.smartspeaker.audio'], {
-    headers: { Origin: BASE_URL, 'User-Agent': SPOOF_UA },
-  });
 
   ws.on('open', () => {
     log('[ws] Connected');

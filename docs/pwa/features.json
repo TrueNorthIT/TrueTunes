@@ -1,0 +1,490 @@
+{
+  "about": "Every capability of the True Tunes web app (PWA) and the plumbing under it. `passes` turns true only after the check in `how_verified` has run and passed; `evidence` is the command or screenshot that showed it. Derived from the SonosPreload contract (renderer/src/types/globals.d.ts, 97 methods, each named in exactly one `bridge` list below) and the routes in renderer/src/App.tsx. Never delete or loosen an entry to make the list look finished.",
+  "features": [
+    {
+      "id": "gw-static",
+      "area": "gateway",
+      "description": "The gateway serves the built web app's files: `/` and unknown extension-less paths give index.html (SPA fallback), files under the web root are served with their type, nothing outside the root can be read, and reserved prefixes (/sonos, /fn, /img, /tts, /healthz) never fall through to it.",
+      "how_verified": "server unit tests (gatewayStatic.test.ts, gatewayHttp.test.ts); then curl against production",
+      "passes": true,
+      "evidence": "`node scripts/web/checks.mjs https://truetunes.tnapps.co.uk --pwa`: 48 of 48 PASS on 12 Nov 2026, after the deploy of e51798b (#265, Publish run 43301237597): / , /demo and /auth/redirect serve the shell; missing files, dot-files and traversal are 404; /sonos/nope is 404. Unit: server gatewayWeb.test.ts, gatewayNode.test.ts."
+    },
+    {
+      "id": "gw-cache-headers",
+      "area": "gateway",
+      "description": "index.html, the service worker and the manifest are served `no-cache`; hashed files under /assets/ are `public, max-age=31536000, immutable`.",
+      "how_verified": "server unit tests; `curl -sI` of each on production",
+      "passes": true,
+      "evidence": "`node scripts/web/checks.mjs https://truetunes.tnapps.co.uk --pwa`: 48 of 48 PASS on 12 Nov 2026, after the deploy of e51798b (#265, Publish run 43301237597): the shell, the manifest and sw.js are `no-cache`; every /assets file the shell names is `public, max-age=31536000, immutable`."
+    },
+    {
+      "id": "gw-fn",
+      "area": "gateway",
+      "description": "`ANY /fn/<path>` is forwarded to https://truetunes-fn.azurewebsites.net/api/<path> for a caller with a valid Entra ID token. The caller's Authorization header goes through untouched and the gateway adds no credential. /fn/sonos-session is refused, so the Sonos session cannot be fetched through the gateway.",
+      "how_verified": "server unit tests (gatewayHttp.test.ts); curl on production shows 401 without a token",
+      "passes": true,
+      "evidence": "`cd server && npm test` (585 pass); `node scripts/web/checks.mjs https://truetunes.tnapps.co.uk`: 28 of 28 PASS on 12 Nov 2026 after the deploy of aa722d7 (Publish run 43287133370). Production: /fn/stats 401 with no token and with a made-up one; /fn/sonos-session 404 in four spellings."
+    },
+    {
+      "id": "gw-img",
+      "area": "gateway",
+      "description": "`GET /img?url=` fetches artwork from a named list of https hosts for a signed-in caller. Any other host, scheme, port or a redirect is refused; only image responses are passed back. It is not an open proxy.",
+      "how_verified": "server unit tests; curl on production shows a refusal for a host not on the list",
+      "passes": true,
+      "evidence": "`cd server && npm test` (585 pass); `node scripts/web/checks.mjs https://truetunes.tnapps.co.uk`: 28 of 28 PASS on 12 Nov 2026 after the deploy of aa722d7 (Publish run 43287133370). Production: three hosts off the list refused with 403; a listed host 401 without a token."
+    },
+    {
+      "id": "gw-relay-browser-auth",
+      "area": "gateway",
+      "description": "The WebSocket relay accepts a browser, which cannot set headers: the Entra ID token travels as a `bearer.<token>` WebSocket subprotocol value, never in the URL. The desktop's Authorization header path still works.",
+      "how_verified": "server unit tests (gatewayRelay.test.ts); a local run of the gateway accepts and refuses real `ws` clients; production refuses an unauthenticated upgrade",
+      "passes": true,
+      "evidence": "`cd server && npm test` (585 pass); `node scripts/web/checks.mjs https://truetunes.tnapps.co.uk`: 28 of 28 PASS on 12 Nov 2026 after the deploy of aa722d7 (Publish run 43287133370). Unit: gatewayRelay.test.ts (bearer subprotocol), gatewayNode.test.ts (a real ws server selects only the Sonos subprotocol). Local run of the built gateway and production both refuse a made-up token as a subprotocol and as a header with 401."
+    },
+    {
+      "id": "gw-auth-refused",
+      "area": "gateway",
+      "description": "Nothing under /sonos/api/auth is forwarded, and unauthenticated calls to /sonos, /fn and the relay are refused, on production.",
+      "how_verified": "curl and a `ws` client against https://truetunes.tnapps.co.uk",
+      "passes": true,
+      "evidence": "`cd server && npm test` (585 pass); `node scripts/web/checks.mjs https://truetunes.tnapps.co.uk`: 28 of 28 PASS on 12 Nov 2026 after the deploy of aa722d7 (Publish run 43287133370). Production: /sonos/api/..., /sonos/api/auth/session, /fn/... and the relay all refuse a caller with no token (401, the gateway's own \"sign-in required\")."
+    },
+    {
+      "id": "gw-pubsub-relay",
+      "area": "gateway",
+      "description": "Live 'who queued this' events reach the browser through the gateway (a relay to the Web PubSub socket), so the browser stays on one origin.",
+      "how_verified": "server unit tests; mock-driven bridge test",
+      "passes": true,
+      "evidence": "`cd server && npm test`: 633 pass (gatewayPubsub.test.ts, and real-ws tests of path-aware subprotocol selection and the 1 MiB frame cap in gatewayNode.test.ts). Web unit tests: 376 pass (attributionSocket.test.ts: 47 at first, more after review). An independent review compared the Sonos relay before and after statement by statement (unchanged) and found a reconnect-storm bug, fixed with tests. `node scripts/web/checks.mjs https://truetunes.tnapps.co.uk --pwa`: 52 of 52 PASS on 12 Nov 2026 after the deploy of a186d49 (#268, Publish run 43323677195): /pubsub/ws refuses an unsigned upgrade and a made-up token with 401, /pubsub/nope is 404. Not yet exercised with a real signed-in session: if it fails the web app falls back to refreshing the map on queue changes."
+    },
+    {
+      "id": "web-build",
+      "area": "scaffold",
+      "description": "A web build of the renderer (`npm run build:web`) from the same components, with its own entry and index.html; the pipeline builds it and ships it inside the gateway zip. The Electron build is unchanged.",
+      "how_verified": "`npm run build:web` and `npm run build` both succeed; the deploy job's log; production serves the app shell",
+      "passes": true,
+      "evidence": "`npm run build:web` and `npm run build` both succeed locally and in `validate` on #265 (typecheck, lint, format, both builds, 2,142 renderer tests, the journeys and pwa.mjs in Chromium). The deploy job shipped the validate artifact; production serves the shell (12 Nov 2026, after the deploy of e51798b (#265, Publish run 43301237597))."
+    },
+    {
+      "id": "web-bridge-contract",
+      "area": "scaffold",
+      "description": "A browser implementation of `window.sonos` that satisfies the whole SonosPreload type, chosen at start-up when there is no Electron preload.",
+      "how_verified": "`npm run typecheck` (fails if a method is missing); unit tests of the bridge",
+      "passes": true,
+      "evidence": "`npm run typecheck` passes (WebBridge extends SonosPreload). `npx vitest run --config renderer/vitest.config.ts --project unit renderer/src/web`: 308 pass (13 files)."
+    },
+    {
+      "id": "web-electron-only-hidden",
+      "area": "scaffold",
+      "description": "Window controls, the mini player window, the debug windows and taskbar/media-key integration are hidden or no-ops on the web.",
+      "bridge": [
+        "minimizeWindow",
+        "maximizeWindow",
+        "closeWindow",
+        "isWindowMaximized",
+        "onWindowMaximized",
+        "openWsMonitor",
+        "openHttpMonitor",
+        "openDevTools",
+        "openMiniPlayer",
+        "closeMiniPlayer",
+        "updateNowPlayingSmtc",
+        "getQueueDockedWidth",
+        "setQueueDockedWidth"
+      ],
+      "how_verified": "unit test of the web bridge's no-ops; screenshot of the web shell with no window controls",
+      "passes": true,
+      "evidence": "`npx vitest run --config renderer/vitest.config.ts --project unit renderer/src/web`: 308 pass (13 files) (app.test.ts: the no-ops). Screenshot of /demo at 1280x800 on 12 Nov: no window buttons, no mini-player button; reproduce with `node scripts/web/journey.mjs --local --width 1280 --height 800 --shots <dir>`. Media-key integration is off on the web (useMediaSession)."
+    },
+    {
+      "id": "web-demo-route",
+      "area": "scaffold",
+      "description": "/demo runs the whole app against the bundled mock backend: lazy-loaded, no sign-in, labelled as a demo, with playback, volume and queue changes simulated in memory. It never calls /sonos, /fn or the relay.",
+      "how_verified": "Playwright journey test against the local gateway and against production, asserting no request leaves for /sonos, /fn or the relay",
+      "passes": true,
+      "evidence": "`node scripts/web/journey.mjs https://truetunes.tnapps.co.uk` at 390x844 and 1280x800: all steps PASS on 12 Nov 2026, after the deploy of e51798b (#265, Publish run 43301237597), including \"the demo made no request to /sonos, /fn, /img, the relay or another host\". Same against the local gateway in `validate` on #265 (typecheck, lint, format, both builds, 2,142 renderer tests, the journeys and pwa.mjs in Chromium). Journeys beyond pause/resume are added with the phone shell."
+    },
+    {
+      "id": "web-sign-in",
+      "area": "auth",
+      "description": "Sign-in with @azure/msal-browser, redirect flow, cache in localStorage, on the existing app registration and one of its registered redirect addresses. Sign out and switch account work.",
+      "bridge": ["getEntraUser", "entraSignOut", "entraReLogin", "onEntraReady"],
+      "how_verified": "unit tests with a fake MSAL client; Playwright reaches the Microsoft sign-in page with the right client id and redirect_uri. A real sign-in needs the owner.",
+      "passes": true,
+      "evidence": "`npx vitest run --config renderer/vitest.config.ts --project unit renderer/src/web`: 308 pass (13 files) (auth.test.ts, fake MSAL). Playwright on production: the Sign in button lands on login.microsoftonline.com with redirect_uri=https://truetunes.tnapps.co.uk/auth/redirect and no error. The owner signed in for real on production on 12 Nov 2026 and reported that it works."
+    },
+    {
+      "id": "web-auth-state",
+      "area": "auth",
+      "description": "The app's ready, expired and failed states on the web: ready once signed in and the relay is up, failed (with Retry) when the gateway refuses the token.",
+      "bridge": ["onAuthReady", "onAuthExpired", "onAuthFailed", "retrySonosAuth"],
+      "how_verified": "unit tests of the bridge",
+      "passes": true,
+      "evidence": "`npx vitest run --config renderer/vitest.config.ts --project unit renderer/src/web`: 308 pass (13 files) (session.test.ts \"start and the auth state\", sonosHttp.test.ts \"401\", review.test.ts)."
+    },
+    {
+      "id": "web-display-name",
+      "area": "auth",
+      "description": "The display name: looked up from the profile for this Entra account, claimed, kept in localStorage, and changeable.",
+      "bridge": ["getDisplayName", "setDisplayName", "renameUser"],
+      "how_verified": "unit tests of the bridge's request mapping",
+      "passes": true,
+      "evidence": "`npx vitest run --config renderer/vitest.config.ts --project unit renderer/src/web`: 308 pass (13 files) (session.test.ts \"identity\", functions.test.ts \"renameUser\", review.test.ts: one name per account). The owner signed in on production on 12 Nov 2026 in a desktop-width browser and sent a screenshot: now playing with its \"Queued by\" chip, the 22-track queue with times and queuer avatars, live lyrics, Picks, the Queuedle card, his profile and the Poll button all loaded."
+    },
+    {
+      "id": "web-fn-reads",
+      "area": "functions",
+      "description": "Our Functions' read calls go through /fn with the caller's token: users, profiles, stats, recently played, the DJ set, music stats, the daily game and its boards, playlists, polls.",
+      "bridge": [
+        "fetchUsers",
+        "fetchUserProfile",
+        "fetchStats",
+        "fetchRecentlyPlayed",
+        "fetchDjSet",
+        "fetchMusicStats",
+        "fetchDailyGame",
+        "fetchGameLeaderboard",
+        "fetchGameDates",
+        "fetchMyScore",
+        "fetchGameStats",
+        "fetchPlaylists",
+        "fetchPlaylist",
+        "fetchPolls",
+        "pollAdminList"
+      ],
+      "how_verified": "unit tests asserting each call's method, path and query against the desktop's (src/ipc/functions.ts)",
+      "passes": true,
+      "evidence": "`npx vitest run --config renderer/vitest.config.ts --project unit renderer/src/web`: 308 pass (13 files) (functions.test.ts: a 38-row request table against src/ipc/functions.ts). An independent review compared every call with the desktop. The owner signed in on production on 12 Nov 2026 in a desktop-width browser and sent a screenshot: now playing with its \"Queued by\" chip, the 22-track queue with times and queuer avatars, live lyrics, Picks, the Queuedle card, his profile and the Poll button all loaded."
+    },
+    {
+      "id": "web-fn-writes",
+      "area": "functions",
+      "description": "Our Functions' write calls through /fn: playlists (create, update, delete, tracks, join, image), favourites, profile image, Queuedle score, poll answer and admin, feedback, track metadata.",
+      "bridge": [
+        "ensureFavourites",
+        "createPlaylist",
+        "updatePlaylist",
+        "deletePlaylist",
+        "addTrackToPlaylist",
+        "removeTrackFromPlaylist",
+        "reorderPlaylistTracks",
+        "joinPlaylist",
+        "uploadPlaylistImage",
+        "uploadProfileImage",
+        "submitGameScore",
+        "answerPoll",
+        "pollAdminCreate",
+        "pollAdminUpdate",
+        "pollAdminDelete",
+        "pollAdminReorder",
+        "submitFeedback",
+        "reportTrackMeta"
+      ],
+      "how_verified": "unit tests asserting method, path and body against a fake fetch. Never run against production.",
+      "passes": true,
+      "evidence": "`npx vitest run --config renderer/vitest.config.ts --project unit renderer/src/web`: 308 pass (13 files) (functions.test.ts). Never run against production."
+    },
+    {
+      "id": "web-attribution",
+      "area": "functions",
+      "description": "Who queued what: the map is loaded from /fn/attribution and refreshed when the queue changes; queueing publishes the event (/fn/log-event) and shows the badge at once.",
+      "bridge": ["publishQueued", "refreshAttribution", "onAttributionMap", "onAttributionEvent"],
+      "how_verified": "unit tests of the bridge; demo journey shows queued-by badges",
+      "passes": true,
+      "evidence": "`npx vitest run --config renderer/vitest.config.ts --project unit renderer/src/web`: 308 pass (13 files) (session.test.ts \"attribution\"). Badges in the demo: the queue shows who queued each track (journey screenshots). The owner signed in on production on 12 Nov 2026 in a desktop-width browser and sent a screenshot: now playing with its \"Queued by\" chip, the 22-track queue with times and queuer avatars, live lyrics, Picks, the Queuedle card, his profile and the Poll button all loaded. Live events through the gateway relay shipped in #268 (see gw-pubsub-relay)."
+    },
+    {
+      "id": "web-office-presence",
+      "area": "functions",
+      "description": "Office presence from Microsoft Graph for the Discover room. Falls back to 'none' (the room is inferred from recent queueing) when there is no consent.",
+      "bridge": ["fetchOfficePresence"],
+      "how_verified": "unit test of the fallback and of the Graph mapping",
+      "passes": true,
+      "evidence": "`npx vitest run --config renderer/vitest.config.ts --project unit renderer/src/web`: 308 pass (13 files) (presence.test.ts: the desktop's resolveRoster tests ported, batching, the no-consent fallback)."
+    },
+    {
+      "id": "web-dj-autoplay",
+      "area": "functions",
+      "description": "The DJ (autoplay) works on the web as on the desktop: the upcoming picks, the on/off switch, and the coordinator's filler position, so people's picks go in front of the DJ's. The web client takes part in the 30-second enqueue lease like any other client.",
+      "bridge": ["djAutoplay"],
+      "how_verified": "unit test: the web bridge sends the same request as the desktop (src/ipc/functions.ts)",
+      "passes": true,
+      "evidence": "`npx vitest run --config renderer/vitest.config.ts --project unit renderer/src/web`: 308 pass (13 files) (functions.test.ts: djAutoplay and fetchDjSet send the desktop's requests)."
+    },
+    {
+      "id": "web-sonos-http",
+      "area": "sonos",
+      "description": "Sonos reads through /sonos/api: every operationId the renderer uses maps to the same method and path as the desktop, with household, service, group and queue ids filled in, GETs retried on 5xx, and the default music service discovered and self-healed.",
+      "bridge": ["fetch", "setQueueId"],
+      "how_verified": "unit tests: URL building per operation, retry, discovery; a test that the operation table matches src/sonos-api.ts",
+      "passes": true,
+      "evidence": "`npx vitest run --config renderer/vitest.config.ts --project unit renderer/src/web`: 308 pass (13 files) (sonosHttp.test.ts: the operation table diffed against src/sonos-api.ts, URL building, headers, retries, 401, discovery, self-heal). The owner signed in on production on 12 Nov 2026 in a desktop-width browser and sent a screenshot: now playing with its \"Queued by\" chip, the 22-track queue with times and queuer avatars, live lyrics, Picks, the Queuedle card, his profile and the Poll button all loaded."
+    },
+    {
+      "id": "web-sonos-relay",
+      "area": "sonos",
+      "description": "Live state over the relay: connect with the token subprotocol, bootstrap (household, devices, subscriptions), groups, playback and volume pushes for the active group only, reconnect with backoff, resync.",
+      "bridge": ["onWsMessage", "onWsReady", "onWsGroups", "getActiveGroup", "setGroup", "refreshPlayback", "resync"],
+      "how_verified": "unit tests against a fake WebSocket that plays Sonos's side",
+      "passes": true,
+      "evidence": "`npx vitest run --config renderer/vitest.config.ts --project unit renderer/src/web`: 308 pass (13 files) (sonosSocket.test.ts against a fake WebSocket: bootstrap order, group restore, active-group filtering, sticky replay, backoff, refused-token refresh, stop). The owner signed in on production on 12 Nov 2026 in a desktop-width browser and sent a screenshot: now playing with its \"Queued by\" chip, the 22-track queue with times and queuer avatars, live lyrics, Picks, the Queuedle card, his profile and the Poll button all loaded."
+    },
+    {
+      "id": "web-sonos-commands",
+      "area": "sonos",
+      "description": "Playback and volume commands over the relay, with the same frames as the desktop.",
+      "bridge": [
+        "play",
+        "pause",
+        "skipNext",
+        "skipPrev",
+        "skipToTrack",
+        "seek",
+        "setGroupVolume",
+        "setPlayModes",
+        "loadContent",
+        "playAudioClip"
+      ],
+      "how_verified": "unit tests asserting each frame against a fake WebSocket; controls exercised in the demo journey. Never sent to the real system.",
+      "passes": true,
+      "evidence": "Unit: sonosSocket.test.ts \"commands\" asserts every frame against a fake WebSocket, compared with src/ipc/sonos.ts by an independent review. Demo journey exercises play, pause and volume by touch (`node scripts/web/journey.mjs --local` at 390x844 with touch (Chromium), 13 of 13 steps PASS on 13 Nov 2026). Never sent to the real system."
+    },
+    {
+      "id": "web-queue-edits",
+      "area": "sonos",
+      "description": "Queue edits: reorder (the same batch algorithm as the desktop), remove, clear.",
+      "bridge": ["reorderQueue", "removeFromQueue", "clearQueue"],
+      "how_verified": "unit tests written first for the batch algorithm and the requests it sends; demo journey reorders and removes",
+      "passes": true,
+      "evidence": "Unit: reorder.test.ts (written first: single moves, runs, non-contiguous selections, 500 seeded random selections). Demo journey moves and removes queue rows by touch (`node scripts/web/journey.mjs --local` at 390x844 with touch (Chromium), 13 of 13 steps PASS on 13 Nov 2026)."
+    },
+    {
+      "id": "web-images",
+      "area": "sonos",
+      "description": "Artwork: hosts that allow it are fetched directly; the rest go through /img (or /sonos/api for Sonos-hosted art).",
+      "bridge": ["fetchImage"],
+      "how_verified": "unit tests of the routing",
+      "passes": true,
+      "evidence": "`npx vitest run --config renderer/vitest.config.ts --project unit renderer/src/web`: 308 pass (13 files) (app.test.ts \"fetchImage\": play.sonos.com through /sonos, everything else through /img). The owner signed in on production on 12 Nov 2026 in a desktop-width browser and sent a screenshot: now playing with its \"Queued by\" chip, the 22-track queue with times and queuer avatars, live lyrics, Picks, the Queuedle card, his profile and the Poll button all loaded."
+    },
+    {
+      "id": "web-genius-off",
+      "area": "sonos",
+      "description": "Genius is left out of the web app for this release: every Genius call answers 'no result'.",
+      "bridge": ["geniusDescription", "geniusArtist", "geniusAlbumYear", "geniusArtistAlbums", "geniusAlbumAbout"],
+      "how_verified": "unit test; artist and album pages render without the Genius sections",
+      "passes": false,
+      "evidence": ""
+    },
+    {
+      "id": "web-app-misc",
+      "area": "scaffold",
+      "description": "Version, 'new version' changelog prompt, external links (a new tab) and telemetry (a no-op on the web for this release).",
+      "bridge": ["getVersion", "isNewVersion", "openExternal", "trackEvent"],
+      "how_verified": "unit tests of the bridge",
+      "passes": true,
+      "evidence": "`npx vitest run --config renderer/vitest.config.ts --project unit renderer/src/web`: 308 pass (13 files) (app.test.ts)."
+    },
+    {
+      "id": "phone-shell",
+      "area": "phone",
+      "description": "A phone shell replaces skinny mode on the web: thumb-reach navigation, now playing one tap away, the queue as a full view, search and browse as first-class pages. Safe-area insets, dynamic viewport units, reduced motion honoured.",
+      "how_verified": "story at 390x844 and 1280x800 (page story and app-shell story), screenshots reviewed; story tests (axe) pass",
+      "passes": true,
+      "evidence": "Follow-ups from the owner's iPhone 14 feedback are in: shorter dock, calmer Now playing with a seek thumb, 24px extra top offset in the installed iOS app, swipe down to dismiss Now playing and the bottom sheet, row more-button hidden at desktop width, InfoTip by tap, Back strip. Merged tree (13 Nov 2026): journey at 390x844 with touch passes 15 of 15 steps three runs in a row in Chromium, once with iPhone 14 safe areas (the run asserts the dock moved by 34px), and 15 of 15 in WebKit with the iPhone 14 descriptor at 844 and 664 high (with --no-ambient-filter); 1280x800 passes; npm run test:run 194 files, 2,291 tests pass. Not verified on a real iPhone: swipe feel, the top offset, blur."
+    },
+    {
+      "id": "phone-now-playing",
+      "area": "phone",
+      "description": "Now playing on a phone: art, title, artist, who queued it, play/pause, skip, seek, volume, lyrics.",
+      "how_verified": "demo journey at 390px: pause and resume, change volume; screenshot",
+      "passes": true,
+      "evidence": "`node scripts/web/journey.mjs --local` at 390x844 with touch (Chromium), 13 of 13 steps PASS on 13 Nov 2026 (\"pause and resume\", \"change the volume\"). Screenshot reviewed by eye on 13 Nov (`--shots`). Art, title, artist, queued-by chip, seek bar, transport, shuffle, repeat, volume, heart, Lyrics and Queue buttons."
+    },
+    {
+      "id": "phone-queue",
+      "area": "phone",
+      "description": "The queue as a full view on a phone, with who queued each track, and touch ways to play next, reorder (no drag needed) and remove.",
+      "how_verified": "demo journey at 390px: reorder and remove; screenshot",
+      "passes": true,
+      "evidence": "`node scripts/web/journey.mjs --local` at 390x844 with touch (Chromium), 13 of 13 steps PASS on 13 Nov 2026 (\"queue a track ... with Wren Calloway's name on it\", \"move a queue row from its menu\", \"remove a row\"). Screenshot reviewed by eye on 13 Nov (`--shots`). Row menu: Play now, Play next, Move up, Move down, Remove from queue."
+    },
+    {
+      "id": "phone-touch-menus",
+      "area": "phone",
+      "description": "Every right-click action has a touch equivalent (long-press or a menu button). Tap targets are at least 44px; no text under 13px.",
+      "how_verified": "story test measuring target sizes; demo journey queues a track from a touch menu",
+      "passes": true,
+      "evidence": "`node scripts/web/journey.mjs --local` at 390x844 with touch (Chromium), 13 of 13 steps PASS on 13 Nov 2026 (\"a long press opens the same menu\", and \"every page: nothing scrolls sideways, every target is 44px, no text under 13px\"). The bottom sheet opened from the row's more button was screenshotted and reviewed. Chromium only so far."
+    },
+    {
+      "id": "page-home",
+      "area": "pages",
+      "description": "Home (/) usable at 390px with touch only.",
+      "how_verified": "page story screenshot at 390x844 reviewed; no horizontal overflow (asserted in the journey test)",
+      "passes": true,
+      "evidence": "`node scripts/web/journey.mjs --local` at 390x844 with touch (Chromium), 13 of 13 steps PASS on 13 Nov 2026 (overflow, target and text-size check on every page). Screenshot reviewed by eye on 13 Nov (`--shots`). Known defect: the tab bar's transparency (see phone-shell)."
+    },
+    {
+      "id": "page-search",
+      "area": "pages",
+      "description": "Search (/search) usable at 390px: type, see results, open one, queue a track.",
+      "how_verified": "demo journey; screenshot at 390x844",
+      "passes": true,
+      "evidence": "`node scripts/web/journey.mjs --local` at 390x844 with touch (Chromium), 13 of 13 steps PASS on 13 Nov 2026 (\"search the catalogue and see results\"). Screenshot reviewed by eye on 13 Nov (`--shots`)."
+    },
+    {
+      "id": "page-discover",
+      "area": "pages",
+      "description": "Discover (/discover) usable at 390px.",
+      "how_verified": "page story screenshot at 390x844; overflow assertion",
+      "passes": true,
+      "evidence": "Looked at by eye at 390x844 (brief D): nothing to fix. Merged tree (13 Nov 2026): journey at 390x844 with touch passes 15 of 15 steps three runs in a row in Chromium, once with iPhone 14 safe areas (the run asserts the dock moved by 34px), and 15 of 15 in WebKit with the iPhone 14 descriptor at 844 and 664 high (with --no-ambient-filter); 1280x800 passes; npm run test:run 194 files, 2,291 tests pass."
+    },
+    {
+      "id": "page-album",
+      "area": "pages",
+      "description": "Album (/album/:id) usable at 390px: track list, queue a track, queue all.",
+      "how_verified": "demo journey opens an album and queues a track; screenshot",
+      "passes": true,
+      "evidence": "`node scripts/web/journey.mjs --local` at 390x844 with touch (Chromium), 13 of 13 steps PASS on 13 Nov 2026 (\"open an album from the results\", \"queue a track from it\"). Screenshot reviewed by eye on 13 Nov (`--shots`)."
+    },
+    {
+      "id": "page-artist",
+      "area": "pages",
+      "description": "Artist (/artist/:id) usable at 390px.",
+      "how_verified": "page story screenshot at 390x844; overflow assertion",
+      "passes": true,
+      "evidence": "Looked at by eye in Chromium and WebKit (brief E): Top songs titles no longer truncated (duration column dropped on the phone). Merged tree (13 Nov 2026): journey at 390x844 with touch passes 15 of 15 steps three runs in a row in Chromium, once with iPhone 14 safe areas (the run asserts the dock moved by 34px), and 15 of 15 in WebKit with the iPhone 14 descriptor at 844 and 664 high (with --no-ambient-filter); 1280x800 passes; npm run test:run 194 files, 2,291 tests pass."
+    },
+    {
+      "id": "page-container",
+      "area": "pages",
+      "description": "Container (/container/:id) usable at 390px.",
+      "how_verified": "page story screenshot at 390x844; overflow assertion",
+      "passes": true,
+      "evidence": "Looked at by eye in Chromium and WebKit (brief E): nothing to fix. Merged tree (13 Nov 2026): journey at 390x844 with touch passes 15 of 15 steps three runs in a row in Chromium, once with iPhone 14 safe areas (the run asserts the dock moved by 34px), and 15 of 15 in WebKit with the iPhone 14 descriptor at 844 and 664 high (with --no-ambient-filter); 1280x800 passes; npm run test:run 194 files, 2,291 tests pass."
+    },
+    {
+      "id": "page-leaderboard",
+      "area": "pages",
+      "description": "Leaderboard (/leaderboard) and music stats (/leaderboard/stats) usable at 390px.",
+      "how_verified": "demo journey opens the leaderboard; screenshots of both",
+      "passes": true,
+      "evidence": "Looked at by eye at 390x844 (brief D): nothing to fix. Merged tree (13 Nov 2026): journey at 390x844 with touch passes 15 of 15 steps three runs in a row in Chromium, once with iPhone 14 safe areas (the run asserts the dock moved by 34px), and 15 of 15 in WebKit with the iPhone 14 descriptor at 844 and 664 high (with --no-ambient-filter); 1280x800 passes; npm run test:run 194 files, 2,291 tests pass."
+    },
+    {
+      "id": "page-queuedle",
+      "area": "pages",
+      "description": "Queuedle (/queuedle) and its stats (/queuedle/stats) usable at 390px.",
+      "how_verified": "page story screenshots at 390x844; a round played in the demo (mock only)",
+      "passes": true,
+      "evidence": "Every Queuedle screen looked at by eye at 390x844 and 390x664 and in WebKit (brief F); five defects fixed (unreachable last bonus row, 26px bonus choices, sticky Submit and Next, leaderboard over the answers, hidden count at 664). Stats pages fit the gutter (brief D). Merged tree (13 Nov 2026): journey at 390x844 with touch passes 15 of 15 steps three runs in a row in Chromium, once with iPhone 14 safe areas (the run asserts the dock moved by 34px), and 15 of 15 in WebKit with the iPhone 14 descriptor at 844 and 664 high (with --no-ambient-filter); 1280x800 passes; npm run test:run 194 files, 2,291 tests pass."
+    },
+    {
+      "id": "page-lyrics",
+      "area": "pages",
+      "description": "Lyrics (/lyrics) usable at 390px.",
+      "how_verified": "page story screenshot at 390x844; overflow assertion",
+      "passes": false,
+      "evidence": "Synced lyrics looked at by eye in Chromium and WebKit (brief E); the plain and none-found cases could not be produced in the demo and have not been seen, and no highlighted current line was observed on the page. Merged tree (13 Nov 2026): journey at 390x844 with touch passes 15 of 15 steps three runs in a row in Chromium, once with iPhone 14 safe areas (the run asserts the dock moved by 34px), and 15 of 15 in WebKit with the iPhone 14 descriptor at 844 and 664 high (with --no-ambient-filter); 1280x800 passes; npm run test:run 194 files, 2,291 tests pass."
+    },
+    {
+      "id": "page-profile",
+      "area": "pages",
+      "description": "Profile (/profile/:userName) usable at 390px.",
+      "how_verified": "page story screenshot at 390x844; overflow assertion",
+      "passes": true,
+      "evidence": "Looked at by eye in Chromium and WebKit with the Back strip (briefs A and E). Merged tree (13 Nov 2026): journey at 390x844 with touch passes 15 of 15 steps three runs in a row in Chromium, once with iPhone 14 safe areas (the run asserts the dock moved by 34px), and 15 of 15 in WebKit with the iPhone 14 descriptor at 844 and 664 high (with --no-ambient-filter); 1280x800 passes; npm run test:run 194 files, 2,291 tests pass."
+    },
+    {
+      "id": "page-playlist",
+      "area": "pages",
+      "description": "Playlist (/playlist/:id) usable at 390px.",
+      "how_verified": "page story screenshot at 390x844; overflow assertion",
+      "passes": true,
+      "evidence": "Full-bleed hero and the stranded \"with\" fixed (brief E); looked at by eye in Chromium and WebKit with safe areas. Collaborators still take one line each. Merged tree (13 Nov 2026): journey at 390x844 with touch passes 15 of 15 steps three runs in a row in Chromium, once with iPhone 14 safe areas (the run asserts the dock moved by 34px), and 15 of 15 in WebKit with the iPhone 14 descriptor at 844 and 664 high (with --no-ambient-filter); 1280x800 passes; npm run test:run 194 files, 2,291 tests pass."
+    },
+    {
+      "id": "dialogs-phone",
+      "area": "pages",
+      "description": "Feedback, polls, the changelog and the add-to-playlist dialogs are usable at 390px.",
+      "how_verified": "story screenshots at 390x844",
+      "passes": true,
+      "evidence": "Feedback, poll answer, poll admin and New playlist looked at by eye at 390x844, 664 and 420 high and in WebKit (brief F): all fit, fields are 16px and 44px, no text field is focused on open on the phone (unit test). Public checkbox row is a 44px target. Not verified: the real keyboard on an iPhone. Merged tree (13 Nov 2026): journey at 390x844 with touch passes 15 of 15 steps three runs in a row in Chromium, once with iPhone 14 safe areas (the run asserts the dock moved by 34px), and 15 of 15 in WebKit with the iPhone 14 descriptor at 844 and 664 high (with --no-ambient-filter); 1280x800 passes; npm run test:run 194 files, 2,291 tests pass."
+    },
+    {
+      "id": "desktop-browser-layout",
+      "area": "pages",
+      "description": "On a desktop browser (1280x800) the web app shows the full layout, without Electron's window controls.",
+      "how_verified": "screenshot of the demo route at 1280x800",
+      "passes": true,
+      "evidence": "Screenshot of /demo at 1280x800 (reproduce: `node scripts/web/journey.mjs --local --width 1280 --height 800 --shots <dir>`): the full layout with no window buttons and no mini-player button. The owner signed in on production on 12 Nov 2026 in a desktop-width browser and sent a screenshot: now playing with its \"Queued by\" chip, the 22-track queue with times and queuer avatars, live lyrics, Picks, the Queuedle card, his profile and the Poll button all loaded. He reported that desktop size looks good in the browser."
+    },
+    {
+      "id": "pwa-manifest",
+      "area": "installability",
+      "description": "A valid web app manifest: name, icons (192, 512, maskable), start_url, scope, standalone display, theme and background colours; iOS home-screen tags.",
+      "how_verified": "Playwright reads the manifest from the served app and checks the fields and that every icon loads; Chromium reports the page installable",
+      "passes": true,
+      "evidence": "`node scripts/web/checks.mjs https://truetunes.tnapps.co.uk --pwa`: 48 of 48 PASS on 12 Nov 2026, after the deploy of e51798b (#265, Publish run 43301237597) (name, standalone, start_url and scope /, 192 and 512 icons and a maskable one, every icon loads). Chromium on production: 0 manifest errors, 0 installability errors."
+    },
+    {
+      "id": "pwa-service-worker",
+      "area": "installability",
+      "description": "A service worker that caches the app shell and hashed assets and never caches /sonos, /fn, /img, /tts, the relay, sign-in responses or any request carrying Authorization.",
+      "how_verified": "unit tests of the worker's routing decision; Playwright checks registration and the cache contents after a session",
+      "passes": true,
+      "evidence": "`npx vitest run --config renderer/vitest.config.ts --project unit renderer/src/web`: 308 pass (13 files) (sw.test.ts: 13 kinds of request left to the network with nothing stored). `node scripts/web/pwa.mjs` in `validate` on #265 (typecheck, lint, format, both builds, 2,142 renderer tests, the journeys and pwa.mjs in Chromium). Production after a visit: the worker controls the page and the cache holds nothing outside the shell, manifest, icons and /assets."
+    },
+    {
+      "id": "pwa-update-flow",
+      "area": "installability",
+      "description": "A new version found while the app is launching (first seconds, nothing tapped, no other window open) takes over at once, so opening the app gets the latest. Found later, it waits: the app's existing Update button appears and activating it reloads onto the new version. Nothing activates under someone who is using the app.",
+      "bridge": ["onUpdateDownloaded", "installUpdate"],
+      "how_verified": "unit test of the bridge's update events; Playwright with two builds served in turn",
+      "passes": true,
+      "evidence": "`node scripts/web/pwa.mjs` 9 of 9 in the pipeline (`validate` on #267 and #268) and locally four times in a row: a version found at launch takes over by itself with no button; one found after a key press waits and shows Update; Update activates it in a window that began with no worker and a second window follows. Deployed: production /sw.js (version 1.0.99) contains `activate-if-alone`."
+    },
+    {
+      "id": "pwa-offline",
+      "area": "installability",
+      "description": "Offline, the installed app opens to a clear offline screen instead of the browser's error page.",
+      "how_verified": "Playwright with the network offline",
+      "passes": true,
+      "evidence": "`node scripts/web/pwa.mjs` (locally and in `validate` on #265 (typecheck, lint, format, both builds, 2,142 renderer tests, the journeys and pwa.mjs in Chromium)): offline, / shows the offline screen with Try again, and /demo opens from the cache. After #267: the offline screen no longer reloads while the page is leaving (20 of 20 runs of the failing sequence pass)."
+    },
+    {
+      "id": "one-origin",
+      "area": "whole",
+      "description": "The browser only calls truetunes.tnapps.co.uk plus the third-party hosts that allow it (art CDNs, lrclib.net, our blob storage, Microsoft Graph and sign-in). The page's Content-Security-Policy enforces it.",
+      "how_verified": "CSP test; Playwright records every request host in the demo journey",
+      "passes": true,
+      "evidence": "`npx vitest run --config renderer/vitest.config.ts --project unit renderer/src/web`: 308 pass (13 files) (csp.test.ts pins connect-src). Production: before sign-in the page calls only truetunes.tnapps.co.uk; the demo journey fails on any other host and passes."
+    },
+    {
+      "id": "session-stays-server-side",
+      "area": "whole",
+      "description": "The Sonos session never reaches the browser: the gateway strips Set-Cookie, refuses /api/auth and /fn/sonos-session, and the web bundle contains no session handling.",
+      "how_verified": "server unit tests; grep of the built web bundle; curl on production",
+      "passes": true,
+      "evidence": "Server tests (585): Set-Cookie stripped, /api/auth refused, /fn/sonos-session refused in ten spellings. Production: /fn/sonos-session is 404 in four spellings. The built web bundle has no \"session-token\", \"next-auth\" or \"__Secure\" strings (grep on 12 Nov)."
+    },
+    {
+      "id": "desktop-unchanged",
+      "area": "whole",
+      "description": "The Electron app behaves as before: its suites are green, the main process is not restructured, and the desktop build output has no web-only code paths active.",
+      "how_verified": "`npm run typecheck`, `npm run test:run`, `npm run test:main`, `npm run build`; diff of src/ is empty or additive",
+      "passes": true,
+      "evidence": "`npm run typecheck`, `npm run test:run` (2,252), `npm run test:main` (44) and `npm run build` pass on the phone-shell branch. `git diff 20fb376..HEAD -- src/` is empty: the main process is untouched. An independent review of the phone shell compared both sides of every changed shared file and found no visible or behavioural change in Electron, its skinny layout or the mini player."
+    },
+    {
+      "id": "deployed",
+      "area": "whole",
+      "description": "All of it is merged to main and deployed by the pipeline; https://truetunes.tnapps.co.uk/ serves the web app.",
+      "how_verified": "the deploy job's result per merge; the production checks and the journey test run against the live address",
+      "passes": false,
+      "evidence": "#264 (gateway), #265 (web app), #266 (launch update), #267 (offline fix) and #268 (live attribution relay) are merged and deployed; production verified after each on 12 Nov 2026. https://truetunes.tnapps.co.uk/ serves the web app. The phone shell is not merged yet."
+    }
+  ]
+}

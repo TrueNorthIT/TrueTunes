@@ -44,6 +44,21 @@ jobs:
 
       - run: npm run build
 
+      # The web app (PWA): the same renderer built for a browser. The deploy job ships this exact build inside the
+      # gateway zip, so what was tested is what is served. The Entra ids are public identifiers, not secrets.
+      - name: Build the web app
+        run: npm run build:web
+        env:
+          VITE_ENTRA_TENANT_ID: ${{ vars.ENTRA_TENANT_ID }}
+          VITE_ENTRA_CLIENT_ID: ${{ vars.ENTRA_CLIENT_ID }}
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: web-app
+          path: renderer/dist-web
+          if-no-files-found: error
+          retention-days: 7
+
       - run: npm run test:main
 
       - name: Test with coverage
@@ -87,8 +102,158 @@ jobs:
           npm test
           npm run build
 
-  version:
+      # The built web app, served by the gateway's own code on this runner, driven in Chromium: the demo journeys at
+      # phone and desktop size, then installability, the service worker's cache, the offline screen and the update
+      # flow. /demo is a pretend office in memory, and the run fails if the page calls /sonos, /fn, /img or the relay.
+      - name: Web app in a real browser
+        run: |
+          node scripts/web/journey.mjs --local
+          node scripts/web/journey.mjs --local --width 1280 --height 800
+          node scripts/web/pwa.mjs
+
+  # Applies the Terraform in infra/ and publishes the functions in server/, for the commit that was pushed.
+  # `version` (and so `publish`, the desktop release) needs this job: a new app build may call a new function or
+  # setting, so the release must not go out unless both succeeded. Runs for every push to main, Dependabot merges
+  # included, since those change what is deployed too.
+  # Signs in as the truetunes-ci-deploy managed identity by OIDC: the federated credential accepts only this
+  # repository's `production` environment, so there is no Azure secret in GitHub. See infra/README.md.
+  deploy:
     needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    # One apply at a time. A run waiting behind another is replaced by a newer one; the newer commit contains the
+    # older, so nothing is lost.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write # azure/login and the azurerm provider/backend request the OIDC token
+    env:
+      # azurerm provider and backend: sign in with the GitHub OIDC token, not the Azure CLI.
+      ARM_USE_OIDC: 'true'
+      ARM_CLIENT_ID: ${{ vars.AZURE_DEPLOY_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      TF_VAR_entra_tenant_id: ${{ vars.ENTRA_TENANT_ID }}
+      TF_VAR_entra_client_id: ${{ vars.ENTRA_CLIENT_ID }}
+      TF_VAR_auth_enforce: ${{ vars.AUTH_ENFORCE }}
+      # "true" only once the gateway's DNS records exist (infra/README.md, "Sonos gateway").
+      TF_VAR_gateway_custom_domain_enabled: ${{ vars.GATEWAY_CUSTOM_DOMAIN_ENABLED || 'false' }}
+      # JSON list of object ids, e.g. ["<object id>"]; [] when the variable is unset.
+      TF_VAR_key_vault_secrets_officers: ${{ vars.KEY_VAULT_SECRETS_OFFICERS || '[]' }}
+      TF_IN_AUTOMATION: 'true'
+
+    steps:
+      # The pushed commit itself (github.sha), never a branch head that moved on while the job waited.
+      - uses: actions/checkout@v7
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: '~> 1.12'
+          terraform_wrapper: false
+
+      - name: Terraform init, format and validate
+        working-directory: infra
+        run: |
+          terraform init -input=false
+          terraform fmt -check -recursive
+          terraform validate
+
+      # The plan is saved and applied as is, so what runs is what was planned. No raw plan is printed: the Function
+      # App's app_settings and the provider's keys are in it. Only resource addresses and actions go to the log.
+      - name: Terraform plan
+        working-directory: infra
+        run: |
+          terraform plan -input=false -lock-timeout=10m -out=tfplan -no-color > plan.log 2>&1 || { cat plan.log; exit 1; }
+          terraform show -json tfplan | jq -r '
+            [.resource_changes[]? | select((.change.actions != ["no-op"] and .change.actions != ["read"]) or .change.importing != null)] as $c
+            | ($c[] | "\(.change.actions | join("+")) \(.address)"),
+              "Plan: \([$c[] | select(.change.actions | index("create"))] | length) to add, \([$c[] | select(.change.actions == ["update"])] | length) to change, \([$c[] | select(.change.actions | index("delete"))] | length) to destroy."
+          ' | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Terraform apply
+        working-directory: infra
+        run: terraform apply -input=false -lock-timeout=10m tfplan
+
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_DEPLOY_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+          cache-dependency-path: server/package-lock.json
+
+      - name: Build and test the functions
+        working-directory: server
+        run: |
+          npm ci
+          npm test
+          npm run build
+          npm prune --omit=dev
+
+      # The Function App's own Node version stays ~22 (infra/functions.tf); this runner's Node only builds.
+      # `func publish` replaces every function with this checkout's, which is why it only ever runs from main.
+      - name: Publish the functions
+        working-directory: server
+        run: |
+          npm install --global azure-functions-core-tools@4
+          func azure functionapp publish "$(terraform -chdir=../infra output -raw function_app_name)" --javascript
+
+      - name: Smoke check
+        run: |
+          url="$(terraform -chdir=infra output -raw function_app_url)/api/attribution"
+          curl --silent --show-error --fail --retry 8 --retry-delay 15 --retry-all-errors --max-time 30 --output /dev/null "$url"
+          echo "$url answered 2xx"
+
+      # The web app built by `validate` in this same run; the gateway serves it from server/web (WEB_ROOT).
+      # Downloaded after the functions are published, so it is not swept into the Function App's package.
+      - uses: actions/download-artifact@v8
+        with:
+          name: web-app
+          path: server/web
+
+      # The gateway (server/dist/gateway/main.js) runs on App Service, not in the Function App. The zip is the
+      # already-built dist/, the production node_modules left by `npm prune` above, package.json and web/ (the web
+      # app's files); the app has SCM_DO_BUILD_DURING_DEPLOYMENT=false (infra/gateway.tf), so nothing is built on the
+      # server. The sign-in is the azure/login session above; the deploy restarts the app, which also re-resolves its
+      # Key Vault references.
+      - name: Deploy the gateway
+        env:
+          ENTRA_CLIENT_ID: ${{ vars.ENTRA_CLIENT_ID }}
+        run: |
+          # The web app must be there, be installable, and have been built with the Entra ids (an unset
+          # repository variable would otherwise ship an app nobody can sign in to).
+          test -f server/web/index.html
+          test -s server/web/sw.js
+          grep --recursive --quiet --fixed-strings "$ENTRA_CLIENT_ID" server/web/assets
+          (cd server && zip --quiet --recurse-paths ../gateway.zip dist node_modules package.json web)
+          az webapp deploy --resource-group truetunes-rg --name "$(terraform -chdir=infra output -raw gateway_app_name)" \
+            --src-path gateway.zip --type zip --clean true --restart true --timeout 600000
+
+      # Uses the *.azurewebsites.net host, which exists before DNS does.
+      - name: Gateway smoke check
+        run: |
+          url="https://$(terraform -chdir=infra output -raw gateway_default_hostname)/healthz"
+          curl --silent --show-error --fail --retry 10 --retry-delay 15 --retry-all-errors --max-time 30 --output /dev/null "$url"
+          echo "$url answered 2xx"
+
+      # The web app the gateway now serves: the shell at /, and the paths a browser must be refused without a sign-in.
+      # Read-only, and every API request it makes is one that must be refused. Node resolves `ws` from server/.
+      - name: Web app smoke check
+        run: |
+          cp scripts/web/checks.mjs server/web-checks.mjs
+          (cd server && node web-checks.mjs "https://$(terraform -chdir=../infra output -raw gateway_default_hostname)" --pwa)
+
+  version:
+    # deploy: the release waits for the infra apply and the function publish of the same commit (a skipped or failed
+    # deploy skips this job, and so publish).
+    needs: [validate, deploy]
     # No release for a Dependabot merge: its update lands on main and ships with the next human-merged release.
     # Auto-merges (GITHUB_TOKEN) start no run at all, but a person merging a Dependabot PR does, and github.actor
     # is then that person. So look at the pushed commit instead:

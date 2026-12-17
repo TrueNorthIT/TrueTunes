@@ -16,7 +16,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The Now playing card's progress: the played part is a slowly travelling sine wave, the rest the flat track. Paused, it eases to a straight line and stops; under reduced motion it is a still, flat line.",
+          "The Now playing card's progress: the played part is a slowly travelling sine wave, the rest a round thumb, then a thinner flat track, after Android's media-player squiggle. Paused, it eases to a straight line and stops; under reduced motion it is a still, flat line.",
       },
     },
   },
@@ -42,6 +42,8 @@ export const Playing: Story = {};
 export const Paused: Story = { args: { paused: true } };
 /** What prefers-reduced-motion shows: flat and still even while playing. */
 export const ReducedMotion: Story = { args: { className: styles.reduceMotion } };
+export const Middle: Story = { args: { progressPct: 50 } };
+export const PausedAtEnd: Story = { args: { progressPct: 97, paused: true } };
 export const AtStart: Story = { args: { progressPct: 0 } };
 /** A short flat line: the wave's height ramps up from nothing over the first wavelength. */
 export const JustStarted: Story = { args: { progressPct: 3 } };
