@@ -1,0 +1,11 @@
+/* UserAvatar leaves sizing to its caller: without this the picture renders at its natural size inside the circle
+   and only a magnified corner shows. */
+.person {
+  overflow: hidden;
+}
+.person > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

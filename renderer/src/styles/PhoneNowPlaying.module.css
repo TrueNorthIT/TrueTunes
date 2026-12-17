@@ -1,0 +1,380 @@
+/*
+ * The phone shell's Now playing page, kept calm: the art, one centred title block, one progress bar, three
+ * transport buttons, a quiet volume slider and a single tool bar of icons. Nothing has a chip or a row of its own
+ * unless it is a primary control. The artwork's colour washes in from the top (Quiet Wall: 0.3 at most, gone by
+ * 65%); the art flexes to whatever height the controls leave, so nothing scrolls off on a short screen (Safari
+ * with its bars showing). A swipe down closes the page (lib/swipeDismiss.ts).
+ */
+.page {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: calc(var(--phone-top) + 4px) 24px calc(var(--safe-bottom) + 16px);
+  overflow-y: auto;
+  /* A pull at the top of the page is ours (the swipe), not Safari's pull to refresh. */
+  overscroll-behavior: contain;
+  background: radial-gradient(130% 70% at 50% 0%, rgba(var(--wash, var(--tint)), 0.3) 0%, transparent 65%);
+  animation: rise var(--dur) var(--ease);
+}
+@keyframes rise {
+  from {
+    transform: translateY(24px);
+  }
+}
+
+/* The close chevron on the left, the grab handle that says "pull me" at the centre. */
+.top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--tap);
+  margin: 0 -12px;
+  flex-shrink: 0;
+}
+.grab {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 36px;
+  height: 5px;
+  margin-left: -18px;
+  border-radius: var(--r-pill);
+  background: var(--glass);
+}
+/* The page's name, small and quiet under the grab handle, centred in the header. */
+.heading {
+  margin-top: 14px;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--text-3);
+}
+.topSpacer {
+  width: var(--tap);
+}
+
+/* The art is a square as large as the space left allows, never wider than the column. */
+.artBox {
+  flex: 1 1 0;
+  min-height: 140px;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+.artFrame {
+  position: relative;
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-art-card);
+  object-fit: cover;
+  background: var(--bg-1);
+  box-shadow: var(--hero-shadow), var(--art-keyline);
+}
+.artPh {
+  display: grid;
+  place-items: center;
+  color: var(--text-3);
+}
+
+/* Who queued it: a face on the art's corner, in a full tap target. */
+.queuer {
+  position: absolute;
+  right: -10px;
+  bottom: -10px;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+.face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-round);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  box-shadow:
+    0 0 0 2px var(--bg),
+    var(--art-shadow);
+}
+.face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-round);
+  object-fit: cover;
+}
+
+/* Title, then one quiet line with the artist and the album. Both are links; the hit area is padding that the
+   negative margin takes back, so the lines stay close. */
+.titles {
+  flex-shrink: 0;
+  text-align: center;
+}
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: var(--fs-title-feature);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.sub {
+  display: flex;
+  justify-content: center;
+  margin-top: 2px;
+  font-size: var(--fs-body);
+  color: var(--text-2);
+}
+.dot {
+  flex-shrink: 0;
+  white-space: pre;
+  color: var(--text-3);
+}
+.plain {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.link {
+  min-width: 0;
+  padding: 12px 2px;
+  margin: -12px -2px;
+  border: none;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.album {
+  color: var(--text-3);
+}
+
+.progress {
+  flex-shrink: 0;
+}
+/* A full tap target around a 4px track, with a thumb that says it can be dragged. */
+.seek {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--tap);
+  cursor: pointer;
+  touch-action: none;
+}
+.seekTrack {
+  width: 100%;
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: var(--track);
+  overflow: hidden;
+}
+.seekFill {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: var(--on-art);
+  transform-origin: left center;
+  transition: transform 1s linear;
+}
+.seekThumb {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: var(--r-round);
+  background: var(--on-art);
+  box-shadow: var(--art-shadow);
+  pointer-events: none;
+}
+.times {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -8px;
+  font-size: var(--fs-small);
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.transport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  flex-shrink: 0;
+}
+/* Quiet round controls: mute and close. */
+.ctrl,
+.skip {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: none;
+  border-radius: var(--r-round);
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease-fast),
+    color var(--dur-fast) var(--ease-fast);
+}
+.ctrl:active,
+.skip:active {
+  background: var(--row-hover);
+}
+.ctrl:disabled,
+.skip:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.skip {
+  width: 56px;
+  height: 56px;
+  color: var(--text);
+}
+/* Play: the room inverted, the one primary action on the page. */
+.play {
+  width: 72px;
+  height: 72px;
+  background: var(--text);
+  color: var(--bg);
+}
+.play:active {
+  background: var(--text);
+  opacity: 0.78;
+}
+
+/* Volume weighs less than the progress bar: a thinner, dimmer track and a smaller thumb, no number. */
+.volume {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  margin: 0 -10px;
+}
+.slider {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: var(--tap);
+  margin: 0 10px 0 0;
+  background: none;
+  cursor: pointer;
+}
+.slider::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: var(--r-pill);
+  background: linear-gradient(to right, var(--text-3) var(--fill, 0%), var(--track) var(--fill, 0%));
+}
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6.5px;
+  border-radius: var(--r-round);
+  background: var(--text-2);
+}
+.slider::-moz-range-track {
+  height: 3px;
+  border-radius: var(--r-pill);
+  background: linear-gradient(to right, var(--text-3) var(--fill, 0%), var(--track) var(--fill, 0%));
+}
+.slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: none;
+  border-radius: var(--r-round);
+  background: var(--text-2);
+}
+.slider:disabled {
+  opacity: 0.3;
+}
+
+/* One tonal bar for everything secondary: shuffle, repeat, the heart, lyrics, queue. Icons only; each has a
+   name for a screen reader and a title. On is a lit icon on a chip with a dot under it, so colour is not all. */
+.tools {
+  display: flex;
+  justify-content: space-around;
+  flex-shrink: 0;
+  padding: 4px;
+  border-radius: var(--r-lg);
+  background: var(--surface-hi);
+}
+.tool {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 1;
+  max-width: 64px;
+  height: var(--tap);
+  padding: 0;
+  border: none;
+  border-radius: var(--r-md);
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease-fast),
+    color var(--dur-fast) var(--ease-fast);
+}
+.tool:active {
+  background: var(--row-hover);
+}
+.tool:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.on {
+  color: var(--on-art);
+  background: rgba(var(--tint), 0.16);
+}
+.on::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: var(--r-round);
+  background: currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page {
+    animation: none;
+  }
+  .ctrl,
+  .skip,
+  .tool,
+  .seekFill {
+    transition: none;
+  }
+}

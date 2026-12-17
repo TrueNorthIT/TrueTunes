@@ -2,11 +2,14 @@
 
 ## What this is
 
-Electron desktop Sonos client. Three distinct environments that compile and run separately:
+Electron desktop Sonos client. Four distinct environments that compile and run separately:
 
 - **Main process** (`src/`) — Node.js, TypeScript, compiled by `tsc`
 - **Renderer** (`renderer/`) — React + Vite, compiled by Vite/esbuild
 - **Server** (`server/`) — Azure Functions, separate `package.json` and `tsconfig.json`
+- **MCP server** (`mcp/`) — Next.js on Vercel (project `truetunes-mcp`, https://truetunes-mcp.vercel.app/mcp): people sign in with Entra and drive the office Sonos from Claude or another chat app, credited on the leaderboard. Its own `package.json`; check it with `npm --prefix mcp run typecheck` and `npm --prefix mcp test` (the root ESLint skips it). Vercel deploys it from `main` only, and only when `mcp/` changed; Vercel blocks a deployment whose commit author isn't a member of its Vercel team.
+
+The renderer also builds as a **web app (PWA)**, served by the gateway at https://truetunes.tnapps.co.uk: see "Web app (PWA)" below.
 
 The renderer never imports from `src/` and vice versa. Communication is strictly through IPC (`ipcMain.handle` / `ipcRenderer.invoke`) with the bridge defined in `src/preload.ts` and the renderer-side types in `renderer/src/types/globals.d.ts`.
 
@@ -61,7 +64,7 @@ Live data (now playing, queue, picks) changes between shots, so for before/after
 
 ### Sonos API
 
-All Sonos HTTP calls go through `src/sonos-api.ts` → `sonosFetch()` → play.sonos.com BFF. The renderer calls `window.sonos.fetch({ operationId, pathParams, query, body })` — operationIds are defined in `SonosWebPlayerAPI.yaml` at the repo root.
+All Sonos HTTP calls go through `src/sonos-api.ts` → `sonosFetch()`. By default they reach Sonos through our gateway (`https://truetunes.tnapps.co.uk/sonos/...`, code in `server/src/gateway/`), which holds the Sonos session; the app sends only its Entra ID token and holds no Sonos session. The WebSocket is relayed the same way (`/sonos/ws`). `src/sonos-transport.ts` is the one place that decides URLs and headers per mode. Setting `sonosVia: "direct"` in `config.json`, or `TRUETUNES_SONOS_VIA=direct`, makes the app talk to the play.sonos.com BFF itself with a session from the `sonos-session` function, as it did before the gateway. The renderer calls `window.sonos.fetch({ operationId, pathParams, query, body })` — operationIds are defined in `SonosWebPlayerAPI.yaml` at the repo root.
 
 `renderer/src/lib/sonosApi.ts` is the typed wrapper around `window.sonos.fetch` — add new API calls here.
 
@@ -84,6 +87,27 @@ The queue list is virtual (`@tanstack/react-virtual`, in `QueueSidebar`): rows e
 `src/telemetry.ts` wraps the Application Insights Node.js SDK. It is a complete no-op when `APPINSIGHTS_CONNECTION_STRING` is not set — never guard call sites for this. The renderer fires events via `window.sonos.trackEvent()` → IPC → `telemetry.event()`.
 
 ---
+
+## Web app (PWA)
+
+One renderer, two shells. The web entry is `renderer/web/index.html` → `renderer/src/web/main.tsx`; it installs `window.sonos` itself before React renders, then renders the same `<App />`:
+
+- **The browser bridge** (`renderer/src/web/bridge/`, `createWebBridge`): the whole `SonosPreload` contract through the gateway on the page's own origin (`/sonos/api`, the `/sonos/ws` relay with a `bearer.<token>` subprotocol, `/fn`, `/img`), with the user's Entra ID token from `@azure/msal-browser` (redirect flow, `auth.ts`). It re-implements what the main process does (the operation table, the relay bootstrap, the reorder batches); a test compares its operation table with `src/sonos-api.ts`. A change to a handler in `src/ipc/` usually needs the same change here.
+- **The demo** (`/demo`, `renderer/src/web/demo/`): the Storybook mock backend plus an in-memory simulation of playback, volume and the queue. No sign-in and no network; it is how the deployed app is checked without touching the office.
+- `isWeb()` (`renderer/src/lib/platform.ts`) is true in the web app; CSS can use `:root[data-platform='web']`. Electron-only UI (window buttons, mini player, media-key integration, the changelog) is hidden behind it. Genius is not available on the web.
+- **Installable**: `renderer/web/public/manifest.webmanifest` and the service worker `renderer/web/sw.js` (the build fills in its file list). It keeps the shell and build files only, never anything under `/sonos`, `/fn`, `/img`, `/tts`, `/pubsub`, `/auth` or carrying `Authorization`. A new version found as the app launches (first seconds, nothing tapped yet, no other window open) takes over at once; found later it waits for the app's Update button (`renderer/src/web/updates.ts`).
+
+```bash
+npm run build:web                       # → renderer/dist-web (VITE_ENTRA_TENANT_ID / VITE_ENTRA_CLIENT_ID for sign-in)
+npm run dev:web                         # Vite on :5173; /demo works; TRUETUNES_DEV_GATEWAY=<url> proxies the API paths
+node scripts/web/journey.mjs --local    # the demo journeys in Chromium against the local gateway code (build first)
+node scripts/web/pwa.mjs                # installability, cache, offline, update flow (local)
+node scripts/web/checks.mjs https://truetunes.tnapps.co.uk --pwa   # read-only checks of the live host
+```
+
+A shell with `NODE_ENV=development` set (Claude Code's is) makes `vite build` produce a development build, which has no service worker: prefix local web builds with `NODE_ENV=production`. CI has no `NODE_ENV`. The local gateway (`PORT=… WEB_ROOT=renderer/dist-web node server/dist/gateway/main.js`) keeps files in memory: restart it after a rebuild.
+
+The pipeline builds the web app in `validate`, runs those browser checks, and `deploy` puts that same build in the gateway zip (`server/web`). **Never point a local or test build's controls at production**: use `/demo`.
 
 ## Tests
 
@@ -173,8 +197,7 @@ Every routed page has a story under `Pages/` (`*.page.stories.tsx` beside the pa
    - Add the method to `renderer/src/lib/sonosApi.ts`
 
 3. If it needs Azure infrastructure:
-   - Add the resource to `server/azuredeploy.json`
-   - Redeploy: `az deployment group create --resource-group truetunes-rg --template-file server/azuredeploy.json --mode Incremental`
+   - Add the resource to `infra/` (Terraform, see `infra/README.md`) and run `terraform plan` there; a human applies it
 
 4. If it has UI: reuse `common/` components, style with tokens only (see "UI: design system and shared components"), and add a `Foo.stories.tsx` for any new shared component in `renderer/src/components/common/`.
 
@@ -205,10 +228,20 @@ Resource group: `truetunes-rg` (uksouth)
 | Storage       | `truetunesfoywo62izs34i` |
 | App Insights  | `truetunes-ai`           |
 | Log Analytics | `truetunes-law`          |
+| Gateway       | `truetunes-gw` (App Service Linux, B1, plan `truetunes-gw-plan`) |
+| Speech        | `truetunes-speech` (Azure Speech, free tier F0) |
 
-Deploy: `cd server && npm run deploy` — wraps `az deployment group create` and reads `VESTABOARD_API_KEY`, `GITHUB_ISSUES_TOKEN`, `ENTRA_TENANT_ID`, `ENTRA_CLIENT_ID` and `AUTH_ENFORCE` from the root `.env`, passing them as ARM parameters so the secrets are never committed. It then runs `func azure functionapp publish`, which **replaces every function** with what's in this checkout.
+The resources and the Function App's settings are Terraform, in `infra/` (see `infra/README.md`; state is in the `truetunestfstate` storage account, read with Entra auth). The old ARM template is gone. Secrets (`VESTABOARD_API_KEY`, `GITHUB_APP_PRIVATE_KEY`, `SONOS_USERNAME`, `SONOS_PASSWORD`) live in the `truetunes-kv` Key Vault and the Function App's settings are always Key Vault references, read through its managed identity; `infra/scripts/load-secrets.mjs` loads them from `.env` by hand. Terraform and GitHub hold no secret value. Never paste an unredacted plan: the resolved `app_settings` and provider keys are in it.
 
+**Deploys run in GitHub Actions, not from a laptop.** A push to `main` runs `publish.yml`: `validate`, then `deploy` (in the `production` environment: `terraform apply` from a saved plan, then build, test and `func azure functionapp publish` of `server/`, then a smoke check of `/api/attribution`, then a zip deploy of the gateway and a smoke check of its `/healthz`), then `version` and `publish` (the desktop release). The release needs `deploy`, so the app never ships ahead of the functions and settings it may depend on. Pull requests touching `infra/` get the plan as a comment (`infra-plan.yml`). Azure sign-in is OIDC workload identity federation with two managed identities from `infra/ci.tf` (`truetunes-ci-deploy` on `main`, `truetunes-ci-plan` read-only on pull requests); no Azure secret is stored. The ids and the Terraform inputs are GitHub repository **variables**; `infra/README.md` has the one-off bootstrap and the roles.
+
+`npm run deploy` in `server/` (`func publish` from a laptop) is for an emergency only, and **replaces every function** with the checkout. It never touches settings or resources.
+
+- **The gateway also serves the web app (PWA)** and what a browser needs to stay on one origin (`server/src/shared/gatewayWeb.ts`): the built web app's files from `server/web/` (`WEB_ROOT`), `/fn/...` (a signed-in pass-through to the Function App's `/api/...`; `/fn/sonos-session` is refused), `/img?url=` (artwork from the hosts in `IMAGE_HOSTS` only), and `/tts` (a signed-in `POST` has Azure Speech say the text once and answers a link, `/tts/<id>.mp3`, which the speakers fetch with no sign-in for 5 minutes; `gatewayTts.ts`), plus `/pubsub/ws?username=` (a relay to the caller's Azure Web PubSub connection for live "who queued this" events; the gateway calls `/api/connect` for them). A browser authenticates the `/sonos/ws` and `/pubsub/ws` relays with a `bearer.<ID token>` WebSocket subprotocol, since it cannot set headers. Progress and decisions: `docs/pwa/PROGRESS.md`.
+- **The Sonos gateway** (`infra/gateway.tf`, code in `server/src/gateway/`) is an always-on Node HTTP + WebSocket service on App Service Linux, because Functions cannot hold a WebSocket open. B1 is billed monthly whether used or not. `deploy` zip-deploys the built `server/` (`dist`, production `node_modules`, `package.json`) with `az webapp deploy`; the start command is `node dist/gateway/main.js` and nothing builds on the server. It reads `SONOS_USERNAME`/`SONOS_PASSWORD` from Key Vault. Public address `https://truetunes.tnapps.co.uk`; the DNS records (CNAME and `asuid` TXT in `tnapps.co.uk`, resource group `truenorth-general`) are made by hand before the repository variable `GATEWAY_CUSTOM_DOMAIN_ENABLED` is set to `true`: see `infra/README.md`, "Sonos gateway". The first apply that adds it is by a person (it adds a `ci.tf` role assignment CI cannot create).
+- **Azure Speech** (`infra/speech.tf`, `truetunes-speech`) turns the gateway's announcement text into MP3. Free tier F0: 0.5 million characters a month, then it throttles; it never bills. Managed identity only: key sign-in is off, so there is no Speech key anywhere; the gateway's identity holds "Cognitive Services Speech User" and reads `SPEECH_TTS_URL` and `SPEECH_RESOURCE_ID`. The custom subdomain `truetunes-speech` is permanent. The first apply that adds it is by a person, before the change merges (it changes a `ci.tf` role assignment CI cannot change): see `infra/README.md`, "Azure Speech".
 - **Function auth.** Functions that write or act as a user check the caller's Entra ID token (`server/src/shared/auth.ts`, `lib/caller.ts`); the main process sends it via `fnFetch`. Without a token a request is let through (and logged) until `AUTH_ENFORCE=true`, which is transitional. Read-only functions stay anonymous. No browser calls the functions, so they send no CORS headers.
-- **Deploy from a tree that contains `origin/main`.** Deploying a feature branch that's behind main deletes main's newer functions from production (this removed `music-stats` and `track-meta` once). Merge main first, or deploy the merge from a throwaway worktree.
-- `az` and `func` use whichever Azure CLI account is active: pick the TrueNorth admin identity first (the `azswap` profiles skill).
+- **Deploy from a tree that contains `origin/main`.** Deploying a feature branch that's behind main deletes main's newer functions from production (this removed `music-stats` and `track-meta` once). CI only ever publishes the pushed `main` commit, which is how this holds. For an emergency laptop deploy, merge main first, or deploy the merge from a throwaway worktree (`npm run deploy` refuses otherwise).
+- **The Function App runs Node `~22`** (`node_version` in `infra/functions.tf`, which sets `WEBSITE_NODE_DEFAULT_VERSION`), and it must name a version the Windows worker has installed. `~24` took production down on 2026-11-06: the worker had nothing newer than 22.23, so the host fell back to Node 0.x and every function returned 503 (`SyntaxError: Use of const in strict mode`), although `az functionapp list-runtimes` lists 24. Before changing it, check what's installed: `az rest --url https://truetunes-fn.scm.azurewebsites.net/api/diagnostics/runtime --resource https://management.azure.com/` (the `nodejs` list). Then watch `/api/attribution` after the change. The desktop app is separate: it runs Electron's own Node, and `.nvmrc`/CI use 24.
+- For local Terraform or `az`/`func`, use the TrueNorth admin identity (the `azswap` profiles skill). It needs "Storage Blob Data Contributor" on the `tfstate` container (`infra/README.md`). CI does not use a person's account.
 - A fresh worktree has no `server/node_modules`; run `npm ci` in `server/` first, or tsc falls back to the root's TypeScript 6 and fails with TS5107.

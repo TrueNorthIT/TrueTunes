@@ -19,6 +19,7 @@ import {
   sonosItemToNormalizedQueueItem,
 } from '../lib/itemHelpers';
 import { positionAfterCurrent } from '../lib/queueHelpers';
+import { startEmptyQueue } from '../lib/emptyQueueStart';
 import type { SonosItem, SonosItemId } from '../types/sonos';
 import type { NormalizedQueueItem } from '../types/provider';
 
@@ -215,11 +216,20 @@ export function useCreateQueueActions({
         },
         type: (normalized.type ?? normalized.resource?.type ?? 'TRACK').replace(/^ITEM_/, ''),
       };
-      let result = await api.queue.add(body, {
-        queueId: queueIdRef.current ?? undefined,
-        ifMatch: queueVersionRef.current ?? undefined,
-        position,
-      });
+      // An empty queue may be one Sonos has detached from the room (after a clear, or overnight): an add would land
+      // in a queue the room no longer plays. Start it as the Sonos app does. The DJ never starts the room.
+      const loaded =
+        !opts?.djFiller &&
+        queueItemsRef.current.length === 0 &&
+        (await startEmptyQueue(body, item.resource?.defaults as string | undefined)) === 'started';
+
+      let result: { error?: string; etag?: string } = loaded
+        ? {}
+        : await api.queue.add(body, {
+            queueId: queueIdRef.current ?? undefined,
+            ifMatch: queueVersionRef.current ?? undefined,
+            position,
+          });
 
       let retried = false;
       if (result.error) {
@@ -307,7 +317,7 @@ export function useCreateQueueActions({
         }
       }
 
-      if (!isSingleTrack || retried) {
+      if (!isSingleTrack || retried || loaded) {
         reloadQueue();
         setTimeout(reloadQueue, 1500);
       }

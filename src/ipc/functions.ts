@@ -52,11 +52,11 @@ export function register(): void {
     }
   });
 
-  ipcMain.handle('playlist:create', (_: IpcMainInvokeEvent, name: string, isPublic: boolean) =>
+  ipcMain.handle('playlist:create', (_: IpcMainInvokeEvent, name: string, isPublic: boolean, tracks?: unknown[]) =>
     playlistFetch(`${PUBSUB_FUNCTION_URL}/api/playlists`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, isPublic, owner: config.displayName }),
+      body: JSON.stringify({ name, isPublic, owner: config.displayName, ...(tracks?.length ? { tracks } : {}) }),
     })
   );
 
@@ -360,6 +360,18 @@ export function register(): void {
   ipcMain.handle('music:stats', async () => {
     try {
       const res = await net.fetch(`${PUBSUB_FUNCTION_URL}/api/music-stats`);
+      return await res.json();
+    } catch (err) {
+      return { error: String(err) };
+    }
+  });
+
+  ipcMain.handle('wrapped:fetch', async (_: IpcMainInvokeEvent, year: unknown) => {
+    if (typeof year !== 'number' || !Number.isInteger(year) || year < 2000 || year > 2100) {
+      return { error: 'invalid year' };
+    }
+    try {
+      const res = await net.fetch(`${PUBSUB_FUNCTION_URL}/api/wrapped?year=${year}`);
       return await res.json();
     } catch (err) {
       return { error: String(err) };

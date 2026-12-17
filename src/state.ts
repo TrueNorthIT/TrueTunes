@@ -1,10 +1,11 @@
 // Config, constants and runtime state shared by main.ts and the modules it wires up.
-// Imports nothing local, so anything can import it without a cycle.
+// Imports only the pure sonos-transport, so anything can import it without a cycle.
 
 import { app, BrowserWindow, safeStorage } from 'electron';
 import * as path from 'path';
 import * as fs from 'fs/promises';
 import { pathToFileURL } from 'url';
+import { resolveSonosVia, type SonosVia } from './sonos-transport';
 
 // ─── Config ──────────────────────────────────────────────────────────────────
 
@@ -37,6 +38,8 @@ export interface AppConfig {
   lastSeenVersion?: string;
   /** Width (px) of the docked queue column. */
   queueDockedWidth?: number;
+  /** How Sonos is reached: through our gateway (the default) or straight ('direct', the fallback). TRUETUNES_SONOS_VIA overrides it. */
+  sonosVia?: SonosVia;
 }
 
 // YouTube Music service constants used for the nowPlaying fallback lookup.
@@ -50,6 +53,12 @@ export const PLATFORM_SERVICE_ID = '16751367';
 export const PLATFORM_ACCOUNT_ID = '123209393';
 
 export const PUBSUB_FUNCTION_URL = 'https://truetunes-fn.azurewebsites.net';
+
+/** The Sonos gateway; TRUETUNES_GATEWAY_URL points a dev build at another one. */
+export const SONOS_GATEWAY_URL = process.env['TRUETUNES_GATEWAY_URL'] || 'https://truetunes.tnapps.co.uk';
+
+/** The mode in force: TRUETUNES_SONOS_VIA, else the config, else 'gateway'. */
+export const sonosVia = (): SonosVia => resolveSonosVia(config.sonosVia, process.env['TRUETUNES_SONOS_VIA']);
 
 export const config: AppConfig = {};
 
@@ -70,6 +79,7 @@ export async function loadConfig(): Promise<void> {
     if (typeof parsed.preferredCoordinatorId === 'string')
       config.preferredCoordinatorId = parsed.preferredCoordinatorId;
     if (typeof parsed.queueDockedWidth === 'number') config.queueDockedWidth = parsed.queueDockedWidth;
+    if (parsed.sonosVia === 'direct' || parsed.sonosVia === 'gateway') config.sonosVia = parsed.sonosVia;
   } catch {
     // No config file yet — use defaults
   }
@@ -86,6 +96,7 @@ export async function saveConfig(): Promise<void> {
       lastSeenVersion: config.lastSeenVersion,
       preferredCoordinatorId: config.preferredCoordinatorId,
       queueDockedWidth: config.queueDockedWidth,
+      sonosVia: config.sonosVia,
     };
     await fs.writeFile(configFilePath(), JSON.stringify(toSave, null, 2), 'utf8');
   } catch (err) {
@@ -166,12 +177,12 @@ export const SPOOF_UA =
 /** Runtime state shared across modules. A plain object because an imported `let` can't be assigned from outside its module. */
 export const state = {
   sessionToken: null as string | null,
-  authWin: null as BrowserWindow | null,
   uiWin: null as BrowserWindow | null,
   miniWin: null as BrowserWindow | null,
   debugWin: null as BrowserWindow | null,
   httpDebugWin: null as BrowserWindow | null,
-  authConfirmed: false, // prevents onAuthReady firing on every /api/content/ 200
+  authConfirmed: false, // a Sonos session is in place and onAuthReady has run
+  authFailed: false, // no Sonos session could be had: the renderer shows the error state with Retry
   isNewVersion: false,
 };
 
