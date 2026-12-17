@@ -4,7 +4,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import babel from '@rolldown/plugin-babel';
 import path from 'path';
-import { readFileSync, readdirSync, writeFileSync } from 'fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'fs';
 import { createHash } from 'crypto';
 
 const pkg = JSON.parse(readFileSync(path.resolve(__dirname, '../package.json'), 'utf8')) as { version: string };
@@ -22,6 +22,21 @@ const devCsp = (): Plugin => ({
         .replace(/script-src [^;"]*/, "script-src 'self' 'unsafe-inline' 'unsafe-eval'")
         .replace(/connect-src /, 'connect-src ws://localhost:5173 ')
     ),
+});
+
+/**
+ * The dev server's root is web/, but index.html loads its entry from outside it (../src/web/main.tsx). The build
+ * resolves that from the file; in dev the browser resolves it against the page's URL and asks for /src/web/main.tsx,
+ * which isn't under the root, so nothing renders. Serve /src/... from renderer/src. Dev only.
+ */
+const devSrc = (): Plugin => ({
+  name: 'dev-src',
+  apply: 'serve',
+  resolveId(id) {
+    if (!id.startsWith('/src/')) return null;
+    const file = path.resolve(__dirname, id.slice(1));
+    return existsSync(file) ? file : null;
+  },
 });
 
 /**
@@ -64,7 +79,7 @@ export default defineConfig({
   root: path.resolve(__dirname, 'web'),
   // Only VITE_* from the process environment: there is no .env beside web/, and the repo's own .env is not read.
   envDir: path.resolve(__dirname, 'web'),
-  plugins: [react(), babel({ presets: [reactCompilerPreset()] }), devCsp(), serviceWorker()],
+  plugins: [react(), babel({ presets: [reactCompilerPreset()] }), devCsp(), devSrc(), serviceWorker()],
   base: '/',
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   build: {
