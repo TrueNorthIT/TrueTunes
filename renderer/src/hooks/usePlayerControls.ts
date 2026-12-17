@@ -12,14 +12,19 @@ export function useVolumeControl(volume: number, { sendOnUnmount = false }: { se
   const preMuteRef = useRef<number>(volume > 0 ? volume : 50);
   /** A change waiting out its 150ms, or null. */
   const pendingRef = useRef<number | null>(null);
-  /** True while a set-volume request is in flight. */
+  /** True while our latest set-volume request is in flight. */
   const inflightRef = useRef(false);
+  /** Numbers each request, so only the latest one's answer counts. */
+  const seqRef = useRef(0);
+  /** The group's volume as last pushed, to fall back to when a request fails. */
+  const volumeRef = useRef(volume);
 
   // Sync incoming WS volume only while the user isn't dragging and no change of ours is in
   // flight: a push for an older click can still arrive after a newer one was sent, and
   // letting it land would snap the widget back to a value we've already moved past.
   const dragging = useRef(false);
   useEffect(() => {
+    volumeRef.current = volume;
     if (dragging.current || inflightRef.current) return;
     setLocalVol(volume);
   }, [volume]);
@@ -29,15 +34,22 @@ export function useVolumeControl(volume: number, { sendOnUnmount = false }: { se
     pendingRef.current = val;
     debounceRef.current = setTimeout(() => {
       pendingRef.current = null;
-      // The debounce coalesces clicks, so at most one request is ever in flight: from the send
-      // until its response, every push we receive is stale relative to this value.
+      // From the send until its answer, every push we receive may be older than this value. A newer request
+      // supersedes it (clicks after the send start another), so only the latest one's answer is applied. A failed
+      // request goes back to the group's volume as last pushed.
+      const seq = ++seqRef.current;
       inflightRef.current = true;
+      const settle = (shown: () => number) => {
+        if (seq !== seqRef.current) return;
+        inflightRef.current = false;
+        if (!dragging.current && pendingRef.current === null) setLocalVol(shown());
+      };
       void getActiveProvider()
         .setVolume(val)
-        .then(() => {
-          inflightRef.current = false;
-          if (!dragging.current) setLocalVol(val);
-        });
+        .then(
+          () => settle(() => val),
+          () => settle(() => volumeRef.current)
+        );
       dragging.current = false;
     }, 150);
   };

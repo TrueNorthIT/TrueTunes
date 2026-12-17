@@ -75,4 +75,47 @@ describe('useVolumeControl — stale volume push race', () => {
     rerender({ volume: 90 });
     expect(result.current.localVol).toBe(90);
   });
+
+  it('goes back to the group volume when the request fails', async () => {
+    let rejectSet!: (e: Error) => void;
+    setVolume.mockReturnValue(new Promise<void>((_, reject) => (rejectSet = reject)));
+    const { result, rerender } = renderHook(({ volume }) => useVolumeControl(volume), { initialProps: { volume: 50 } });
+
+    act(() => {
+      result.current.step(+1);
+    });
+    vi.advanceTimersByTime(150);
+    rerender({ volume: 50 });
+    expect(result.current.localVol).toBe(51);
+
+    await act(async () => {
+      rejectSet(new Error('offline'));
+    });
+    expect(result.current.localVol).toBe(50);
+
+    // Pushes are followed again afterwards.
+    rerender({ volume: 60 });
+    expect(result.current.localVol).toBe(60);
+  });
+
+  it('ignores the answer to an older request once a newer one is sent', async () => {
+    const resolvers: Array<() => void> = [];
+    setVolume.mockImplementation(() => new Promise<void>((resolve) => resolvers.push(() => resolve())));
+    const { result } = renderHook(({ volume }) => useVolumeControl(volume), { initialProps: { volume: 50 } });
+
+    act(() => {
+      result.current.step(+1);
+    });
+    vi.advanceTimersByTime(150); // sends 51
+    act(() => {
+      result.current.step(+1);
+    });
+    vi.advanceTimersByTime(150); // sends 52
+    expect(setVolume).toHaveBeenNthCalledWith(2, 52);
+
+    await act(async () => {
+      resolvers[0](); // 51 confirmed late
+    });
+    expect(result.current.localVol).toBe(52);
+  });
 });
