@@ -61,7 +61,7 @@ the workflow never sets it. The runner's own Node (`.nvmrc`) only builds.
 `dist/gateway/main.js`) that fronts all Sonos traffic. Azure Functions cannot hold a WebSocket open, so it runs on App
 Service (Linux, Node 22 LTS) in its own plan, `truetunes-gw-plan`, SKU **B1**. **B1 is always on and billed monthly
 whether or not anything calls it**; the Function App's consumption plan is not. The app has `always_on`, WebSockets
-and a health check on `/healthz`; HTTP/2 is left at the default (off). It reads `SONOS_USERNAME` and `SONOS_PASSWORD`
+and a health check on `/healthz`; HTTP/2 is left at the default (off). It reads `SONOS_USERNAME`, `SONOS_PASSWORD` and `GENIUS_ACCESS_TOKEN` (for the web app's `/genius` lookups)
 through Key Vault references (its own system-assigned identity holds "Key Vault Secrets User"), plus `ENTRA_TENANT_ID`,
 `ENTRA_CLIENT_ID` and the Application Insights connection string. It is reachable at `https://truetunes-gw.azurewebsites.net`
 (see `terraform output gateway_default_hostname`) and, once DNS exists, at `https://truetunes.tnapps.co.uk`.
@@ -317,16 +317,19 @@ nothing:
 ## Key Vault and secrets
 
 `keyvault.tf` creates `truetunes-kv` (RBAC authorisation, soft delete 90 days), gives the Function App a
-system-assigned identity and grants it "Key Vault Secrets User". Terraform never holds a secret value: the four
-secret settings (`VESTABOARD_API_KEY`, `GITHUB_APP_PRIVATE_KEY`, `SONOS_USERNAME`, `SONOS_PASSWORD`) are always
-`@Microsoft.KeyVault(SecretUri=...)` references. A reference to a secret that does not exist hands the app the
-reference text, so the vault must hold all four before an apply that first introduces the references.
+system-assigned identity and grants it "Key Vault Secrets User". Terraform never holds a secret value: the secret
+settings (`VESTABOARD_API_KEY`, `GITHUB_APP_PRIVATE_KEY`, `SONOS_USERNAME`, `SONOS_PASSWORD`, and `GENIUS_ACCESS_TOKEN`,
+which only the gateway is given: `gateway_only_secrets`) are always `@Microsoft.KeyVault(SecretUri=...)` references. A
+reference to a secret that does not exist hands the app the reference text, so the vault must hold every one before an
+apply that first introduces its reference. (The gateway treats an unresolved Genius reference as no token: `/genius/api`
+answers 503 until the secret is there.)
 
 To load or rotate a secret, by a person with "Key Vault Secrets Officer" on the vault (add your Entra object id to the
 `KEY_VAULT_SECRETS_OFFICERS` repository variable, a JSON list; the next deploy applies it): fill `VESTABOARD_API_KEY`,
-`SONOS_USERNAME` and `SONOS_PASSWORD` in the root `.env` (all non-empty), then run `node infra/scripts/load-secrets.mjs`
-from the repo root with the admin identity signed in (from a worktree, pass the main checkout's `.env` path as the
-first argument). The fourth, the feedback GitHub App's private key, comes from the `.pem` GitHub gave you, not `.env`:
+`SONOS_USERNAME`, `SONOS_PASSWORD` and `GENIUS_ACCESS_TOKEN` in the root `.env` (all non-empty), then run
+`node infra/scripts/load-secrets.mjs` from the repo root with the admin identity signed in (from a worktree, pass the
+main checkout's `.env` path as the first argument). The feedback GitHub App's private key comes from the `.pem` GitHub
+gave you, not `.env`:
 
 ```bash
 az keyvault secret set --vault-name truetunes-kv --name github-app-private-key --file <path-to.pem> --encoding utf-8 --query name

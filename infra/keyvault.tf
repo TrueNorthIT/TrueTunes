@@ -11,7 +11,12 @@ locals {
     GITHUB_APP_PRIVATE_KEY = "github-app-private-key"
     SONOS_USERNAME         = "sonos-username"
     SONOS_PASSWORD         = "sonos-password"
+    # The Genius API token, for the gateway's /genius (the web app's Genius lookups).
+    GENIUS_ACCESS_TOKEN = "genius-access-token"
   }
+
+  # Secrets only the gateway reads (gateway.tf); the Function App is not given them.
+  gateway_only_secrets = ["GENIUS_ACCESS_TOKEN"]
 }
 
 resource "azurerm_key_vault" "main" {

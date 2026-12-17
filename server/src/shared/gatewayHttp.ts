@@ -9,6 +9,7 @@
 //   GET /img?url=      artwork from a named list of hosts, for a signed-in caller (gatewayWeb.ts)
 //   POST /tts          text to an MP3 of it spoken, for a signed-in caller; answers a link (gatewayTts.ts)
 //   GET /tts/<id>.mp3  that MP3, for the speakers: no sign-in, the unguessable id is the key, gone in 5 minutes
+//   GET /genius/...    Genius lookups for the web app, for a signed-in caller (gatewayGenius.ts)
 //   GET anything else the web app's static files, when the entry point serves them (gatewayWeb.ts); else 404
 //
 // This is a plain function over plain objects. The Node `http` wiring, the Entra check (`verify`) and the
@@ -19,6 +20,7 @@
 import { SonosLoginError } from './sonosSession';
 import { functionsRoute, imageRoute, staticRoute, type StaticLookup, type WebRouteKit } from './gatewayWeb';
 import { createTtsRoute, type Speak } from './gatewayTts';
+import { geniusRoute } from './gatewayGenius';
 
 export const SONOS_ORIGIN = 'https://play.sonos.com';
 export const SESSION_COOKIE = '__Secure-next-auth.session-token';
@@ -60,6 +62,8 @@ export interface GatewayDeps {
   speech?: Speak;
   /** Milliseconds since the epoch; defaults to Date.now. Decides when a /tts link has expired (5 minutes). */
   now?: () => number;
+  /** The Genius API token for /genius/api. Absent means /genius/api answers 503 genius-unavailable. */
+  geniusToken?: string;
 }
 
 /** Request headers the gateway never forwards: the client's identity and connection details. */
@@ -146,6 +150,7 @@ export function createGatewayHandler(deps: GatewayDeps): (req: GatewayRequest) =
     if (path === '/fn' || path.startsWith('/fn/')) return functionsRoute(req, path.slice('/fn/'.length), query, web);
     if (path === '/img') return imageRoute(req, query, web);
     if (path === '/tts' || path.startsWith('/tts/')) return ttsRoute(req, path);
+    if (path === '/genius' || path.startsWith('/genius/')) return geniusRoute(req, path, query, web, deps.geniusToken);
 
     // Under /sonos only /sonos/api/... is forwarded. Anything else, in any spelling, goes nowhere: it is the
     // web app's file if there is one, and otherwise 404.

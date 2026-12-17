@@ -1,6 +1,6 @@
-// Loads the Function App's secrets from the root .env into Key Vault. Run by a person, once, and again
+// Loads the Function App's and the gateway's secrets from the root .env into Key Vault. Run by a person, once, and again
 // whenever a secret changes. The Function App's settings are Key Vault references, so the vault must
-// hold all four before the app can read them. Nothing in CI or Terraform ever holds a value.
+// hold every one before the app can read them. Nothing in CI or Terraform ever holds a value.
 //
 //   node infra/scripts/load-secrets.mjs
 //
@@ -26,6 +26,7 @@ const secrets = {
   VESTABOARD_API_KEY: 'vestaboard-api-key',
   SONOS_USERNAME: 'sonos-username',
   SONOS_PASSWORD: 'sonos-password',
+  GENIUS_ACCESS_TOKEN: 'genius-access-token',
 };
 
 function readEnvFile(path) {
@@ -51,7 +52,7 @@ const missing = Object.keys(secrets).filter((name) => !env[name]);
 if (missing.length) {
   console.error(
     `[load-secrets] Not writing anything: ${missing.join(', ')} empty or missing in .env. ` +
-      'A Key Vault reference to a secret that does not exist would break the setting, so load all four or none.'
+      'A Key Vault reference to a secret that does not exist would break the setting, so load them all or none.'
   );
   process.exit(1);
 }

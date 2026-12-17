@@ -3,7 +3,7 @@
 // Callers authenticate with an Entra ID token; the gateway holds the Sonos session.
 //
 // Runs on Azure App Service (Linux, Node 22): `node dist/gateway/main.js`, listening on PORT.
-// All the logic is in shared/gatewayHttp.ts, gatewayWeb.ts and gatewayTts.ts (HTTP) and shared/gatewayRelay.ts
+// All the logic is in shared/gatewayHttp.ts, gatewayWeb.ts, gatewayTts.ts and gatewayGenius.ts (HTTP) and shared/gatewayRelay.ts
 // (WebSocket); this file only wires them to node:http and `ws`.
 //
 // Logs one line per request and per socket open/close. Never headers, query strings, bodies,
@@ -24,6 +24,7 @@ import {
 } from '../shared/gatewayRelay';
 import { FUNCTIONS_ORIGIN } from '../shared/gatewayWeb';
 import { createSpeech, ttsLogPath } from '../shared/gatewayTts';
+import { geniusTokenFrom } from '../shared/gatewayGenius';
 import {
   BodyTooLargeError,
   WS_SERVER_OPTIONS,
@@ -65,6 +66,8 @@ const handler = createGatewayHandler({
   staticFile: createStaticFiles(WEB_ROOT),
   // Azure Speech with the managed identity; undefined (POST /tts answers 503) where its settings are missing.
   speech: createSpeech({ fetch: (...args) => fetch(...args), env: process.env }),
+  // A Key Vault reference (gateway.tf); /genius/api answers 503 until the secret is loaded.
+  geniusToken: geniusTokenFrom(process.env['GENIUS_ACCESS_TOKEN']),
 });
 
 const relay = createRelay({

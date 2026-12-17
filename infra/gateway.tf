@@ -5,9 +5,10 @@
 locals {
   gateway_custom_domain = "truetunes.tnapps.co.uk"
 
-  # Only the Sonos credentials: the gateway does not need the Vestaboard key or the GitHub App key.
+  # The Sonos credentials and the Genius token (/genius): the gateway does not need the Vestaboard key or the
+  # GitHub App key.
   gateway_secret_settings = {
-    for name in ["SONOS_USERNAME", "SONOS_PASSWORD"] :
+    for name in ["SONOS_USERNAME", "SONOS_PASSWORD", "GENIUS_ACCESS_TOKEN"] :
     name => local.secret_settings_as_references[name]
   }
 }

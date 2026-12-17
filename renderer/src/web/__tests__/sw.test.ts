@@ -172,6 +172,7 @@ describe('the service worker', () => {
     ['a Functions call', req('/fn/stats?period=week')],
     ['an image through the gateway', req('/img?url=https%3A%2F%2Fwww.gstatic.com%2Fa.png')],
     ['a spoken announcement through the gateway', req('/tts/AbCdEfGhIjKlMnOpQrStUv.mp3')],
+    ['a Genius lookup through the gateway', req('/genius/api/search?q=x')],
     ['the health check', req('/healthz')],
     ['the way back from sign-in (a page load)', req('/auth/redirect', { mode: 'navigate' })],
     ['anything with Authorization, even a build file', req('/assets/index-aaa.js', { auth: true })],
