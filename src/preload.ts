@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron';
-import type { FetchRequest, FetchResponse, AttributionMap, AttributionEvent } from './types';
+import type { AudioClipRequest, FetchRequest, FetchResponse, AttributionMap, AttributionEvent } from './types';
 import type { EntraUser } from './auth-entra';
 
 type VoidCallback = () => void;
@@ -11,9 +11,14 @@ export interface SonosAPI {
   openExternal: (url: string) => Promise<void>;
   setQueueId: (queueId: string) => Promise<void>;
   loadContent: (payload: Record<string, unknown>) => Promise<unknown>;
+  playAudioClip: (clip: AudioClipRequest) => Promise<{ playerId: string; result: unknown }[] | { error: string }>;
   fetchImage: (url: string) => Promise<{ data: string; mimeType: string } | { error: string }>;
   onAuthReady: (cb: VoidCallback) => Unsubscribe;
   onAuthExpired: (cb: VoidCallback) => Unsubscribe;
+  /** The main process could not get a Sonos session from our server. */
+  onAuthFailed: (cb: VoidCallback) => Unsubscribe;
+  /** Retry button: sign in again if need be and refetch the Sonos session. Failure arrives as onAuthFailed. */
+  retrySonosAuth: () => Promise<void>;
   fetch: (request: FetchRequest) => Promise<FetchResponse>;
   onWsMessage: (cb: (header: unknown, payload: unknown) => void) => Unsubscribe;
   onWsReady: (cb: VoidCallback) => Unsubscribe;
@@ -67,6 +72,7 @@ export interface SonosAPI {
   }) => Promise<unknown>;
   fetchGameLeaderboard: (date?: string) => Promise<unknown>;
   fetchMusicStats: () => Promise<unknown>;
+  fetchWrapped: (year: number) => Promise<unknown>;
   reportTrackMeta: (tracks: Array<{ uri: string; durationMs?: number; explicit?: boolean }>) => Promise<unknown>;
   fetchGameDates: (userName: string) => Promise<unknown>;
   fetchMyScore: (gameId: string, userName: string) => Promise<unknown>;
@@ -90,7 +96,7 @@ export interface SonosAPI {
   trackEvent: (name: string, properties?: Record<string, string>) => Promise<void>;
   fetchPlaylists: (filter: { owner?: string; member?: string }) => Promise<unknown>;
   fetchPlaylist: (id: string) => Promise<unknown>;
-  createPlaylist: (name: string, isPublic: boolean) => Promise<unknown>;
+  createPlaylist: (name: string, isPublic: boolean, tracks?: unknown[]) => Promise<unknown>;
   updatePlaylist: (playlistId: string, patch: { name?: string; isPublic?: boolean }) => Promise<unknown>;
   deletePlaylist: (playlistId: string) => Promise<unknown>;
   addTrackToPlaylist: (playlistId: string, track: unknown) => Promise<unknown>;
@@ -129,6 +135,7 @@ export interface SonosAPI {
 
 // Buffer early IPC events that may fire before React mounts and registers listeners.
 let _authReady = false;
+let _authFailed = false;
 let _wsReady = false;
 let _wsGroups: unknown[] | null = null;
 let _attributionMap: AttributionMap | null = null;
@@ -136,9 +143,13 @@ let _entraUser: EntraUser | null = null;
 
 ipcRenderer.on('auth:ready', () => {
   _authReady = true;
+  _authFailed = false;
 });
 ipcRenderer.on('auth:expired', () => {
   _authReady = false;
+});
+ipcRenderer.on('auth:failed', () => {
+  _authFailed = true;
 });
 ipcRenderer.on('ws:ready', () => {
   _wsReady = true;
@@ -168,6 +179,13 @@ contextBridge.exposeInMainWorld('sonos', {
     ipcRenderer.on('auth:expired', listener);
     return () => ipcRenderer.removeListener('auth:expired', listener);
   },
+  onAuthFailed: (cb: VoidCallback): Unsubscribe => {
+    if (_authFailed) cb();
+    const listener = () => cb();
+    ipcRenderer.on('auth:failed', listener);
+    return () => ipcRenderer.removeListener('auth:failed', listener);
+  },
+  retrySonosAuth: () => ipcRenderer.invoke('auth:retrySonos'),
   fetch: (request: FetchRequest): Promise<FetchResponse> => ipcRenderer.invoke('api:fetch', request),
   onWsMessage: (cb: (header: unknown, payload: unknown) => void): Unsubscribe => {
     const listener = (_e: unknown, [h, p]: [unknown, unknown]) => cb(h, p);
@@ -188,6 +206,7 @@ contextBridge.exposeInMainWorld('sonos', {
   },
   setQueueId: (queueId: string) => ipcRenderer.invoke('queue:setId', queueId),
   loadContent: (payload: Record<string, unknown>) => ipcRenderer.invoke('playback:loadContent', payload),
+  playAudioClip: (clip: AudioClipRequest) => ipcRenderer.invoke('audioClip:play', clip),
   fetchImage: (url: string) => ipcRenderer.invoke('image:fetch', url),
   getActiveGroup: () => ipcRenderer.invoke('group:getActive'),
   setGroup: (groupId: string) => ipcRenderer.invoke('group:set', groupId),
@@ -229,6 +248,7 @@ contextBridge.exposeInMainWorld('sonos', {
   submitGameScore: (input) => ipcRenderer.invoke('game:submit', input),
   fetchGameLeaderboard: (date?: string) => ipcRenderer.invoke('game:leaderboard', date),
   fetchMusicStats: () => ipcRenderer.invoke('music:stats'),
+  fetchWrapped: (year: number) => ipcRenderer.invoke('wrapped:fetch', year),
   reportTrackMeta: (tracks) => ipcRenderer.invoke('music:track-meta', tracks),
   fetchGameDates: (userName: string) => ipcRenderer.invoke('game:dates', userName),
   fetchMyScore: (gameId: string, userName: string) => ipcRenderer.invoke('game:my-score', gameId, userName),
@@ -277,7 +297,7 @@ contextBridge.exposeInMainWorld('sonos', {
   installUpdate: () => ipcRenderer.invoke('update:install'),
   fetchPlaylists: (filter) => ipcRenderer.invoke('playlist:list', filter),
   fetchPlaylist: (id) => ipcRenderer.invoke('playlist:get', id),
-  createPlaylist: (name, isPublic) => ipcRenderer.invoke('playlist:create', name, isPublic),
+  createPlaylist: (name, isPublic, tracks) => ipcRenderer.invoke('playlist:create', name, isPublic, tracks),
   updatePlaylist: (playlistId, patch) => ipcRenderer.invoke('playlist:update', playlistId, patch),
   deletePlaylist: (playlistId) => ipcRenderer.invoke('playlist:delete', playlistId),
   addTrackToPlaylist: (playlistId, track) => ipcRenderer.invoke('playlist:addTrack', playlistId, track),

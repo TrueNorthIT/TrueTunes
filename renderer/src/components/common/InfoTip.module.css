@@ -24,6 +24,7 @@
   max-width: 22em;
   padding: 0.7em 0.9em;
   background: var(--material-bg);
+  -webkit-backdrop-filter: var(--material-filter);
   backdrop-filter: var(--material-filter);
   border: 1px solid var(--separator);
   border-radius: var(--r-tile);
@@ -43,4 +44,18 @@
 }
 .tip p + p {
   margin-top: 0.3em;
+}
+
+/* Phone shell: the ⓘ keeps its size and takes a full tap target around it. */
+:global(:root[data-shell='phone']) .btn {
+  position: relative;
+}
+:global(:root[data-shell='phone']) .btn::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--tap);
+  height: var(--tap);
+  transform: translate(-50%, -50%);
 }

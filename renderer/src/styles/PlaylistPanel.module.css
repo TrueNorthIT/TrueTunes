@@ -6,7 +6,7 @@
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: calc(var(--nav-h) + 16px) 28px calc(var(--player-h) + 24px);
+  padding: calc(var(--nav-h) + 16px) var(--gutter) calc(var(--player-h) + 24px);
 }
 .page {
   max-width: 2400px;
@@ -220,4 +220,59 @@
   .face {
     transition: none;
   }
+}
+
+/* ── Phone shell and touch (the web app) ── */
+/* Touch: nothing hovers the cover, so "Change image" shows as a strip along its foot. */
+@media (hover: none) {
+  :global(:root[data-platform='web']) .coverEdit {
+    inset: auto 0 0;
+    height: var(--tap);
+    opacity: 1;
+  }
+}
+.phoneOnly {
+  display: none;
+}
+:global(:root[data-shell='phone']) .phoneOnly {
+  display: inline;
+}
+:global(:root[data-shell='phone']) .face {
+  min-height: var(--tap);
+}
+/* The collaborators join the owner's row and wrap with it, instead of dropping to a line of their own after "with". */
+:global(:root[data-shell='phone']) .collabs {
+  display: contents;
+}
+/* Phone: "with" belongs to the first collaborator (one nowrap unit), so it can never end a line on its own. The
+   standalone word is for the desktop. */
+.withInline {
+  display: none;
+}
+:global(:root[data-shell='phone']) .with {
+  display: none;
+}
+:global(:root[data-shell='phone']) .firstCollab {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  white-space: nowrap;
+}
+:global(:root[data-shell='phone']) .withInline {
+  display: inline;
+  font-size: var(--fs-body);
+  color: var(--text-3);
+}
+/* Desktop: no box of its own, so the dot and the date are laid out exactly as separate items. */
+.created {
+  display: contents;
+}
+/* Phone: the creation date always takes its own line (no dot), so a wrap can never leave a dot at a line's start. */
+:global(:root[data-shell='phone']) .created {
+  display: block;
+  white-space: nowrap;
+  flex-basis: 100%;
+}
+:global(:root[data-shell='phone']) .created > span {
+  display: none;
 }

@@ -1,0 +1,146 @@
+/* Quiet period-office decoration: low contrast, in the margins, under the data. Static; a one-off fade at most. */
+.decor {
+  position: absolute;
+  z-index: 0;
+  display: block;
+  pointer-events: none;
+  animation: settle 0.8s var(--ease) 0.6s backwards;
+}
+@keyframes settle {
+  0% {
+    opacity: 0;
+  }
+}
+
+/* Overhanging pieces. */
+.atClip {
+  top: -1.1em;
+  right: 1.4em;
+  width: 1.2em;
+  height: 3em;
+  color: var(--wrapped-file-mute);
+  opacity: 0.55;
+  transform: rotate(8deg);
+}
+.atStaple {
+  top: 0.45em;
+  left: 0.5em;
+  width: 1.1em;
+  height: 0.5em;
+  transform: rotate(-35deg);
+}
+.atPunch {
+  top: 0;
+  bottom: 0;
+  left: 0.3em;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+}
+.atCopy,
+.atConfidential,
+.atRing,
+.atBlot,
+.atReviewed {
+  overflow: hidden;
+}
+.atCopy,
+.atConfidential {
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.atRing {
+  right: 0.8em;
+  bottom: 0.6em;
+  width: 4.5em;
+  height: 4.5em;
+}
+.atBlot {
+  top: 0.7em;
+  right: 3.2em;
+  width: 1.4em;
+  height: 0.9em;
+}
+.atReviewed {
+  right: 1em;
+  bottom: 0.35em;
+}
+
+.clip svg,
+.clip {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.staple {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 2px solid var(--wrapped-file-mute);
+  border-bottom: 0;
+  opacity: 0.5;
+}
+.ring {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0.45em solid var(--wrapped-file-manila-deep);
+  border-radius: var(--r-round);
+  border-right-color: transparent;
+  opacity: 0.28;
+  transform: rotate(25deg);
+}
+.punch {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  height: 100%;
+}
+.punch span {
+  display: block;
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: var(--r-round);
+  background: var(--wrapped-file-cabinet);
+  box-shadow: inset 0 2px 0 color-mix(in sRGB, var(--wrapped-file-ink) 35%, transparent);
+}
+.mark::after,
+.reviewed::after {
+  content: attr(data-text); /* pseudo-element text: decoration, not content, so it is never read or contrast-checked */
+}
+.mark {
+  color: var(--wrapped-file-ink);
+  font-family: var(--wrapped-file-serif);
+  font-size: var(--fs-display);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  opacity: 0.05;
+  text-transform: uppercase;
+  transform: rotate(-12deg);
+  white-space: nowrap;
+}
+.blot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-round);
+  background: var(--wrapped-file-card-2);
+  opacity: 0.9;
+}
+.reviewed {
+  display: block;
+  color: var(--wrapped-file-stamp);
+  font-family: var(--wrapped-file-serif);
+  font-size: var(--fs-small);
+  font-style: italic;
+  opacity: 0.55;
+  transform: rotate(-4deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .decor {
+    animation: none;
+  }
+}
