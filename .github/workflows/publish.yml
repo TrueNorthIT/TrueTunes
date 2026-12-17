@@ -80,7 +80,7 @@ jobs:
 
       # The GitHub Repos ADO extension's Tests tab reads JUnit/TRX files from the run's artifacts (GitHub has no test results API).
       - name: Upload test results
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: test-results
